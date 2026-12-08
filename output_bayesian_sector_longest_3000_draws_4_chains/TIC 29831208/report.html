@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TESS Exoplanet Pipeline Report - TIC 29831208</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --card-border: #d1d9e0;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --accent: #2563eb;
+            --accent-glow: rgba(37, 99, 235, 0.10);
+            --success: #059669;
+            --success-glow: rgba(5, 150, 105, 0.10);
+            --warning: #d97706;
+            --warning-glow: rgba(217, 119, 6, 0.10);
+            --danger: #dc2626;
+            --font-family-body: 'Inter', sans-serif;
+            --font-family-heading: 'Outfit', sans-serif;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: var(--font-family-body);
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.04) 0%, transparent 40%),
+                              radial-gradient(circle at 90% 80%, rgba(5, 150, 105, 0.04) 0%, transparent 40%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 2.5rem;
+        }
+        header {
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        h1 {
+            font-family: var(--font-family-heading);
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            margin-top: 0.25rem;
+        }
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        .kpi-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+            box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.06);
+        }
+        .kpi-title {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .kpi-value {
+            font-family: var(--font-family-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.06);
+        }
+        .card h2 {
+            font-family: var(--font-family-heading);
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            border-bottom: 2px solid var(--accent-glow);
+            padding-bottom: 0.6rem;
+            color: var(--accent);
+        }
+        .param-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.95rem;
+        }
+        .param-row:last-child {
+            border-bottom: none;
+        }
+        .param-label {
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+        .param-value {
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-primary);
+        }
+        .badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            display: inline-block;
+        }
+        .badge-derived {
+            background-color: var(--success-glow);
+            color: var(--success);
+            border: 1px solid rgba(5, 150, 105, 0.3);
+        }
+        .badge-literature {
+            background-color: var(--accent-glow);
+            color: var(--accent);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+        }
+        .badge-fits {
+            background-color: rgba(124, 58, 237, 0.10);
+            color: #7c3aed;
+            border: 1px solid rgba(124, 58, 237, 0.3);
+        }
+        .badge-warning {
+            background-color: var(--warning-glow);
+            color: var(--warning);
+            border: 1px solid rgba(217, 119, 6, 0.3);
+        }
+        .confidence-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+        .confidence-table th, .confidence-table td {
+            text-align: left;
+            padding: 0.85rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .confidence-table tr:last-child td {
+            border-bottom: none;
+        }
+        .confidence-table th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            background-color: #f8fafc;
+        }
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.75rem;
+            border-bottom: 2px solid var(--card-border);
+            padding-bottom: 0.75rem;
+            overflow-x: auto;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.25s ease;
+        }
+        .tab-btn:hover {
+            background: #f1f5f9;
+            color: var(--text-primary);
+        }
+        .tab-btn.active {
+            background: var(--accent-glow);
+            color: var(--accent);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 1.5rem;
+        }
+        .image-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease;
+        }
+        .image-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px 0 rgba(0, 0, 0, 0.10);
+        }
+        .image-card img {
+            width: 100%;
+            height: auto;
+            border-bottom: 1px solid var(--card-border);
+            background: #f8fafc;
+        }
+        .image-caption {
+            padding: 1.25rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            background: #f8fafc;
+            line-height: 1.5;
+        }
+        pre {
+            background: #f1f5f9;
+            border: 1px solid var(--card-border);
+            padding: 1.75rem;
+            border-radius: 12px;
+            overflow-x: auto;
+            color: #0f766e;
+            font-family: monospace;
+            font-size: 0.9rem;
+            box-shadow: inset 0 1px 4px 0 rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>TESS Planet Candidate Dashboard</h1>
+            <div class="subtitle">Target: TIC 29831208 | Coordinates: RA=66.582630&deg;, Dec=-67.806354&deg;</div>
+        </div>
+        <div>
+            <span class="badge badge-fits">Pipeline: v0.1.0</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Top KPI Cards -->
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-title">TIC Target</div>
+                <div class="kpi-value">29831208</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Sectors Used</div>
+                <div class="kpi-value">3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Primary Period</div>
+                <div class="kpi-value">1.84275 d</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Effective Temp</div>
+                <div class="kpi-value">5343.0 K</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Stellar Radius</div>
+                <div class="kpi-value">4.09 R<sub>&sub;</sub></div>
+            </div>
+        </div>
+
+        <!-- Diagnostic Figures Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab(event, 'tab-dash')">Dashboard Summary</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-lcs')">Light Curves</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-search')">Period Search</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-mcmc')">MCMC Fit & Corner</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-json')">JSON Metadata</button>
+        </div>
+
+        <!-- Dashboard Summary Tab -->
+        <div id="tab-dash" class="tab-content active">
+            <div class="grid">
+                <!-- Confidence Comparison Table (if exists) -->
+                
+        <div class="card" style="grid-column: 1 / -1;">
+            <h2>Planet Candidate Confidence & Verdict Comparison</h2>
+            <table class="confidence-table">
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Period</th>
+                        <th>Search SDE/SNR</th>
+                        <th>False Alarm Prob (FAP)</th>
+                        <th>Search Confidence</th>
+                        <th>Bayesian Probability & Verdict</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+            <tr>
+                <td><strong>Planet 1</strong></td>
+                <td>1.84281 d</td>
+                <td>2.87</td>
+                <td>0.0000%</td>
+                <td><span class="badge badge-derived">Confirmed</span></td>
+                <td><strong>100.0%</strong> (Confirmed)</td>
+            </tr>
+            
+            <tr>
+                <td><strong>Planet 2</strong></td>
+                <td>14.72209 d</td>
+                <td>4.34</td>
+                <td>56.8215%</td>
+                <td><span class="badge badge-derived">Low</span></td>
+                <td><strong>20.9%</strong> (Not Justified)</td>
+            </tr>
+            
+                </tbody>
+            </table>
+            
+        </div>
+        
+
+                <!-- Planet Parameters Cards -->
+                
+            <div class="card">
+                <h2>Planet 1 Parameters</h2>
+                
+                <div class="param-row">
+                    <span class="param-label">Planet 1 Detection Probability</span>
+                    <span class="param-value">
+                        <strong>100.0%</strong>
+                        <span class="badge badge-derived">Confirmed</span>
+                    </span>
+                </div>
+                
+                
+                <div class="param-row">
+                    <span class="param-label">Period (P)</span>
+                    <span class="param-value">
+                        1.842748 &plusmn; 0.000010 d
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+                
+                <div class="param-row">
+                    <span class="param-label">Transit Epoch (t₀)</span>
+                    <span class="param-value">
+                        1387.3615 &plusmn; 0.0009 BTJD
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+
+                <div class="param-row">
+                    <span class="param-label">Radius Ratio (Rₚ/Rₛ)</span>
+                    <span class="param-value">
+                        0.18575 &plusmn; 0.01540
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+
+                <div class="param-row">
+                    <span class="param-label">Planet Radius (Rₚ)</span>
+                    <span class="param-value">
+                        83.07 &plusmn; 6.89 R<sub>&oplus;</sub>
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+
+                <div class="param-row">
+                    <span class="param-label">Transit Duration (T₁₄)</span>
+                    <span class="param-value">
+                        2.475 &plusmn; 0.027 hr
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+
+                <div class="param-row">
+                    <span class="param-label">Impact Parameter (b)</span>
+                    <span class="param-value">
+                        1.146 &plusmn; 0.016
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+
+                <div class="param-row">
+                    <span class="param-label">Semi-major Axis (a)</span>
+                    <span class="param-value">
+                        0.0397 &plusmn; 0.0004 AU
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+
+                <div class="param-row">
+                    <span class="param-label">Equilibrium Temp (T<sub>eq</sub>)</span>
+                    <span class="param-value">
+                        2616 &plusmn; 50 K
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+            </div>
+            
+
+                <!-- Stellar Parameters Card -->
+                <div class="card">
+                    <h2>Stellar Parameters</h2>
+                    
+                    <div class="param-row">
+                        <span class="param-label">Stellar Radius (Rₛ)</span>
+                        <span class="param-value">
+                            4.09 R<sub>&sub;</sub>
+                            <span class="badge badge-literature" title="TIC v8.2">VizieR (TIC v8.2)</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">Stellar Mass (Mₛ)</span>
+                        <span class="param-value">
+                            1.02 M<sub>&sub;</sub>
+                            <span class="badge badge-derived" title="Torres et al. (2010)">Torres et al. 2010</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">Effective Temp (T<sub>eff</sub>)</span>
+                        <span class="param-value">
+                            5343.0 K
+                            <span class="badge badge-literature" title="TIC v8.2">VizieR (TIC v8.2)</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">Surface Gravity (log g)</span>
+                        <span class="param-value">
+                            3.37
+                            <span class="badge badge-literature" title="Gaia DR3">Gaia DR3</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">Metallicity ([Fe/H])</span>
+                        <span class="param-value">
+                            -1.06
+                            <span class="badge badge-fits" title="2022ApJS..259...35A">SIMBAD</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">Stellar Density (ρₛ)</span>
+                        <span class="param-value">
+                            0.021 g/cm&sup3;
+                            <span class="badge badge-derived">Derived</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Diagnostics & Metadata Card -->
+                <div class="card">
+                    <h2>MCMC Fit Diagnostics</h2>
+                    
+                    <div class="param-row">
+                        <span class="param-label">R-hat Convergence</span>
+                        <span class="param-value">
+                            Passed (max R̂ = 1.002)
+                            <span class="badge badge-derived">Derived (MCMC)</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">Min Effective Sample Size</span>
+                        <span class="param-value">
+                            9776
+                            <span class="badge badge-derived">Derived (MCMC)</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">Divergent Transitions</span>
+                        <span class="param-value">
+                            0
+                            <span class="badge badge-derived">Derived (MCMC)</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">TLS SDE / SNR</span>
+                        <span class="param-value">
+                            2.87 / 64.45
+                            <span class="badge badge-derived">Derived (TLS)</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Light Curves Tab -->
+        <div id="tab-lcs" class="tab-content">
+            <div class="image-gallery">
+                <div class="image-card">
+                    <img src="plots/01_raw.png" alt="Raw Light Curve" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Raw TESS SAP/PDCSAP Light Curve before flat-fielding and outlier rejection.</div>
+                </div>
+                <div class="image-card">
+                    <img src="plots/02_flat.png" alt="Flattened Light Curve" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Flattened Light Curve: detrended using a spline or high-pass filter, ready for transit search.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Period Search Tab -->
+        <div id="tab-search" class="tab-content">
+            <div class="image-gallery">
+                <div class="image-card">
+                    <img src="plots/03_tls_periodogram.png" alt="TLS Periodogram" onerror="this.src='plots/03_bls_periodogram.png'; this.onerror=function(){this.parentNode.style.display='none';}">
+                    <div class="image-caption">TLS / BLS Periodogram: power vs trial period (days). The peak indicates the best-fit orbital period. Subplots show subsequent searches if multi-planet mode is enabled.</div>
+                </div>
+                
+                <div class="image-card">
+                    <img src="plots/04_phase_p0.png" alt="Phase-Folded Light Curve Planet 1" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Phase-Folded Light Curve Planet 1: folded at the search period of 1.84281 d.</div>
+                </div>
+            
+                <div class="image-card">
+                    <img src="plots/04_phase_p1.png" alt="Phase-Folded Light Curve Planet 2" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Phase-Folded Light Curve Planet 2: folded at the search period of 14.72209 d.</div>
+                </div>
+            
+            </div>
+        </div>
+
+        <!-- MCMC Fit Tab -->
+        <div id="tab-mcmc" class="tab-content">
+            <div class="image-gallery">
+                <div class="image-card" style="grid-column: 1 / -1;">
+                    <img src="plots/06_bayesian_fit.png" alt="Bayesian Transit Fit & Residuals" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Bayesian Transit Fit: Full GP systematics + Keplerian transit model trend (top), phase-folded de-trended data fit (middle), and phase-folded model residuals (bottom) showing the excellent goodness-of-fit.</div>
+                </div>
+                <div class="image-card">
+                    <img src="plots/10_gp_acf.png" alt="GP Residuals Autocorrelation Function" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">GP Autocorrelation Function (ACF) of Residuals: plots the autocorrelation of the residuals before GP detrending (light gray) and after GP detrending (green). This mathematically validates that the GP successfully removed red noise without affecting the transit profile.</div>
+                </div>
+                <div class="image-card">
+                    <img src="plots/11_transit_stack.png" alt="Stacked Transits" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Stacked Individual Transits: overlays individual transit events vertically. This visually confirms that the transit is consistently present in every orbit and is not caused by a single spurious artifact or flare.</div>
+                </div>
+                <div class="image-card">
+                    <img src="plots/09_posterior_predictive.png" alt="Posterior Predictive Check" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Posterior Predictive Check: draws from the MCMC posterior overlaid on the transit data.</div>
+                </div>
+                
+                <div class="image-card">
+                    <img src="plots/04_mcmc_phase.png" alt="MCMC Phase-Folded Light Curve" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">MCMC Phase-Folded Light Curve: data folded at the MCMC period. GP model has been subtracted.</div>
+                </div>
+        
+                <div class="image-card">
+                    <img src="plots/07_corner.png" alt="Corner Plot" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Corner Plot showing covariance and 1D/2D posterior probability distributions for the key transit parameters, with parameter guide definitions.</div>
+                </div>
+                <div class="image-card" style="grid-column: 1 / -1;">
+                    <img src="plots/08_trace.png" alt="MCMC Trace Plots" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">MCMC Trace Plots: Parameter values over chain steps to verify proper mixing, convergence, and parameter stationarity.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- JSON Metadata Tab -->
+        <div id="tab-json" class="tab-content">
+            <pre><code>{
+  "target": {
+    "tic_id": 29831208,
+    "name": "TIC 29831208",
+    "ra": 66.58263,
+    "dec": -67.806354
+  },
+  "period": {
+    "value": 1.842814754711398,
+    "source": "archive"
+  },
+  "detection": {
+    "period": 1.842814754711398,
+    "epoch": 1387.3564512603941,
+    "duration_hr": 1.0959837276545417,
+    "depth": 0.0018555053674641497,
+    "method": "tls",
+    "sde": 2.874431724233047,
+    "snr": 64.45215658254399,
+    "fap": 0.0,
+    "confidence": "Confirmed",
+    "existence_probability_search": 1.0,
+    "tls_periods": [
+      1.8392171700324773,
+      1.8393608935376338,
+      1.839504632017991,
+      1.8396483854754995,
+      1.8397921539121078,
+      1.8399359373297701,
+      1.8400797357304362,
+      1.8402235491160566,
+      1.8403673774885858,
+      1.8405112208499752,
+      1.8406550792021756,
+      1.8407989525471424,
+      1.840942840886828,
+      1.841086744223185,
+      1.8412306625581696,
+      1.8413745958937324,
+      1.8415185442318294,
+      1.841662507574418,
+      1.8418064859234486,
+      1.8419504792808803,
+      1.842094487648667,
+      1.8422385110287642,
+      1.8423825494231298,
+      1.8425266028337195,
+      1.8426706712624892,
+      1.842814754711398,
+      1.8429588531824026,
+      1.8431029666774599,
+      1.8432470951985296,
+      1.843391238747569,
+      1.8435353973265367,
+      1.8436795709373928,
+      1.843823759582096,
+      1.8439679632626047,
+      1.8441121819808828,
+      1.8442564157388852,
+      1.844400664538575,
+      1.8445449283819155,
+      1.8446892072708632,
+      1.844833501207383,
+      1.8449778101934358,
+      1.8451221342309823,
+      1.8452664733219868,
+      1.8454108274684113,
+      1.8455551966722181,
+      1.845699580935372,
+      1.8458439802598359,
+      1.8459883946475728,
+      1.8461328241005484,
+      1.846277268620727,
+      1.8464217282100719
+    ],
+    "tls_power": [
+      -0.8174648604053969,
+      -0.8063668943613034,
+      -0.7921682902825686,
+      -0.7780660454844012,
+      -0.7595429056427566,
+      -0.7381784243532182,
+      -0.7221436953499694,
+      -0.7065209923475307,
+      -0.6740779410772859,
+      -0.6284578295484902,
+      -0.5780378755699381,
+      -0.5259381506543523,
+      -0.4519761511611622,
+      -0.3682076748983202,
+      -0.2526211919829498,
+      -0.11532106241289009,
+      0.02488219594025654,
+      0.15781349050146418,
+      0.31964642081543804,
+      0.5108113245304444,
+      0.7984867659480781,
+      1.1533992982347512,
+      1.6128319827277575,
+      2.253022379428784,
+      2.811708769866901,
+      2.874431724233047,
+      2.358861111682822,
+      1.7027343020810999,
+      1.2337541353136399,
+      0.8537542351201419,
+      0.5632721837422724,
+      0.3735161998015029,
+      0.20779180784885232,
+      0.07573092124902804,
+      -0.05683407109819936,
+      -0.19328714138622197,
+      -0.3131399781251492,
+      -0.394951275195534,
+      -0.4688862376065367,
+      -0.5374398857507564,
+      -0.5888538787754244,
+      -0.6309761469209241,
+      -0.6677796831453515,
+      -0.7027090552642082,
+      -0.7335787035949489,
+      -0.7620189058548525,
+      -0.7841231435725688,
+      -0.8053466600986905,
+      -0.8254826662980822,
+      -0.8452221716749581,
+      -0.8607296591714662
+    ],
+    "note": "refined archive period",
+    "existence_probability_bayesian": 1.0,
+    "bayesian_confidence": "Confirmed"
+  },
+  "stellar": {
+    "r_star": 4.095,
+    "r_star_err": null,
+    "m_star": 1.0241170594933882,
+    "m_star_err": null,
+    "teff": 5343.0,
+    "teff_err": null,
+    "logg": 3.367799997329712,
+    "logg_err": 0.0012500286102294922,
+    "feh": -1.0640000104904175,
+    "feh_err": null,
+    "lum": null,
+    "lum_err": null,
+    "parallax": 1.2440606126413505,
+    "parallax_err": 0.08307727426290512,
+    "age": null,
+    "age_err": null,
+    "method": "gaia_only",
+    "r_star_unit": "solRad",
+    "m_star_unit": "M_sun",
+    "rho_star_unit": "g/cm^3",
+    "rho_star": 0.021026050855282665,
+    "rho_star_err": null,
+    "reference": "TIC v8.2+Gaia DR3+2022ApJS..259...35A",
+    "r_star_source": "VizieR (TIC8.2)",
+    "r_star_ref": "TIC v8.2",
+    "teff_source": "VizieR (TIC8.2)",
+    "teff_ref": "TIC v8.2",
+    "teff_unit": "K",
+    "logg_source": "Gaia",
+    "logg_ref": "Gaia DR3",
+    "logg_unit": "dex",
+    "parallax_source": "Gaia",
+    "parallax_ref": "Gaia DR3",
+    "parallax_unit": "mas",
+    "feh_source": "SIMBAD",
+    "feh_ref": "2022ApJS..259...35A",
+    "feh_unit": "dex",
+    "m_star_source": "Torres et al. 2010",
+    "m_star_ref": "Torres et al. (2010)"
+  },
+  "planet": {
+    "rp_r_star": 0.18575347184076182,
+    "rp_r_star_err": 0.015400891535831577,
+    "rp_r_star_16": 0.17115293433345774,
+    "rp_r_star_84": 0.20173675275388372,
+    "b": 1.145980110215492,
+    "b_err": 0.01638251391738688,
+    "b_16": 1.1303870667218718,
+    "b_84": 1.1629475394551352,
+    "period": 1.8427483752677412,
+    "period_err": 9.529885878549817e-06,
+    "period_16": 1.8427388266885762,
+    "period_84": 1.84275784871791,
+    "t0": 1387.3615035969253,
+    "t0_err": 0.0008664261648060751,
+    "t0_16": 1387.3606435173324,
+    "t0_84": 1387.362390474256,
+    "rho_star": 0.050447435026743495,
+    "rho_star_err": 0.0013463083639119538,
+    "rho_star_16": 0.04912862954921141,
+    "rho_star_84": 0.0517720390246787,
+    "a_r_star": 2.085059907495226,
+    "a_r_star_err": 0.01854828026108642,
+    "a_r_star_16": 2.0667260353329016,
+    "a_r_star_84": 2.1031452849282752,
+    "t14_hr": 2.4752735912961086,
+    "t14_hr_err": 0.027097846918564227,
+    "t14_hr_16": 2.449035147455522,
+    "t14_hr_84": 2.5021730401584157,
+    "rp_earth": 83.06640499832238,
+    "rp_earth_err": 6.887067471596467,
+    "rp_earth_16": 76.53724487142793,
+    "rp_earth_84": 90.21390901197277,
+    "a_au": 0.03970720786298295,
+    "a_au_err": 0.00035322746228072516,
+    "a_au_16": 0.03935806351932843,
+    "a_au_84": 0.040051619953222255,
+    "t_eq": 2616.1644512876337,
+    "t_eq_err": 49.988029447238524,
+    "t_eq_16": 2566.848335031028,
+    "t_eq_84": 2666.5928975180186
+  },
+  "planets": [
+    {
+      "rp_r_star": 0.18575347184076182,
+      "rp_r_star_err": 0.015400891535831577,
+      "rp_r_star_16": 0.17115293433345774,
+      "rp_r_star_84": 0.20173675275388372,
+      "b": 1.145980110215492,
+      "b_err": 0.01638251391738688,
+      "b_16": 1.1303870667218718,
+      "b_84": 1.1629475394551352,
+      "period": 1.8427483752677412,
+      "period_err": 9.529885878549817e-06,
+      "period_16": 1.8427388266885762,
+      "period_84": 1.84275784871791,
+      "t0": 1387.3615035969253,
+      "t0_err": 0.0008664261648060751,
+      "t0_16": 1387.3606435173324,
+      "t0_84": 1387.362390474256,
+      "rho_star": 0.050447435026743495,
+      "rho_star_err": 0.0013463083639119538,
+      "rho_star_16": 0.04912862954921141,
+      "rho_star_84": 0.0517720390246787,
+      "a_r_star": 2.085059907495226,
+      "a_r_star_err": 0.01854828026108642,
+      "a_r_star_16": 2.0667260353329016,
+      "a_r_star_84": 2.1031452849282752,
+      "t14_hr": 2.4752735912961086,
+      "t14_hr_err": 0.027097846918564227,
+      "t14_hr_16": 2.449035147455522,
+      "t14_hr_84": 2.5021730401584157,
+      "rp_earth": 83.06640499832238,
+      "rp_earth_err": 6.887067471596467,
+      "rp_earth_16": 76.53724487142793,
+      "rp_earth_84": 90.21390901197277,
+      "a_au": 0.03970720786298295,
+      "a_au_err": 0.00035322746228072516,
+      "a_au_16": 0.03935806351932843,
+      "a_au_84": 0.040051619953222255,
+      "t_eq": 2616.1644512876337,
+      "t_eq_err": 49.988029447238524,
+      "t_eq_16": 2566.848335031028,
+      "t_eq_84": 2666.5928975180186
+    }
+  ],
+  "diagnostics": {
+    "rhat_max": 1.001559,
+    "rhat_dict": {
+      "period[0]": 1.000183,
+      "t0[0]": 1.000195,
+      "mean_flux[0]": 1.000073,
+      "log_jitter": 1.000617,
+      "log_rp[0]": 1.001262,
+      "b[0]": 1.001229,
+      "log_t14[0]": 1.000291,
+      "q1": 1.000178,
+      "q2": 1.001559,
+      "log_sigma_gp": 1.000639,
+      "log_rho_gp": 1.000993,
+      "rp_r_star[0]": 1.001261,
+      "t14[0]": 1.00029,
+      "u1": 1.000036,
+      "u2": 1.000356,
+      "jitter": 1.000258,
+      "rho_star": 1.00005,
+      "sigma_gp": 1.000414,
+      "rho_gp": 1.00081,
+      "lc_pred_p0[0]": 1.000072,
+      "lc_pred_p0[1]": 1.000072,
+      "lc_pred_p0[2]": 1.000072,
+      "lc_pred_p0[3]": 1.000072,
+      "lc_pred_p0[4]": 1.000072,
+      "lc_pred_p0[5]": 1.000072,
+      "lc_pred_p0[6]": 1.000072,
+      "lc_pred_p0[7]": 1.000072,
+      "lc_pred_p0[8]": 1.000072,
+      "lc_pred_p0[9]": 1.000072,
+      "lc_pred_p0[10]": 1.000072,
+      "lc_pred_p0[11]": 1.000072,
+      "lc_pred_p0[12]": 1.000072,
+      "lc_pred_p0[13]": 1.000072,
+      "lc_pred_p0[14]": 1.000072,
+      "lc_pred_p0[15]": 1.000072,
+      "lc_pred_p0[16]": 1.000072,
+      "lc_pred_p0[17]": 1.000072,
+      "lc_pred_p0[18]": 1.000072,
+      "lc_pred_p0[19]": 1.000072,
+      "lc_pred_p0[20]": 1.000072,
+      "lc_pred_p0[21]": 1.000072,
+      "lc_pred_p0[22]": 1.000072,
+      "lc_pred_p0[23]": 1.000072,
+      "lc_pred_p0[24]": 1.000072,
+      "lc_pred_p0[25]": 1.000072,
+      "lc_pred_p0[26]": 1.000072,
+      "lc_pred_p0[27]": 1.000072,
+      "lc_pred_p0[28]": 1.000072,
+      "lc_pred_p0[29]": 1.000072,
+      "lc_pred_p0[30]": 1.000072,
+      "lc_pred_p0[31]": 1.000072,
+      "lc_pred_p0[32]": 1.000072,
+      "lc_pred_p0[33]": 1.000072,
+      "lc_pred_p0[34]": 1.000072,
+      "lc_pred_p0[35]": 1.000072,
+      "lc_pred_p0[36]": 1.000072,
+      "lc_pred_p0[37]": 1.000072,
+      "lc_pred_p0[38]": 1.000072,
+      "lc_pred_p0[39]": 1.000072,
+      "lc_pred_p0[40]": 1.000072,
+      "lc_pred_p0[41]": 1.000072,
+      "lc_pred_p0[42]": 1.000072,
+      "lc_pred_p0[43]": 1.000072,
+      "lc_pred_p0[44]": 1.000072,
+      "lc_pred_p0[45]": 1.000072,
+      "lc_pred_p0[46]": 1.000072,
+      "lc_pred_p0[47]": 1.000072,
+      "lc_pred_p0[48]": 1.000072,
+      "lc_pred_p0[49]": 1.000072,
+      "lc_pred_p0[50]": 1.000072,
+      "lc_pred_p0[51]": 1.000072,
+      "lc_pred_p0[52]": 1.000072,
+      "lc_pred_p0[53]": 1.000072,
+      "lc_pred_p0[54]": 1.000072,
+      "lc_pred_p0[55]": 1.000072,
+      "lc_pred_p0[56]": 1.000072,
+      "lc_pred_p0[57]": 1.000072,
+      "lc_pred_p0[58]": 1.000072,
+      "lc_pred_p0[59]": 1.000072,
+      "lc_pred_p0[60]": 1.000072,
+      "lc_pred_p0[61]": 1.000072,
+      "lc_pred_p0[62]": 1.000072,
+      "lc_pred_p0[63]": 1.000072,
+      "lc_pred_p0[64]": 1.000072,
+      "lc_pred_p0[65]": 1.000072,
+      "lc_pred_p0[66]": 1.000072,
+      "lc_pred_p0[67]": 1.000072,
+      "lc_pred_p0[68]": 1.000072,
+      "lc_pred_p0[69]": 1.000072,
+      "lc_pred_p0[70]": 1.000072,
+      "lc_pred_p0[71]": 1.000072,
+      "lc_pred_p0[72]": 1.000072,
+      "lc_pred_p0[73]": 1.000072,
+      "lc_pred_p0[74]": 1.000072,
+      "lc_pred_p0[75]": 1.000072,
+      "lc_pred_p0[76]": 1.000072,
+      "lc_pred_p0[77]": 1.000072,
+      "lc_pred_p0[78]": 1.000072,
+      "lc_pred_p0[79]": 1.000072,
+      "lc_pred_p0[80]": 1.000072,
+      "lc_pred_p0[81]": 1.000072,
+      "lc_pred_p0[82]": 1.000124,
+      "lc_pred_p0[83]": 0.99994,
+      "lc_pred_p0[84]": 1.00006,
+      "lc_pred_p0[85]": 1.000029,
+      "lc_pred_p0[86]": 0.999961,
+      "lc_pred_p0[87]": 0.999953,
+      "lc_pred_p0[88]": 0.999879,
+      "lc_pred_p0[89]": 0.999862,
+      "lc_pred_p0[90]": 0.999861,
+      "lc_pred_p0[91]": 1.000018,
+      "lc_pred_p0[92]": 1.000223,
+      "lc_pred_p0[93]": 1.000492,
+      "lc_pred_p0[94]": 1.000722,
+      "lc_pred_p0[95]": 1.000709,
+      "lc_pred_p0[96]": 1.000689,
+      "lc_pred_p0[97]": 1.000664,
+      "lc_pred_p0[98]": 1.000759,
+      "lc_pred_p0[99]": 1.000793,
+      "lc_pred_p0[100]": 1.000792,
+      "lc_pred_p0[101]": 1.00076,
+      "lc_pred_p0[102]": 1.000664,
+      "lc_pred_p0[103]": 1.00069,
+      "lc_pred_p0[104]": 1.00071,
+      "lc_pred_p0[105]": 1.000721,
+      "lc_pred_p0[106]": 1.000492,
+      "lc_pred_p0[107]": 1.000223,
+      "lc_pred_p0[108]": 1.000018,
+      "lc_pred_p0[109]": 0.999861,
+      "lc_pred_p0[110]": 0.999862,
+      "lc_pred_p0[111]": 0.999879,
+      "lc_pred_p0[112]": 0.999953,
+      "lc_pred_p0[113]": 0.999961,
+      "lc_pred_p0[114]": 1.000028,
+      "lc_pred_p0[115]": 1.00006,
+      "lc_pred_p0[116]": 0.99994,
+      "lc_pred_p0[117]": 1.000124,
+      "lc_pred_p0[118]": 1.000072,
+      "lc_pred_p0[119]": 1.000072,
+      "lc_pred_p0[120]": 1.000072,
+      "lc_pred_p0[121]": 1.000072,
+      "lc_pred_p0[122]": 1.000072,
+      "lc_pred_p0[123]": 1.000072,
+      "lc_pred_p0[124]": 1.000072,
+      "lc_pred_p0[125]": 1.000072,
+      "lc_pred_p0[126]": 1.000072,
+      "lc_pred_p0[127]": 1.000072,
+      "lc_pred_p0[128]": 1.000072,
+      "lc_pred_p0[129]": 1.000072,
+      "lc_pred_p0[130]": 1.000072,
+      "lc_pred_p0[131]": 1.000072,
+      "lc_pred_p0[132]": 1.000072,
+      "lc_pred_p0[133]": 1.000072,
+      "lc_pred_p0[134]": 1.000072,
+      "lc_pred_p0[135]": 1.000072,
+      "lc_pred_p0[136]": 1.000072,
+      "lc_pred_p0[137]": 1.000072,
+      "lc_pred_p0[138]": 1.000072,
+      "lc_pred_p0[139]": 1.000072,
+      "lc_pred_p0[140]": 1.000072,
+      "lc_pred_p0[141]": 1.000072,
+      "lc_pred_p0[142]": 1.000072,
+      "lc_pred_p0[143]": 1.000072,
+      "lc_pred_p0[144]": 1.000072,
+      "lc_pred_p0[145]": 1.000072,
+      "lc_pred_p0[146]": 1.000072,
+      "lc_pred_p0[147]": 1.000072,
+      "lc_pred_p0[148]": 1.000072,
+      "lc_pred_p0[149]": 1.000072,
+      "lc_pred_p0[150]": 1.000072,
+      "lc_pred_p0[151]": 1.000072,
+      "lc_pred_p0[152]": 1.000072,
+      "lc_pred_p0[153]": 1.000072,
+      "lc_pred_p0[154]": 1.000072,
+      "lc_pred_p0[155]": 1.000072,
+      "lc_pred_p0[156]": 1.000072,
+      "lc_pred_p0[157]": 1.000072,
+      "lc_pred_p0[158]": 1.000072,
+      "lc_pred_p0[159]": 1.000072,
+      "lc_pred_p0[160]": 1.000072,
+      "lc_pred_p0[161]": 1.000072,
+      "lc_pred_p0[162]": 1.000072,
+      "lc_pred_p0[163]": 1.000072,
+      "lc_pred_p0[164]": 1.000072,
+      "lc_pred_p0[165]": 1.000072,
+      "lc_pred_p0[166]": 1.000072,
+      "lc_pred_p0[167]": 1.000072,
+      "lc_pred_p0[168]": 1.000072,
+      "lc_pred_p0[169]": 1.000072,
+      "lc_pred_p0[170]": 1.000072,
+      "lc_pred_p0[171]": 1.000072,
+      "lc_pred_p0[172]": 1.000072,
+      "lc_pred_p0[173]": 1.000072,
+      "lc_pred_p0[174]": 1.000072,
+      "lc_pred_p0[175]": 1.000072,
+      "lc_pred_p0[176]": 1.000072,
+      "lc_pred_p0[177]": 1.000072,
+      "lc_pred_p0[178]": 1.000072,
+      "lc_pred_p0[179]": 1.000072,
+      "lc_pred_p0[180]": 1.000072,
+      "lc_pred_p0[181]": 1.000072,
+      "lc_pred_p0[182]": 1.000072,
+      "lc_pred_p0[183]": 1.000072,
+      "lc_pred_p0[184]": 1.000072,
+      "lc_pred_p0[185]": 1.000072,
+      "lc_pred_p0[186]": 1.000072,
+      "lc_pred_p0[187]": 1.000072,
+      "lc_pred_p0[188]": 1.000072,
+      "lc_pred_p0[189]": 1.000072,
+      "lc_pred_p0[190]": 1.000072,
+      "lc_pred_p0[191]": 1.000072,
+      "lc_pred_p0[192]": 1.000072,
+      "lc_pred_p0[193]": 1.000072,
+      "lc_pred_p0[194]": 1.000072,
+      "lc_pred_p0[195]": 1.000072,
+      "lc_pred_p0[196]": 1.000072,
+      "lc_pred_p0[197]": 1.000072,
+      "lc_pred_p0[198]": 1.000072,
+      "lc_pred_p0[199]": 1.000072
+    },
+    "ess_min": 9776.440493,
+    "ess_dict": {
+      "period[0]": 10776.909627,
+      "t0[0]": 10669.798698,
+      "mean_flux[0]": 15347.5529,
+      "log_jitter": 9776.440493,
+      "log_rp[0]": 10100.725784,
+      "b[0]": 10080.604664,
+      "log_t14[0]": 14534.384377,
+      "q1": 12692.275587,
+      "q2": 16636.256941,
+      "log_sigma_gp": 10607.60974,
+      "log_rho_gp": 13754.771142,
+      "rp_r_star[0]": 10100.725784,
+      "t14[0]": 14534.384377,
+      "u1": 12646.012646,
+      "u2": 12585.967189,
+      "jitter": 9776.440493,
+      "rho_star": 14832.686786,
+      "sigma_gp": 10607.60974,
+      "rho_gp": 13754.771142,
+      "lc_pred_p0[0]": 15347.5529,
+      "lc_pred_p0[1]": 15347.5529,
+      "lc_pred_p0[2]": 15347.5529,
+      "lc_pred_p0[3]": 15347.5529,
+      "lc_pred_p0[4]": 15347.5529,
+      "lc_pred_p0[5]": 15347.5529,
+      "lc_pred_p0[6]": 15347.5529,
+      "lc_pred_p0[7]": 15347.5529,
+      "lc_pred_p0[8]": 15347.5529,
+      "lc_pred_p0[9]": 15347.5529,
+      "lc_pred_p0[10]": 15347.5529,
+      "lc_pred_p0[11]": 15347.5529,
+      "lc_pred_p0[12]": 15347.5529,
+      "lc_pred_p0[13]": 15347.5529,
+      "lc_pred_p0[14]": 15347.5529,
+      "lc_pred_p0[15]": 15347.5529,
+      "lc_pred_p0[16]": 15347.5529,
+      "lc_pred_p0[17]": 15347.5529,
+      "lc_pred_p0[18]": 15347.5529,
+      "lc_pred_p0[19]": 15347.5529,
+      "lc_pred_p0[20]": 15347.5529,
+      "lc_pred_p0[21]": 15347.5529,
+      "lc_pred_p0[22]": 15347.5529,
+      "lc_pred_p0[23]": 15347.5529,
+      "lc_pred_p0[24]": 15347.5529,
+      "lc_pred_p0[25]": 15347.5529,
+      "lc_pred_p0[26]": 15347.5529,
+      "lc_pred_p0[27]": 15347.5529,
+      "lc_pred_p0[28]": 15347.5529,
+      "lc_pred_p0[29]": 15347.5529,
+      "lc_pred_p0[30]": 15347.5529,
+      "lc_pred_p0[31]": 15347.5529,
+      "lc_pred_p0[32]": 15347.5529,
+      "lc_pred_p0[33]": 15347.5529,
+      "lc_pred_p0[34]": 15347.5529,
+      "lc_pred_p0[35]": 15347.5529,
+      "lc_pred_p0[36]": 15347.5529,
+      "lc_pred_p0[37]": 15347.5529,
+      "lc_pred_p0[38]": 15347.5529,
+      "lc_pred_p0[39]": 15347.5529,
+      "lc_pred_p0[40]": 15347.5529,
+      "lc_pred_p0[41]": 15347.5529,
+      "lc_pred_p0[42]": 15347.5529,
+      "lc_pred_p0[43]": 15347.5529,
+      "lc_pred_p0[44]": 15347.5529,
+      "lc_pred_p0[45]": 15347.5529,
+      "lc_pred_p0[46]": 15347.5529,
+      "lc_pred_p0[47]": 15347.5529,
+      "lc_pred_p0[48]": 15347.5529,
+      "lc_pred_p0[49]": 15347.5529,
+      "lc_pred_p0[50]": 15347.5529,
+      "lc_pred_p0[51]": 15347.5529,
+      "lc_pred_p0[52]": 15347.5529,
+      "lc_pred_p0[53]": 15347.5529,
+      "lc_pred_p0[54]": 15347.5529,
+      "lc_pred_p0[55]": 15347.5529,
+      "lc_pred_p0[56]": 15347.5529,
+      "lc_pred_p0[57]": 15347.5529,
+      "lc_pred_p0[58]": 15347.5529,
+      "lc_pred_p0[59]": 15347.5529,
+      "lc_pred_p0[60]": 15347.5529,
+      "lc_pred_p0[61]": 15347.5529,
+      "lc_pred_p0[62]": 15347.5529,
+      "lc_pred_p0[63]": 15347.5529,
+      "lc_pred_p0[64]": 15347.5529,
+      "lc_pred_p0[65]": 15347.5529,
+      "lc_pred_p0[66]": 15347.5529,
+      "lc_pred_p0[67]": 15347.5529,
+      "lc_pred_p0[68]": 15347.5529,
+      "lc_pred_p0[69]": 15347.5529,
+      "lc_pred_p0[70]": 15347.5529,
+      "lc_pred_p0[71]": 15347.5529,
+      "lc_pred_p0[72]": 15347.5529,
+      "lc_pred_p0[73]": 15347.5529,
+      "lc_pred_p0[74]": 15347.5529,
+      "lc_pred_p0[75]": 15347.5529,
+      "lc_pred_p0[76]": 15347.5529,
+      "lc_pred_p0[77]": 15347.5529,
+      "lc_pred_p0[78]": 15347.5529,
+      "lc_pred_p0[79]": 15347.5529,
+      "lc_pred_p0[80]": 15347.5529,
+      "lc_pred_p0[81]": 15347.5529,
+      "lc_pred_p0[82]": 15235.755856,
+      "lc_pred_p0[83]": 14719.515437,
+      "lc_pred_p0[84]": 14634.509719,
+      "lc_pred_p0[85]": 14493.976588,
+      "lc_pred_p0[86]": 14300.139615,
+      "lc_pred_p0[87]": 14031.522947,
+      "lc_pred_p0[88]": 13487.160012,
+      "lc_pred_p0[89]": 13056.02746,
+      "lc_pred_p0[90]": 12660.385932,
+      "lc_pred_p0[91]": 12354.537532,
+      "lc_pred_p0[92]": 12162.785769,
+      "lc_pred_p0[93]": 12085.332194,
+      "lc_pred_p0[94]": 12086.32946,
+      "lc_pred_p0[95]": 12132.422786,
+      "lc_pred_p0[96]": 12182.51826,
+      "lc_pred_p0[97]": 12232.475897,
+      "lc_pred_p0[98]": 12272.253421,
+      "lc_pred_p0[99]": 12290.845528,
+      "lc_pred_p0[100]": 12290.845528,
+      "lc_pred_p0[101]": 12272.253421,
+      "lc_pred_p0[102]": 12232.475897,
+      "lc_pred_p0[103]": 12182.516988,
+      "lc_pred_p0[104]": 12132.422786,
+      "lc_pred_p0[105]": 12086.32946,
+      "lc_pred_p0[106]": 12085.332194,
+      "lc_pred_p0[107]": 12162.785769,
+      "lc_pred_p0[108]": 12354.537532,
+      "lc_pred_p0[109]": 12660.385932,
+      "lc_pred_p0[110]": 13056.02746,
+      "lc_pred_p0[111]": 13487.160012,
+      "lc_pred_p0[112]": 14031.522947,
+      "lc_pred_p0[113]": 14300.139615,
+      "lc_pred_p0[114]": 14493.976588,
+      "lc_pred_p0[115]": 14634.509719,
+      "lc_pred_p0[116]": 14719.515437,
+      "lc_pred_p0[117]": 15235.755856,
+      "lc_pred_p0[118]": 15347.5529,
+      "lc_pred_p0[119]": 15347.5529,
+      "lc_pred_p0[120]": 15347.5529,
+      "lc_pred_p0[121]": 15347.5529,
+      "lc_pred_p0[122]": 15347.5529,
+      "lc_pred_p0[123]": 15347.5529,
+      "lc_pred_p0[124]": 15347.5529,
+      "lc_pred_p0[125]": 15347.5529,
+      "lc_pred_p0[126]": 15347.5529,
+      "lc_pred_p0[127]": 15347.5529,
+      "lc_pred_p0[128]": 15347.5529,
+      "lc_pred_p0[129]": 15347.5529,
+      "lc_pred_p0[130]": 15347.5529,
+      "lc_pred_p0[131]": 15347.5529,
+      "lc_pred_p0[132]": 15347.5529,
+      "lc_pred_p0[133]": 15347.5529,
+      "lc_pred_p0[134]": 15347.5529,
+      "lc_pred_p0[135]": 15347.5529,
+      "lc_pred_p0[136]": 15347.5529,
+      "lc_pred_p0[137]": 15347.5529,
+      "lc_pred_p0[138]": 15347.5529,
+      "lc_pred_p0[139]": 15347.5529,
+      "lc_pred_p0[140]": 15347.5529,
+      "lc_pred_p0[141]": 15347.5529,
+      "lc_pred_p0[142]": 15347.5529,
+      "lc_pred_p0[143]": 15347.5529,
+      "lc_pred_p0[144]": 15347.5529,
+      "lc_pred_p0[145]": 15347.5529,
+      "lc_pred_p0[146]": 15347.5529,
+      "lc_pred_p0[147]": 15347.5529,
+      "lc_pred_p0[148]": 15347.5529,
+      "lc_pred_p0[149]": 15347.5529,
+      "lc_pred_p0[150]": 15347.5529,
+      "lc_pred_p0[151]": 15347.5529,
+      "lc_pred_p0[152]": 15347.5529,
+      "lc_pred_p0[153]": 15347.5529,
+      "lc_pred_p0[154]": 15347.5529,
+      "lc_pred_p0[155]": 15347.5529,
+      "lc_pred_p0[156]": 15347.5529,
+      "lc_pred_p0[157]": 15347.5529,
+      "lc_pred_p0[158]": 15347.5529,
+      "lc_pred_p0[159]": 15347.5529,
+      "lc_pred_p0[160]": 15347.5529,
+      "lc_pred_p0[161]": 15347.5529,
+      "lc_pred_p0[162]": 15347.5529,
+      "lc_pred_p0[163]": 15347.5529,
+      "lc_pred_p0[164]": 15347.5529,
+      "lc_pred_p0[165]": 15347.5529,
+      "lc_pred_p0[166]": 15347.5529,
+      "lc_pred_p0[167]": 15347.5529,
+      "lc_pred_p0[168]": 15347.5529,
+      "lc_pred_p0[169]": 15347.5529,
+      "lc_pred_p0[170]": 15347.5529,
+      "lc_pred_p0[171]": 15347.5529,
+      "lc_pred_p0[172]": 15347.5529,
+      "lc_pred_p0[173]": 15347.5529,
+      "lc_pred_p0[174]": 15347.5529,
+      "lc_pred_p0[175]": 15347.5529,
+      "lc_pred_p0[176]": 15347.5529,
+      "lc_pred_p0[177]": 15347.5529,
+      "lc_pred_p0[178]": 15347.5529,
+      "lc_pred_p0[179]": 15347.5529,
+      "lc_pred_p0[180]": 15347.5529,
+      "lc_pred_p0[181]": 15347.5529,
+      "lc_pred_p0[182]": 15347.5529,
+      "lc_pred_p0[183]": 15347.5529,
+      "lc_pred_p0[184]": 15347.5529,
+      "lc_pred_p0[185]": 15347.5529,
+      "lc_pred_p0[186]": 15347.5529,
+      "lc_pred_p0[187]": 15347.5529,
+      "lc_pred_p0[188]": 15347.5529,
+      "lc_pred_p0[189]": 15347.5529,
+      "lc_pred_p0[190]": 15347.5529,
+      "lc_pred_p0[191]": 15347.5529,
+      "lc_pred_p0[192]": 15347.5529,
+      "lc_pred_p0[193]": 15347.5529,
+      "lc_pred_p0[194]": 15347.5529,
+      "lc_pred_p0[195]": 15347.5529,
+      "lc_pred_p0[196]": 15347.5529,
+      "lc_pred_p0[197]": 15347.5529,
+      "lc_pred_p0[198]": 15347.5529,
+      "lc_pred_p0[199]": 15347.5529
+    },
+    "divergences": 0,
+    "converged": true
+  },
+  "metadata": {
+    "tess_pipeline_version": "0.1.0",
+    "run_start": "2026-09-25T16:48:48.827252",
+    "sectors_used": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "config": {
+      "target": "TIC 29831208",
+      "author": "SPOC",
+      "cadence": 120,
+      "sectors": "longest",
+      "lightcurve_source": "download",
+      "lightcurve_fits": [],
+      "search_method": "tls",
+      "inference": true,
+      "inference_backend": "exoplanet",
+      "chains": 4,
+      "draws": 3000,
+      "gp_kernel": "SHO",
+      "verbose": true
+    },
+    "detections": [
+      {
+        "period": 1.842814754711398,
+        "epoch": 1387.3564512603941,
+        "duration_hr": 1.0959837276545417,
+        "depth": 0.0018555053674641497,
+        "method": "tls",
+        "sde": 2.874431724233047,
+        "snr": 64.45215658254399,
+        "fap": 0.0,
+        "confidence": "Confirmed",
+        "existence_probability_search": 1.0,
+        "tls_periods": [
+          1.8392171700324773,
+          1.8393608935376338,
+          1.839504632017991,
+          1.8396483854754995,
+          1.8397921539121078,
+          1.8399359373297701,
+          1.8400797357304362,
+          1.8402235491160566,
+          1.8403673774885858,
+          1.8405112208499752,
+          1.8406550792021756,
+          1.8407989525471424,
+          1.840942840886828,
+          1.841086744223185,
+          1.8412306625581696,
+          1.8413745958937324,
+          1.8415185442318294,
+          1.841662507574418,
+          1.8418064859234486,
+          1.8419504792808803,
+          1.842094487648667,
+          1.8422385110287642,
+          1.8423825494231298,
+          1.8425266028337195,
+          1.8426706712624892,
+          1.842814754711398,
+          1.8429588531824026,
+          1.8431029666774599,
+          1.8432470951985296,
+          1.843391238747569,
+          1.8435353973265367,
+          1.8436795709373928,
+          1.843823759582096,
+          1.8439679632626047,
+          1.8441121819808828,
+          1.8442564157388852,
+          1.844400664538575,
+          1.8445449283819155,
+          1.8446892072708632,
+          1.844833501207383,
+          1.8449778101934358,
+          1.8451221342309823,
+          1.8452664733219868,
+          1.8454108274684113,
+          1.8455551966722181,
+          1.845699580935372,
+          1.8458439802598359,
+          1.8459883946475728,
+          1.8461328241005484,
+          1.846277268620727,
+          1.8464217282100719
+        ],
+        "tls_power": [
+          -0.8174648604053969,
+          -0.8063668943613034,
+          -0.7921682902825686,
+          -0.7780660454844012,
+          -0.7595429056427566,
+          -0.7381784243532182,
+          -0.7221436953499694,
+          -0.7065209923475307,
+          -0.6740779410772859,
+          -0.6284578295484902,
+          -0.5780378755699381,
+          -0.5259381506543523,
+          -0.4519761511611622,
+          -0.3682076748983202,
+          -0.2526211919829498,
+          -0.11532106241289009,
+          0.02488219594025654,
+          0.15781349050146418,
+          0.31964642081543804,
+          0.5108113245304444,
+          0.7984867659480781,
+          1.1533992982347512,
+          1.6128319827277575,
+          2.253022379428784,
+          2.811708769866901,
+          2.874431724233047,
+          2.358861111682822,
+          1.7027343020810999,
+          1.2337541353136399,
+          0.8537542351201419,
+          0.5632721837422724,
+          0.3735161998015029,
+          0.20779180784885232,
+          0.07573092124902804,
+          -0.05683407109819936,
+          -0.19328714138622197,
+          -0.3131399781251492,
+          -0.394951275195534,
+          -0.4688862376065367,
+          -0.5374398857507564,
+          -0.5888538787754244,
+          -0.6309761469209241,
+          -0.6677796831453515,
+          -0.7027090552642082,
+          -0.7335787035949489,
+          -0.7620189058548525,
+          -0.7841231435725688,
+          -0.8053466600986905,
+          -0.8254826662980822,
+          -0.8452221716749581,
+          -0.8607296591714662
+        ],
+        "note": "refined archive period",
+        "existence_probability_bayesian": 1.0,
+        "bayesian_confidence": "Confirmed"
+      },
+      {
+        "period": 14.72208923174532,
+        "epoch": 1396.6893092795956,
+        "duration_hr": 0.9747642521964985,
+        "depth": 0.0003609408608475917,
+        "method": "tls",
+        "sde": 4.339995093693668,
+        "snr": 2.4670016534372707,
+        "fap": 0.5682152674954539,
+        "existence_probability_search": 0.4317847325045461,
+        "confidence": "Low",
+        "tls_periods": [
+          14.5395176072102,
+          14.54857426821652,
+          14.557638452640013,
+          14.566710168294472,
+          14.575789423003435,
+          14.584876224600208,
+          14.593970580927847,
+          14.603072499839215,
+          14.61218198919695,
+          14.621299056873497,
+          14.630423710751156,
+          14.63955595872205,
+          14.648695808688162,
+          14.657843268561326,
+          14.66699834626327,
+          14.67616104972563,
+          14.68533138688995,
+          14.694509365707697,
+          14.703694994140271,
+          14.712888280159033,
+          14.72208923174532,
+          14.731297856890459,
+          14.740514163595758,
+          14.749738159872553,
+          14.758969853742189,
+          14.76820925323608,
+          14.77745636639569,
+          14.786711201272551,
+          14.795973765928265,
+          14.805244068434565,
+          14.8145221168733,
+          14.823807919336431,
+          14.833101483926075,
+          14.842402818754493,
+          14.851711931944156,
+          14.861028831627712,
+          14.870353525948,
+          14.879686023058094,
+          14.889026331121288,
+          14.898374458311151,
+          14.907730412811514,
+          14.91709420281647,
+          14.926465836530417,
+          14.935845322168056,
+          14.945232667954441,
+          14.95462788212495,
+          14.964030972925308,
+          14.973441948611613,
+          14.982860817450378,
+          14.992287587718474,
+          15.001722267703235,
+          15.011164865702394,
+          15.020615390024139,
+          15.03007384898713,
+          15.039540250920508,
+          15.049014604163897,
+          15.058496917067432,
+          15.067987197991771,
+          15.077485455308121,
+          15.086991697398256,
+          15.096505932654491,
+          15.106028169479751,
+          15.115558416287541,
+          15.125096681502015
+        ],
+        "tls_power": [
+          0.29650189450115755,
+          -0.4641672552602725,
+          -0.6679489563734571,
+          -0.8713942951631196,
+          0.32077356419379544,
+          -0.0018948173837224226,
+          0.1720795649282995,
+          -0.7184437548386897,
+          0.2642067174289083,
+          -0.2703671451451875,
+          -0.8076007492243248,
+          -0.33934491750797396,
+          -0.6091128514835223,
+          -0.5596253252477746,
+          -1.4928019393636203,
+          0.17990354830219488,
+          -0.31348333702081715,
+          0.15512258569690177,
+          -0.897578728606516,
+          2.5651332217910934,
+          4.339995093693668,
+          1.0892306149881277,
+          0.21490651256892868,
+          0.21877237629825083,
+          0.8261137708259836,
+          -0.4542064112866918,
+          -0.23837898890409606,
+          -0.941476691210065,
+          -0.6341659218742572,
+          -0.29389933704171345,
+          1.577604935987924,
+          0.3350452585764551,
+          -0.8923570741352552,
+          0.11073988672414917,
+          3.119034487793375,
+          0.4877740010379248,
+          1.1486793358206417,
+          0.168978461620478,
+          -1.4091523521565505,
+          -0.23837898890409606,
+          -1.0412808171594161,
+          -0.9932685271483116,
+          -0.411111908915789,
+          -0.45022024812426586,
+          -0.778347660837019,
+          -1.1434590944565466,
+          -0.30833212148078853,
+          -0.8010291782094232,
+          -0.10655646636061146,
+          -1.1689904209629265,
+          0.6539356554427725,
+          -0.48233186294858316,
+          -0.3407573507941134,
+          0.634505173059444,
+          1.0362910511560635,
+          -0.15138079366606516,
+          0.607524014413931,
+          -0.0933529829542582,
+          -0.27663735287599733,
+          0.8162292150425887,
+          -0.7180574693179245,
+          0.733657710478962,
+          -0.23837898890409606,
+          0.5465344308758375
+        ],
+        "tls_periods_broad": [
+          0.5,
+          0.505325016806243,
+          0.5107067452204596,
+          0.5161457892231807,
+          0.5216427592273507,
+          0.5271982721468319,
+          0.5328129514656402,
+          0.5384874273079171,
+          0.5442223365086475,
+          0.5500183226851303,
+          0.55587603630921,
+          0.5617961347802787,
+          0.5677792824990533,
+          0.5738261509421414,
+          0.5799374187373987,
+          0.5861137717400903,
+          0.5923559031098632,
+          0.5986645133885378,
+          0.6050403105787282,
+          0.6114840102233006,
+          0.6179963354856765,
+          0.624578017230992,
+          0.631229794108122,
+          0.6379524126325761,
+          0.6447466272702795,
+          0.651613200522245,
+          0.6585529030101465,
+          0.6655665135628048,
+          0.6726548193035937,
+          0.6798186157387777,
+          0.6870587068467894,
+          0.6943759051684588,
+          0.7017710318982032,
+          0.7092449169761881,
+          0.7167983991814694,
+          0.7244323262261282,
+          0.7321475548504078,
+          0.739944950918864,
+          0.7478253895175392,
+          0.7557897550521715,
+          0.7638389413474496,
+          0.7719738517473257,
+          0.7801953992163949,
+          0.7885045064423565,
+          0.7969021059395642,
+          0.8053891401536815,
+          0.8139665615674493,
+          0.8226353328075823,
+          0.8313964267528017,
+          0.8402508266430196,
+          0.849199526189687,
+          0.8582435296873143,
+          0.8673838521261829,
+          0.8766215193062542,
+          0.8859575679522943,
+          0.8953930458302226,
+          0.9049290118647006,
+          0.9145665362579735,
+          0.9243067006099758,
+          0.934150598039718,
+          0.9440993333079648,
+          0.9541540229412203,
+          0.964315795357033,
+          0.9745857909906366,
+          0.9849651624229381,
+          0.99545507450987,
+          1.00605670451312,
+          1.0167712422322515,
+          1.0275998901382342,
+          1.0385438635083932,
+          1.0496043905627988,
+          1.0607827126021052,
+          1.0720800841468618,
+          1.0834977730783026,
+          1.0950370607806401,
+          1.106699242284872,
+          1.1184856264141185,
+          1.1303975359305114,
+          1.1424363076836426,
+          1.1546032927605978,
+          1.1668998566375852,
+          1.1793273793331804,
+          1.1918872555632039,
+          1.2045808948972456,
+          1.2174097219168598,
+          1.2303751763754416,
+          1.2434787133598084,
+          1.256721803453501,
+          1.2701059329018247,
+          1.2836326037786472,
+          1.2973033341549727,
+          1.3111196582693132,
+          1.3250831266998726,
+          1.3391953065385642,
+          1.3534577815668833,
+          1.3678721524336515,
+          1.3824400368346532,
+          1.3971630696941886,
+          1.412042903348556,
+          1.4270812077314903,
+          1.4422796705615777,
+          1.4576399975316636,
+          1.47316391250028,
+          1.4888531576851092,
+          1.5047094938585117,
+          1.5207347005451315,
+          1.5369305762216108,
+          1.5532989385184286,
+          1.5698416244238884,
+          1.5865604904902826,
+          1.6034574130422463,
+          1.620534288387336,
+          1.637793033028847,
+          1.6552355838808999,
+          1.6728638984858142,
+          1.6906799552338023,
+          1.7086857535849986,
+          1.726883314293855,
+          1.7452746796359258,
+          1.763861913637069,
+          1.7826471023050874,
+          1.8016323538638372,
+          1.8208197989898296,
+          1.8402115910513512,
+          1.8598099063501343,
+          1.8796169443655975,
+          1.8996349280016898,
+          1.91986610383636,
+          1.9403127423736897,
+          1.9609771382987042,
+          1.9818616107349016,
+          2.0029685035045244,
+          2.0243001853915983,
+          2.0458590504077803,
+          2.0676475180610314,
+          2.0896680336271554,
+          2.111923068424222,
+          2.134415120089924,
+          2.15714671286188,
+          2.1801203978609225,
+          2.203338753377408,
+          2.2268043851605706,
+          2.2505199267109615,
+          2.2744880395760028,
+          2.2987114136486846,
+          2.323192767469448,
+          2.347934848531282,
+          2.372940433588067,
+          2.398212328966207,
+          2.423753370879576,
+          2.4495664257478196,
+          2.475654390518051,
+          2.502020192989966,
+          2.528666792144428,
+          2.555597178475544,
+          2.5828143743262824,
+          2.6103214342276693,
+          2.638121445241586,
+          2.66621752730723,
+          2.694612833591251,
+          2.7233105508416338,
+          2.7523138997453347,
+          2.7816261352897347,
+          2.81125054712794,
+          2.8411904599479723,
+          2.8714492338458926,
+          2.902030264702898,
+          2.932936984566436,
+          2.964172862035372,
+          2.995741402649267,
+          3.0276461492817974,
+          3.059890682538362,
+          3.092478621157929,
+          3.125413622419155,
+          3.1586993825508403,
+          3.192339637146745,
+          3.226338161584829,
+          3.260698771450955,
+          3.295425322967099,
+          3.3305217134241363,
+          3.3659918816192174,
+          3.401839808297817,
+          3.438069516600481,
+          3.4746850725143394,
+          3.5116905853294202,
+          3.549090208099829,
+          3.5868881381098388,
+          3.6250886173449355,
+          3.663695932967899,
+          3.7027144177999354,
+          3.742148450806941,
+          3.7820024575909468,
+          3.8222809108867946,
+          3.8629883310641024,
+          3.904129286634576,
+          3.945708394764727,
+          3.987730321794039,
+          4.0301997837586745,
+          4.0731215469207385,
+          4.116500428303185,
+          4.160341296230427,
+          4.2046490708746935,
+          4.249428724808217,
+          4.294685283561288,
+          4.3404238261862655,
+          4.386649485827585,
+          4.433367450297842,
+          4.480582962660016,
+          4.528301321815876,
+          4.576527883100679,
+          4.625268058884181,
+          4.674527319178055,
+          4.724311192249785,
+          4.774625265243091,
+          4.825475184804954,
+          4.876866657719344,
+          4.9288054515476665,
+          4.981297395276053,
+          5.034348379969532,
+          5.087964359433172,
+          5.142151350880265,
+          5.19691543560763,
+          5.252262759678098,
+          5.308199534610278,
+          5.364732038075659,
+          5.421866614603148,
+          5.479609676291086,
+          5.53796770352689,
+          5.596947245714312,
+          5.65655492200848,
+          5.716797422058743,
+          5.777681506759442,
+          5.839214009008669,
+          5.901401834475109,
+          5.9642519623730585,
+          6.027771446245667,
+          6.0919674147565654,
+          6.156847072489892,
+          6.222417700758845,
+          6.288686658422854,
+          6.355661382713449,
+          6.4233493900689265,
+          6.491758276977901,
+          6.560895720831852,
+          6.630769480786727,
+          6.701387398633751,
+          6.772757399679491,
+          6.84488749363529,
+          6.91778577551619,
+          6.9914604265494145,
+          7.065919715092531,
+          7.141171997561393,
+          7.217225719367969,
+          7.294089415868136,
+          7.3717717133196095,
+          7.450281329850036,
+          7.529627076435415,
+          7.609817857888936,
+          7.690862673860349,
+          7.772770619845975,
+          7.8555508882094776,
+          7.939212769213507,
+          8.023765652062307,
+          8.10921902595548,
+          8.195582481152917,
+          8.282865710051096,
+          8.371078508270848,
+          8.46023077575669,
+          8.550332517887888,
+          8.641393846601325,
+          8.733424981526362,
+          8.826436251131742,
+          8.92043809388476,
+          9.015441059422733,
+          9.11145580973697,
+          9.208493120369349,
+          9.306563881621628,
+          9.405679099777645,
+          9.505849898338534,
+          9.60708751927109,
+          9.70940332426942,
+          9.812808796030073,
+          9.91731553954069,
+          10.022935283382427,
+          10.129679881046222,
+          10.237561312263086,
+          10.346591684348573,
+          10.456783233561554,
+          10.568148326477468,
+          10.68069946137619,
+          10.794449269644707,
+          10.909410517194697,
+          11.025596105895227,
+          11.143019075020705,
+          11.261692602714248,
+          11.381630007466638,
+          11.502844749611036,
+          11.625350432833601,
+          11.749160805700214,
+          11.874289763199423,
+          12.000751348301893,
+          12.128559753536395,
+          12.257729322582602,
+          12.38827455188086,
+          12.520210092259095,
+          12.65355075057704,
+          12.788311491387981,
+          12.92450743861821,
+          13.062153877264318,
+          13.201266255108647,
+          13.34186018445293,
+          13.483951443870442,
+          13.62755597997679,
+          13.772689909219576,
+          13.91936951968711,
+          14.06761127293639,
+          14.217431805840555,
+          14.368847932455983,
+          14.52187664590934,
+          14.676535120304647,
+          14.832840712650722,
+          14.990810964809102,
+          15.150463605462742,
+          15.311816552105665,
+          15.474887913053808,
+          15.639695989477291,
+          15.806259277454284,
+          15.97459647004684,
+          16.14472645939874,
+          16.316668338855724,
+          16.490441405108324,
+          16.66606516035746,
+          16.843559314503146,
+          17.022943787356503,
+          17.204238710875316,
+          17.38746443142337,
+          17.572641512053934,
+          17.75979073481747,
+          17.948933103093996,
+          18.140089843950207,
+          18.33328241052179,
+          18.528532484421046,
+          18.725861978170165,
+          18.92529303766046,
+          19.12684804463769,
+          19.33054961921399,
+          19.536420622406446,
+          19.74448415870274,
+          19.95476357865412,
+          20.167282481495995,
+          20.382064717796425,
+          20.59913439213282,
+          20.81851586579715,
+          21.040233759529972,
+          21.26431295628353,
+          21.490778604014366,
+          21.719656118505615,
+          21.950971186219334,
+          22.18474976717928,
+          22.42101809788433,
+          22.65980269425295,
+          22.901130354599044,
+          23.145028162639456,
+          23.3915234905335,
+          23.640644001954936,
+          23.89241765519657,
+          24.146872706307967,
+          24.404037712266565,
+          24.663941534182577,
+          24.926613340538008,
+          25.19208261046018,
+          25.460379137030113,
+          25.73153303062612,
+          26.00557472230308,
+          26.28253496720762,
+          26.56244484802972,
+          26.84533577849104,
+          27.13123950687044,
+          27.420188119567015,
+          27.712214044701092,
+          28.007350055753577,
+          28.305629275244012,
+          28.607085178447925,
+          28.911751597153643,
+          29.219662723459173,
+          29.530853113609517,
+          29.845357691874842,
+          30.163211754469973,
+          30.48445097351561,
+          30.809111401041747,
+          31.137229473033663,
+          31.468842013521158,
+          31.80398623871117,
+          32.14269976116448,
+          32.48502059401693,
+          32.8309871552455,
+          33.180638271979966,
+          33.534013184860285,
+          33.89115155244061,
+          34.25209345563996,
+          34.616879402240535,
+          34.985550331433764,
+          35.358147618414854,
+          35.73471307902621,
+          36.11528897445038,
+          36.499918015952915,
+          36.8886433696758,
+          37.28150866148187,
+          37.67855798185084,
+          38.079835890827546,
+          38.48538742302281,
+          38.89525809266755,
+          39.30949389872077,
+          39.72814133003195,
+          40.15124737055839,
+          40.57885950463807,
+          41.01102572231883,
+          41.44779452474405,
+          41.88921492959599,
+          42.33533647659683,
+          42.78620923306848,
+          43.24188379955152,
+          43.70241131548396,
+          44.16784346494054,
+          44.638232482433175,
+          45.11363115877305,
+          45.594092846995295,
+          46.0796714683466,
+          46.5704215183368,
+          47.066398072854724,
+          47.56765679434927,
+          48.07425393807628,
+          48.586246358411984,
+          49.10369151523359,
+          49.626647480367964,
+          50.15517294410888,
+          50.68932722180371,
+          51.22917026051019,
+          51.77476264572441,
+          52.326165608179885,
+          52.883441030719474,
+          53.446651455240584,
+          54.015860089713684,
+          54.5911308152765,
+          55.17252819340278,
+          55.76011747314838,
+          56.353964598473546,
+          56.954136215644155,
+          57.56069968071084,
+          58.17372306706865,
+          58.793275173096404,
+          59.419425529877984,
+          60.05224440900582,
+          60.69180283046692,
+          61.33817257061379,
+          61.99142617021926,
+          62.65163694261807,
+          63.31887898193418,
+          63.99322717139674,
+          64.6747571917436,
+          65.363545529715,
+          66.05966948663774,
+          66.76320718710012,
+          67.47423758772013,
+          68.19284048600618,
+          68.91909652931307,
+          69.65308722389238,
+          70.39489494404029,
+          71.14460294134176,
+          71.90229535401399,
+          72.66805721634915,
+          73.44197446825729,
+          74.2241339649116,
+          75.01462348649552,
+          75.81353174805471,
+          76.62094840945272,
+          77.43696408543398,
+          78.26167035579277,
+          79.09515977565121,
+          79.93752588584688,
+          80.78886322343007,
+          81.64926733227418,
+          82.51883477379769,
+          83.39766313780186,
+          84.28585105342218,
+          85.18349820019816,
+          86.09070531925944,
+          87.00757422463214,
+          87.93420781466537,
+          88.87071008357884,
+          89.81718613313448,
+          90.77374218443123,
+          91.74048558982659,
+          92.71752484498398,
+          93.70496960104961,
+          94.7029306769578,
+          95.71152007186828,
+          96.73085097773586,
+          97.76103779201306,
+          98.80219613048955
+        ],
+        "tls_power_broad": [
+          -0.780618676632412,
+          -0.7767611842952025,
+          -1.469068347167994,
+          -0.558231028442201,
+          0.6626503998007022,
+          -1.1728849967938542,
+          -0.5507179330573131,
+          -1.245187879006727,
+          1.3049517115158518,
+          -1.0251108481864935,
+          -0.9974496210367615,
+          0.045815470563490945,
+          0.5668829880394166,
+          -1.355689809633382,
+          -1.3358732086836769,
+          -0.35710252640981527,
+          -0.9566799111668612,
+          1.2758899090049882,
+          -0.8135979996720792,
+          -1.3489906179463105,
+          -0.14455269551789332,
+          -0.4785921289526756,
+          -1.3846361059238512,
+          3.7153413011430825,
+          -0.7758267895494834,
+          0.6018819416674916,
+          -0.4410181683288492,
+          1.2046457473093135,
+          -0.5851512256679197,
+          0.1728679394119066,
+          -0.3897546623833134,
+          1.5027917710106948,
+          0.6853069688959913,
+          -0.440821261317765,
+          0.8212711297261911,
+          -0.899100970533588,
+          -1.1937594504451177,
+          0.33107002555617615,
+          -0.3119396700950575,
+          -0.7139860113904238,
+          0.028250268048602506,
+          -0.10215885945138385,
+          -0.5996919607610689,
+          -0.5129921666550207,
+          -0.8787243693723388,
+          -0.11903277088072751,
+          -0.7583771590821807,
+          -0.7651054027077862,
+          0.5736470792431164,
+          -0.5856309013135488,
+          -0.05502352968203336,
+          -0.14455269551789332,
+          0.8475072255872872,
+          -0.26317244404967577,
+          0.42476685881815307,
+          0.30308535332705244,
+          -0.588585841258314,
+          -0.4426541970931961,
+          -0.8600015035028512,
+          -0.16408770227495945,
+          -0.4790444287913706,
+          -0.18697486585065484,
+          0.1703726879107689,
+          0.10944110653887351,
+          0.8268999707168094,
+          1.739777918626745,
+          -0.41199868784631744,
+          -1.3131767266929175,
+          0.3019932274166547,
+          0.6050723004270795,
+          -0.340478816693149,
+          1.4273334321942435,
+          -0.5571740650743374,
+          -1.1098669862567667,
+          -0.21101970897065234,
+          -0.14455269551789332,
+          0.40243136304459987,
+          0.6094419919495805,
+          0.956652420591704,
+          0.19874976406886075,
+          -0.45109657751784227,
+          0.2861875236765775,
+          1.7109721564112377,
+          -0.03486392072378248,
+          0.3018462070158971,
+          -0.8392944014934385,
+          0.10193542608919294,
+          -0.19239568965053602,
+          0.8964843472653519,
+          1.872896770996553,
+          -0.9160181062568576,
+          -0.9549018081148232,
+          1.3325141086941432,
+          0.17456334307518018,
+          -0.5231968004679912,
+          1.2753847155973619,
+          -0.09765724601760156,
+          -0.4455031451249562,
+          -0.3562319688192954,
+          -0.633300884474585,
+          -0.613339893173677,
+          -0.3632049465536932,
+          -0.8543237641268638,
+          0.013113362756129203,
+          -0.7606301420403683,
+          1.1560904982252305,
+          0.6436906327496116,
+          -0.8877037175096703,
+          -0.07667558606007285,
+          -0.4710795082530744,
+          0.3953011233655254,
+          -0.14746775435973875,
+          -0.7331108325810575,
+          -0.6310751881317459,
+          -0.7505429374260936,
+          -0.6115155312296932,
+          -0.18684841470776628,
+          0.5410381170397528,
+          -1.4677556829618745,
+          -0.4660086607287692,
+          -0.11580797795574321,
+          -0.9002210674358104,
+          1.041126496699925,
+          -0.2518667561135596,
+          0.07861417595241564,
+          -0.013968375925070126,
+          0.30659881741550343,
+          -0.05080117728933376,
+          -0.2337532313364645,
+          -1.1095720471983357,
+          -0.03306753017038418,
+          -0.05332128381593256,
+          -0.9476867715091035,
+          0.20831592257970563,
+          -0.3730043055018006,
+          0.8796208909955296,
+          -0.4833416986043117,
+          -0.7010821519370336,
+          -0.21931499947768016,
+          0.3831728303311829,
+          -0.6845454491295219,
+          1.5915255519165241,
+          1.2153689748069512,
+          2.163646572149636,
+          0.6033510914483637,
+          -0.49287849037650494,
+          0.2216719125999352,
+          -0.9458036249576073,
+          -0.5347884087445494,
+          -0.5590495497626681,
+          -0.3695775257984579,
+          -0.14455269551789332,
+          0.2657508380923911,
+          0.658088811431759,
+          0.6983702622768861,
+          0.1911655952024521,
+          -0.3527828083086984,
+          0.525559370820863,
+          -0.9995882423846113,
+          0.42022318601324427,
+          -0.5709032539050283,
+          -0.9233515919824766,
+          1.5622776152117535,
+          0.10136390719050997,
+          0.23812696282090265,
+          0.1445013177076041,
+          0.8171634425681009,
+          -0.44529892928675285,
+          -0.32854051068907525,
+          -0.3972056770280139,
+          1.1080609868306515,
+          -0.2787249767780771,
+          2.126916635387636,
+          0.8407894406799589,
+          1.0492808529473268,
+          0.23240064394057125,
+          0.08102118892014196,
+          2.981381124349154,
+          -0.3248840234299018,
+          -0.015804181065438693,
+          0.18012867610373762,
+          -0.8219207460016063,
+          -0.29543292713753,
+          1.1362838664159145,
+          -1.340777802448904,
+          -0.8035325702446638,
+          3.200166360566539,
+          0.1837077762763587,
+          1.1370147023072723,
+          -1.01454988951479,
+          0.3671543308076189,
+          -0.2375278974743457,
+          -1.1581851324523085,
+          -0.9403958044823258,
+          -0.4146394770353382,
+          0.587562937083175,
+          -1.1978007802172774,
+          -1.0098472782860057,
+          -0.726993122036747,
+          -0.3058626231163612,
+          -1.0055767321204145,
+          -0.3441657146627424,
+          -0.8286019210680314,
+          1.7033734444845088,
+          -0.3913983841141973,
+          0.0314610621981755,
+          -0.8043690076377735,
+          -0.8326859912306764,
+          -0.5777484562047012,
+          2.4184309895948095,
+          0.5051199087228997,
+          0.6407532738503997,
+          -0.14799078334592963,
+          -0.340480018490071,
+          -1.0555265954850255,
+          -0.5311241795103401,
+          0.4376223631282858,
+          1.7646506841851144,
+          -0.5663650671598747,
+          -0.8455761308684213,
+          -1.2597637510705342,
+          -0.8156421140603737,
+          1.0889229931609334,
+          -0.021745515786128284,
+          0.9181081680697745,
+          0.41920910661396005,
+          0.6107798751101591,
+          -0.8753638120915779,
+          -1.1343219153687738,
+          0.2965262144839543,
+          -0.9482031452121378,
+          -0.5208559452543197,
+          2.6588880031446744,
+          -0.6904291032227555,
+          0.1167005839986328,
+          -0.20506748058708743,
+          -0.2599054233860698,
+          0.7863313043414452,
+          0.6894673346320611,
+          1.6937870867691625,
+          2.855445561030109,
+          1.25415005207474,
+          -0.8051900276814493,
+          2.4557100611528164,
+          -0.6160779336040904,
+          -1.930020918410064,
+          -0.07833763665663951,
+          0.16793101261704282,
+          -0.28302187962541625,
+          1.32596743364728,
+          -0.16960151516583535,
+          -0.5109965680595704,
+          0.1687734053576232,
+          -0.8802949657171456,
+          -0.41646406003746245,
+          -0.5604730747405265,
+          0.7573649771116465,
+          -0.26357845706207716,
+          -0.8209324371804005,
+          -0.04060385461479276,
+          0.8400505453018714,
+          0.37421227557264936,
+          0.045940940636550735,
+          -0.14455269551789332,
+          -1.2824156996374838,
+          -0.7486982855361202,
+          0.5834925883101537,
+          -1.0949146533973213,
+          -0.8314487881563943,
+          -1.4272959064157515,
+          -0.6727342837775463,
+          -0.2668510852947358,
+          -0.1363661852078733,
+          -0.852646831076076,
+          1.5562905532575937,
+          0.4704820867379693,
+          0.21655037110336053,
+          -0.9535880397887049,
+          0.23492145154496802,
+          0.1318581683993988,
+          1.3685951329342352,
+          2.654195649429818,
+          -1.3838362923087235,
+          0.22211239634939797,
+          -0.23699278567284837,
+          1.289108717980882,
+          0.49315157349493277,
+          -0.9371869656769176,
+          0.6823934051165782,
+          -1.0051603738500776,
+          -0.8857909481922854,
+          -0.45410605155301415,
+          1.0455956224298826,
+          -0.3771855717157886,
+          -0.6689012418962667,
+          -1.4361785292716438,
+          -0.23448539496254753,
+          0.19116400401751332,
+          0.4856410014917413,
+          0.17689066718203514,
+          -0.6124459506998129,
+          -0.14455269551789332,
+          0.2642549615718893,
+          -0.2566541884895916,
+          -1.247877241915798,
+          1.5362939470083283,
+          -0.6714877360093111,
+          -0.3824149351727572,
+          0.2175200020766574,
+          0.5524404631917006,
+          -0.5409316483320358,
+          -0.3363392988722574,
+          -0.15874638971569022,
+          -0.7873345799046952,
+          -0.4568472300562066,
+          -0.03747346860395024,
+          -1.0820289306699342,
+          -0.6453042326795551,
+          2.3554268642253264,
+          -0.26468287821612835,
+          4.694958761770398,
+          0.2430557834273332,
+          0.030891322377681184,
+          -0.36347047905303237,
+          1.4130656616823707,
+          0.6109566452438635,
+          1.0425130624543886,
+          -2.154813454985085,
+          0.07340895021277871,
+          -0.02513346728154128,
+          -0.0741189200418106,
+          -0.5285935853921471,
+          0.11642989933805906,
+          -1.628511911604272,
+          0.6877604628174784,
+          1.4356855496126806,
+          -0.5044206706587004,
+          -0.9938309219953423,
+          -0.20733798328995154,
+          0.15013958262225646,
+          -0.6349308447681862,
+          0.3557859585333158,
+          -1.2227232298574369,
+          0.010409871988897186,
+          -0.7761028772311862,
+          1.7851678410702947,
+          1.0366785171479604,
+          -1.3349443881570342,
+          0.45578490703412444,
+          -0.025839262162222713,
+          -0.9484647296599791,
+          -0.058320092688173175,
+          3.9385192474537765,
+          -0.25636532367265746,
+          -1.050123149838009,
+          0.24094468921251636,
+          -0.6536183269572473,
+          -0.40201362324916107,
+          -1.3048571577690684,
+          0.8668468487874961,
+          -0.381614389618727,
+          -0.7691404027032679,
+          -1.2484057252068124,
+          -1.2148109179303364,
+          -0.18311889951823898,
+          4.111184380714518,
+          -0.3568770924345332,
+          1.5438750665240595,
+          1.1565477893468505,
+          -1.076434361627167,
+          0.6125157829986003,
+          0.03994400584056491,
+          1.0990821669991926,
+          -1.3147785893406259,
+          0.24898318723724683,
+          -0.046773859766198314,
+          0.7812673939371617,
+          -0.7228448507297146,
+          -0.8870404378307702,
+          -1.1536128467479145,
+          0.8105089567893559,
+          -0.723100390962022,
+          0.49356847077148375,
+          -0.04292274573113808,
+          1.8842262071115086,
+          0.3760572266704272,
+          0.31740675912769306,
+          1.6422680777573642,
+          -0.1799886963717415,
+          -1.0322418935542184,
+          0.5726068294497559,
+          -2.034948541766337,
+          -0.4156183931005851,
+          1.2298745011027763,
+          1.4777572002065549,
+          0.7217913680108492,
+          -2.4028535505063373,
+          -1.8370173240269156,
+          -0.9582709933697685,
+          -0.6340257133570826,
+          0.1921310569547588,
+          -1.2531511750236515,
+          -0.9315971343651671,
+          0.005207448769788792,
+          -0.2078269721123544,
+          1.0428292987144552,
+          -0.4520506796360465,
+          0.6981228690315453,
+          1.128678318094728,
+          -0.17732859089411648,
+          -1.5102452792867462,
+          0.8173174224059622,
+          0.6790665573889832,
+          -0.19781469877865718,
+          -0.07090061283770842,
+          0.8331524209000252,
+          -0.7219456299386221,
+          0.3051541267925828,
+          1.8056221678723419,
+          0.35787263705063344,
+          0.6068327384544637,
+          -1.249495807607705,
+          0.002351417087575465,
+          -0.5539401343973952,
+          1.7779215186855766,
+          -0.39158417393345135,
+          -0.6712155549771647,
+          -1.0029541154405683,
+          0.8952457324561778,
+          -1.13721051868877,
+          -0.5696117170252804,
+          0.8342064674037261,
+          -1.0799166783729521,
+          0.020190066410879122,
+          -1.6752917678880268,
+          0.781369206622528,
+          0.7585042966447624,
+          -0.1863826633775542,
+          -1.1691603752961004,
+          -0.14455269551789332,
+          -1.358975905768461,
+          0.11468267893704684,
+          -0.926384227650419,
+          -0.48905879165161104,
+          0.3396687683654615,
+          -1.3885472806262171,
+          -0.2505554164716377,
+          -0.4409079098369401,
+          -1.8910595108629018,
+          0.9397738093151592,
+          -1.5238480975829884,
+          -0.8818520008554395,
+          -0.5334298051038311,
+          0.4198703537741151,
+          0.10592376310020579,
+          -0.3582434983625368,
+          1.4532398327724363,
+          0.591184005310616,
+          1.3485301617246863,
+          1.9382491307377623,
+          0.4318153833999802,
+          2.7242470923461406,
+          0.493679802040765,
+          -0.9037969743531267,
+          1.1375924611545336,
+          -0.8719346490845632,
+          -0.7108995605803923,
+          2.48494638021448,
+          -0.7474448250385034,
+          0.9583156543141412,
+          2.6159437431114,
+          1.9031447376208335,
+          -0.5373757520819347,
+          -0.6921235482912825,
+          0.940910909641592,
+          -1.1037553635795474,
+          0.6000197603722873,
+          -0.3144200598775545,
+          0.43947007399789045,
+          -0.9993339451314729,
+          0.08213075338744427,
+          -0.037573956183406025,
+          2.298050401851819,
+          2.635527042719212,
+          1.5110678550298842,
+          -0.942022385091503,
+          -0.7437407266205714,
+          1.0873459977919397,
+          0.17061210056841408,
+          -0.1757281641823417,
+          0.7980177997940691,
+          1.0329374107238485,
+          -0.26348185366462,
+          0.3339488404859409,
+          -0.9004190195276703,
+          -1.263099830823245,
+          -0.808163333660952,
+          1.4271622521442904,
+          -0.14455269551789332,
+          -0.5662743245493219
+        ],
+        "existence_probability_bayesian": 0.20915895943305557,
+        "bayesian_confidence": "Not Justified"
+      }
+    ]
+  }
+}</code></pre>
+        </div>
+    </main>
+
+    <script>
+        function openTab(evt, tabId) {
+            const contents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < contents.length; i++) {
+                contents[i].classList.remove("active");
+            }
+            const buttons = document.getElementsByClassName("tab-btn");
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].classList.remove("active");
+            }
+            document.getElementById(tabId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+</body>
+</html>

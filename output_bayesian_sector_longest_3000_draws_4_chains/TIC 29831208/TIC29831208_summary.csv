@@ -1,0 +1,82 @@
+parameter,value
+planet_1_rp_r_star,0.18575347184076182
+planet_1_rp_r_star_err,0.015400891535831577
+planet_1_rp_r_star_16,0.17115293433345774
+planet_1_rp_r_star_84,0.20173675275388372
+planet_1_b,1.145980110215492
+planet_1_b_err,0.01638251391738688
+planet_1_b_16,1.1303870667218718
+planet_1_b_84,1.1629475394551352
+planet_1_period,1.8427483752677412
+planet_1_period_err,9.529885878549817e-06
+planet_1_period_16,1.8427388266885762
+planet_1_period_84,1.84275784871791
+planet_1_t0,1387.3615035969253
+planet_1_t0_err,0.0008664261648060751
+planet_1_t0_16,1387.3606435173324
+planet_1_t0_84,1387.362390474256
+planet_1_rho_star,0.050447435026743495
+planet_1_rho_star_err,0.0013463083639119538
+planet_1_rho_star_16,0.04912862954921141
+planet_1_rho_star_84,0.0517720390246787
+planet_1_a_r_star,2.085059907495226
+planet_1_a_r_star_err,0.01854828026108642
+planet_1_a_r_star_16,2.0667260353329016
+planet_1_a_r_star_84,2.1031452849282752
+planet_1_t14_hr,2.4752735912961086
+planet_1_t14_hr_err,0.027097846918564227
+planet_1_t14_hr_16,2.449035147455522
+planet_1_t14_hr_84,2.5021730401584157
+planet_1_rp_earth,83.06640499832238
+planet_1_rp_earth_err,6.887067471596467
+planet_1_rp_earth_16,76.53724487142793
+planet_1_rp_earth_84,90.21390901197277
+planet_1_a_au,0.03970720786298295
+planet_1_a_au_err,0.00035322746228072516
+planet_1_a_au_16,0.03935806351932843
+planet_1_a_au_84,0.040051619953222255
+planet_1_t_eq,2616.1644512876337
+planet_1_t_eq_err,49.988029447238524
+planet_1_t_eq_16,2566.848335031028
+planet_1_t_eq_84,2666.5928975180186
+stellar_r_star,4.095
+stellar_r_star_err,
+stellar_m_star,1.0241170594933882
+stellar_m_star_err,
+stellar_teff,5343.0
+stellar_teff_err,
+stellar_logg,3.367799997329712
+stellar_logg_err,0.0012500286102294922
+stellar_feh,-1.0640000104904175
+stellar_feh_err,
+stellar_lum,
+stellar_lum_err,
+stellar_parallax,1.2440606126413505
+stellar_parallax_err,0.08307727426290512
+stellar_age,
+stellar_age_err,
+stellar_method,gaia_only
+stellar_r_star_unit,solRad
+stellar_m_star_unit,M_sun
+stellar_rho_star_unit,g/cm^3
+stellar_rho_star,0.021026050855282665
+stellar_rho_star_err,
+stellar_reference,TIC v8.2+Gaia DR3+2022ApJS..259...35A
+stellar_r_star_source,VizieR (TIC8.2)
+stellar_r_star_ref,TIC v8.2
+stellar_teff_source,VizieR (TIC8.2)
+stellar_teff_ref,TIC v8.2
+stellar_teff_unit,K
+stellar_logg_source,Gaia
+stellar_logg_ref,Gaia DR3
+stellar_logg_unit,dex
+stellar_parallax_source,Gaia
+stellar_parallax_ref,Gaia DR3
+stellar_parallax_unit,mas
+stellar_feh_source,SIMBAD
+stellar_feh_ref,2022ApJS..259...35A
+stellar_feh_unit,dex
+stellar_m_star_source,Torres et al. 2010
+stellar_m_star_ref,Torres et al. (2010)
+period_d,1.842814754711398
+period_source,archive

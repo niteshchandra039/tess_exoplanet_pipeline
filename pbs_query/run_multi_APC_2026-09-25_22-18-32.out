@@ -1,0 +1,1744 @@
+exo_model
+============================================================
+                PBS JOB INFORMATION
+============================================================
+Job ID          : 34380.hn1
+Job Name        : run_multi_APC
+Queue           : regular
+Host            : hpc065
+Working Dir     : /mnt/home/project/cnitesh/nitesh/tess_exoplanet_pipeline
+Start Time      : Fri Sep 25 22:18:33 IST 2026
+Allocated CPUs  : Unknown
+OMP_NUM_THREADS : 1
+OPENBLAS_THREADS: 1
+MKL_NUM_THREADS : 1
+NUMEXPR_THREADS : 1
+BLIS_NUM_THREADS: 1
+============================================================
+
+Python executable:
+/mnt/home/project/cnitesh/.conda/envs/exo_model/bin/python
+
+Python 3.12.11
+
+Package versions:
+
+============================================================
+Starting Bayesian analysis...
+============================================================
+       toi        tid  ...          toi_created            rowupdate
+0  1012.01  427508467  ...  2019-07-24 15:58:33  2023-03-10 12:02:48
+1  1039.01  461867584  ...  2019-07-24 18:44:12  2023-05-05 16:02:01
+2  1060.01  101230735  ...  2019-08-16 20:20:42  2023-10-16 16:02:02
+3  1085.01  381979901  ...  2019-08-16 20:20:49  2023-07-12 16:02:01
+4  1094.01  136274063  ...  2019-08-06 19:29:59  2022-10-05 10:10:01
+
+[5 rows x 65 columns]
+Total TICs in the list: 481
+
+Skipping TIC 427508467: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 427508467
+
+Skipping TIC 461867584: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 461867584
+
+Skipping TIC 101230735: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 101230735
+
+Skipping TIC 381979901: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 381979901
+
+Skipping TIC 136274063: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 136274063
+
+Skipping TIC 409934330: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 409934330
+
+Skipping TIC 379286801: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 379286801
+
+Skipping TIC 261369656: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 261369656
+
+Skipping TIC 469782185: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 469782185
+
+Skipping TIC 128790976: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 128790976
+
+Skipping TIC 117789567: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 117789567
+
+Skipping TIC 154840461: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 154840461
+
+Skipping TIC 148914726: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 148914726
+
+Skipping TIC 287196418: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 287196418
+
+Skipping TIC 158276040: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 158276040
+
+Skipping TIC 207081058: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 207081058
+
+Skipping TIC 319259194: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 319259194
+
+Skipping TIC 140760434: output already exists at output_bayesian_sector_longest_3000_draws_4_chains/TIC 140760434
+
+
+Running pipeline for TIC 29831208...
+
+
+================================================================================
+TESS EXOPLANET PIPELINE
+================================================================================
+Target      : TIC 29831208
+Mode        : science
+Search      : TLS
+Backend     : exoplanet/PyMC
+Output      : output_bayesian_sector_longest_3000_draws_4_chains
+================================================================================
+
+======================================================================
+Step 1: Resolve Target
+======================================================================
+22:18:48  INFO      tess_pipeline.analysis.stages.target  Resolving target: TIC 29831208
+22:18:48  DEBUG     tess_pipeline.data.metadata  Resolved 'TIC 29831208' to TIC 29831208
+22:18:49  INFO      tess_pipeline.catalogs.nasa_archive  Using local NASA archive CSV /mnt/home/project/cnitesh/nitesh/tess_exoplanet_pipeline/data/TOI_2026.06.28_09.42.00.csv for TIC 29831208 (matched 1 row(s))
+22:18:49  INFO      tess_pipeline.data.metadata  Loaded coordinates for TIC 29831208 from local archive
+22:18:49  INFO      tess_pipeline.analysis.stages.target  Resolved to TIC 29831208
+✓ Completed in 0.37 s
+
+======================================================================
+Step 2: Query NASA Exoplanet Archive
+======================================================================
+22:18:49  INFO      tess_pipeline.analysis.stages.period  Querying NASA Exoplanet Archive for TIC 29831208
+22:18:49  INFO      tess_pipeline.analysis.stages.period  Archive periods found: 1 planets (Primary: 1.842808 d)
+✓ Completed in 0.01 s
+
+======================================================================
+Step 4: Characterize Host Star
+======================================================================
+22:18:49  INFO      tess_pipeline.analysis.stages.stellar  Querying Gaia DR3
+In preparation for Gaia DR4, the Gaia archive is in evolution. Unfortunately, it may be unstable at times and particular types of queries may time out. Please consider registering for a user account (https://www.cosmos.esa.int/web/gaia-users/register). For questions or advice, please contact the Gaia helpdesk (https://www.cosmos.esa.int/web/gaia/gaia-helpdesk).
+22:19:21  WARNING   tess_pipeline.catalogs.gaia  Gaia DR3: r_star not available for this source
+22:19:21  INFO      tess_pipeline.analysis.stages.stellar  Parameters ['r_star'] missing in Gaia DR3; checking local NASA TOI archive
+22:19:21  INFO      tess_pipeline.catalogs.nasa_archive  Using local NASA archive CSV /mnt/home/project/cnitesh/nitesh/tess_exoplanet_pipeline/data/TOI_2026.06.28_09.42.00.csv for TIC 29831208 (matched 1 row(s))
+22:19:21  INFO      tess_pipeline.analysis.stages.stellar  Retrieved r_star = 4.0900000 from local NASA archive
+22:19:21  INFO      tess_pipeline.analysis.stages.stellar  Running stellar characterization (gaia_only)
+22:19:23  DEBUG     tess_pipeline.catalogs.stellar  Querying VizieR TIC v8.2 via vizier.cds.unistra.fr
+22:19:25  INFO      tess_pipeline.catalogs.stellar  VizieR TIC v8.2 query succeeded via vizier.cds.unistra.fr
+22:19:25  INFO      tess_pipeline.catalogs.stellar  VizieR (TIC8.2) query successful: Teff=5343.0, logg=None, feh=None, r_star=4.095, m_star=None, parallax=None
+22:19:26  INFO      tess_pipeline.catalogs.stellar  Querying SIMBAD TAP for TIC 29831208 measurements
+22:19:27  INFO      tess_pipeline.catalogs.stellar  SIMBAD query successful: Teff=5078.0, logg=3.194999933242798, feh=-1.0640000104904175, parallax=1.2441
+✓ Completed in 38.42 s
+
+======================================================================
+Step 5: Download TESS Light Curves
+======================================================================
+22:19:27  INFO      tess_pipeline.analysis.stages.lightcurve  Downloading TESS data for TIC 29831208
+22:19:54  INFO      tess_pipeline.data.download  [download] Starting download for TIC 29831208 (author=SPOC, cadence=120, sectors=longest, force_download=False)
+22:20:05  INFO      tess_pipeline.data.download  [download] Found 31 available sector(s): [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 61, 62, 63, 64, 65, 66, 67, 68, 69, 87, 88, 89, 90, 93, 94, 95, 96, 97, 98]
+22:20:05  INFO      tess_pipeline.data.download  [download] Selected sectors for analysis: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+22:20:05  INFO      tess_pipeline.data.download  [download] Downloading 11 selected sector(s) from MAST
+22:20:41  INFO      tess_pipeline.data.download  [fits] Step 1/4: normalizing FITS paths
+22:20:41  INFO      tess_pipeline.data.download  [fits] Step 2/4: 11 FITS file(s) queued
+22:20:41  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 1/11: data/fits/tess2018263035959-s0003-0000000029831208-0123-s_lc.fits
+22:20:41  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 2/11: data/fits/tess2018292075959-s0004-0000000029831208-0124-s_lc.fits
+22:20:42  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 3/11: data/fits/tess2018319095959-s0005-0000000029831208-0125-s_lc.fits
+22:20:42  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 4/11: data/fits/tess2018349182500-s0006-0000000029831208-0126-s_lc.fits
+22:20:42  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 5/11: data/fits/tess2019006130736-s0007-0000000029831208-0131-s_lc.fits
+22:20:42  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 6/11: data/fits/tess2019032160000-s0008-0000000029831208-0136-s_lc.fits
+22:20:42  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 7/11: data/fits/tess2019058134432-s0009-0000000029831208-0139-s_lc.fits
+22:20:42  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 8/11: data/fits/tess2019085135100-s0010-0000000029831208-0140-s_lc.fits
+22:20:42  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 9/11: data/fits/tess2019112060037-s0011-0000000029831208-0143-s_lc.fits
+22:20:42  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 10/11: data/fits/tess2019140104343-s0012-0000000029831208-0144-s_lc.fits
+22:20:42  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 11/11: data/fits/tess2019169103026-s0013-0000000029831208-0146-s_lc.fits
+22:20:42  INFO      tess_pipeline.data.download  [fits] Step 4/4: loaded 11 light curve(s) from local FITS in 0.8s
+22:20:42  INFO      tess_pipeline.data.download  [download] Completed TIC 29831208 download in 48.2s (11 sector file(s))
+22:20:42  INFO      tess_pipeline.analysis.stages.lightcurve  Loaded light curves for sector(s): [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+✓ Completed in 75.05 s
+
+======================================================================
+Step 6: Preprocess Light Curves
+======================================================================
+22:20:42  INFO      tess_pipeline.analysis.stages.lightcurve  Preprocessing light curves
+22:20:43  INFO      tess_pipeline.data.preprocess  Saving diagnostic plots to directory: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots
+22:20:43  INFO      tess_pipeline.data.preprocess  Dynamic mask width calculated: 0.147 days for P = 1.84 d
+22:20:55  DEBUG     tess_pipeline.data.preprocess  Stitched 11 sectors -> 159547 cadences
+22:20:55  INFO      tess_pipeline.data.preprocess  Preprocessing complete: 159547 cadences remain
+22:20:57  INFO      tess_pipeline.data.preprocess  Saved final stitched visualization to output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/final_stitched_preprocessing.png
+22:20:58  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/01_raw.png
+22:20:58  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/02_flat.png
+✓ Completed in 15.78 s
+
+======================================================================
+Step 7: Search for Transit Signals
+======================================================================
+22:20:58  INFO      tess_pipeline.analysis.stages.period  Archive period found for Planet 1: 1.842808 d; refining...
+22:20:58  INFO      tess_pipeline.transit.detection  Running TLS (period 1.8-1.8 d)
+22:21:06  DEBUG     tess_pipeline.transit.tls  TLS search mode: narrow (osf=4, dur_step=1.10)
+22:21:06  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 1.8391221844, 'period_max': 1.8464934156000001, 'duration_grid_step': 1.1, 'oversampling_factor': 4}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 24 durations
+Searching 159547 data points, 51 periods from 1.839 to 1.846 days
+Using all 32 CPU threads
+22:21:11  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+22:21:12  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=1387.3640...
+22:21:17  INFO      tess_pipeline.transit.tls  TLS: period=1.842815 d, epoch=1387.3565, duration=1.10 h, depth=0.001856, SDE=2.87
+22:21:17  INFO      tess_pipeline.analysis.stages.period  Searching for 1 additional planet(s) in residuals...
+22:21:17  INFO      tess_pipeline.transit.detection  Downsampled LC from 153547 → 30710 points (10-min cadence) for broad TLS search
+22:21:17  INFO      tess_pipeline.transit.detection  Capping period_max 100.0 → 98.8 d (3-transit requirement over 296 d baseline)
+22:21:17  INFO      tess_pipeline.transit.detection  Searching for Planet 1 candidate (coarse search)...
+22:21:17  INFO      tess_pipeline.transit.detection  Running TLS (period 0.5-98.8 d)
+22:21:17  DEBUG     tess_pipeline.transit.tls  TLS search mode: broad (osf=None, dur_step=1.10)
+22:21:17  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 0.5, 'period_max': 98.80219613048955, 'duration_grid_step': 1.1, 'period_grid': array([ 0.5       ,  0.50532502,  0.51070675,  0.51614579,  0.52164276,
+        0.52719827,  0.53281295,  0.53848743,  0.54422234,  0.55001832,
+        0.55587604,  0.56179613,  0.56777928,  0.57382615,  0.57993742,
+        0.58611377,  0.5923559 ,  0.59866451,  0.60504031,  0.61148401,
+        0.61799634,  0.62457802,  0.63122979,  0.63795241,  0.64474663,
+        0.6516132 ,  0.6585529 ,  0.66556651,  0.67265482,  0.67981862,
+        0.68705871,  0.69437591,  0.70177103,  0.70924492,  0.7167984 ,
+        0.72443233,  0.73214755,  0.73994495,  0.74782539,  0.75578976,
+        0.76383894,  0.77197385,  0.7801954 ,  0.78850451,  0.79690211,
+        0.80538914,  0.81396656,  0.82263533,  0.83139643,  0.84025083,
+        0.84919953,  0.85824353,  0.86738385,  0.87662152,  0.88595757,
+        0.89539305,  0.90492901,  0.91456654,  0.9243067 ,  0.9341506 ,
+        0.94409933,  0.95415402,  0.9643158 ,  0.97458579,  0.98496516,
+        0.99545507,  1.0060567 ,  1.01677124,  1.02759989,  1.03854386,
+        1.04960439,  1.06078271,  1.07208008,  1.08349777,  1.09503706,
+        1.10669924,  1.11848563,  1.13039754,  1.14243631,  1.15460329,
+        1.16689986,  1.17932738,  1.19188726,  1.20458089,  1.21740972,
+        1.23037518,  1.24347871,  1.2567218 ,  1.27010593,  1.2836326 ,
+        1.29730333,  1.31111966,  1.32508313,  1.33919531,  1.35345778,
+        1.36787215,  1.38244004,  1.39716307,  1.4120429 ,  1.42708121,
+        1.44227967,  1.45764   ,  1.47316391,  1.48885316,  1.50470949,
+        1.5207347 ,  1.53693058,  1.55329894,  1.56984162,  1.58656049,
+        1.60345741,  1.62053429,  1.63779303,  1.65523558,  1.6728639 ,
+        1.69067996,  1.70868575,  1.72688331,  1.74527468,  1.76386191,
+        1.7826471 ,  1.80163235,  1.8208198 ,  1.84021159,  1.85980991,
+        1.87961694,  1.89963493,  1.9198661 ,  1.94031274,  1.96097714,
+        1.98186161,  2.0029685 ,  2.02430019,  2.04585905,  2.06764752,
+        2.08966803,  2.11192307,  2.13441512,  2.15714671,  2.1801204 ,
+        2.20333875,  2.22680439,  2.25051993,  2.27448804,  2.29871141,
+        2.32319277,  2.34793485,  2.37294043,  2.39821233,  2.42375337,
+        2.44956643,  2.47565439,  2.50202019,  2.52866679,  2.55559718,
+        2.58281437,  2.61032143,  2.63812145,  2.66621753,  2.69461283,
+        2.72331055,  2.7523139 ,  2.78162614,  2.81125055,  2.84119046,
+        2.87144923,  2.90203026,  2.93293698,  2.96417286,  2.9957414 ,
+        3.02764615,  3.05989068,  3.09247862,  3.12541362,  3.15869938,
+        3.19233964,  3.22633816,  3.26069877,  3.29542532,  3.33052171,
+        3.36599188,  3.40183981,  3.43806952,  3.47468507,  3.51169059,
+        3.54909021,  3.58688814,  3.62508862,  3.66369593,  3.70271442,
+        3.74214845,  3.78200246,  3.82228091,  3.86298833,  3.90412929,
+        3.94570839,  3.98773032,  4.03019978,  4.07312155,  4.11650043,
+        4.1603413 ,  4.20464907,  4.24942872,  4.29468528,  4.34042383,
+        4.38664949,  4.43336745,  4.48058296,  4.52830132,  4.57652788,
+        4.62526806,  4.67452732,  4.72431119,  4.77462527,  4.82547518,
+        4.87686666,  4.92880545,  4.9812974 ,  5.03434838,  5.08796436,
+        5.14215135,  5.19691544,  5.25226276,  5.30819953,  5.36473204,
+        5.42186661,  5.47960968,  5.5379677 ,  5.59694725,  5.65655492,
+        5.71679742,  5.77768151,  5.83921401,  5.90140183,  5.96425196,
+        6.02777145,  6.09196741,  6.15684707,  6.2224177 ,  6.28868666,
+        6.35566138,  6.42334939,  6.49175828,  6.56089572,  6.63076948,
+        6.7013874 ,  6.7727574 ,  6.84488749,  6.91778578,  6.99146043,
+        7.06591972,  7.141172  ,  7.21722572,  7.29408942,  7.37177171,
+        7.45028133,  7.52962708,  7.60981786,  7.69086267,  7.77277062,
+        7.85555089,  7.93921277,  8.02376565,  8.10921903,  8.19558248,
+        8.28286571,  8.37107851,  8.46023078,  8.55033252,  8.64139385,
+        8.73342498,  8.82643625,  8.92043809,  9.01544106,  9.11145581,
+        9.20849312,  9.30656388,  9.4056791 ,  9.5058499 ,  9.60708752,
+        9.70940332,  9.8128088 ,  9.91731554, 10.02293528, 10.12967988,
+       10.23756131, 10.34659168, 10.45678323, 10.56814833, 10.68069946,
+       10.79444927, 10.90941052, 11.02559611, 11.14301908, 11.2616926 ,
+       11.38163001, 11.50284475, 11.62535043, 11.74916081, 11.87428976,
+       12.00075135, 12.12855975, 12.25772932, 12.38827455, 12.52021009,
+       12.65355075, 12.78831149, 12.92450744, 13.06215388, 13.20126626,
+       13.34186018, 13.48395144, 13.62755598, 13.77268991, 13.91936952,
+       14.06761127, 14.21743181, 14.36884793, 14.52187665, 14.67653512,
+       14.83284071, 14.99081096, 15.15046361, 15.31181655, 15.47488791,
+       15.63969599, 15.80625928, 15.97459647, 16.14472646, 16.31666834,
+       16.49044141, 16.66606516, 16.84355931, 17.02294379, 17.20423871,
+       17.38746443, 17.57264151, 17.75979073, 17.9489331 , 18.14008984,
+       18.33328241, 18.52853248, 18.72586198, 18.92529304, 19.12684804,
+       19.33054962, 19.53642062, 19.74448416, 19.95476358, 20.16728248,
+       20.38206472, 20.59913439, 20.81851587, 21.04023376, 21.26431296,
+       21.4907786 , 21.71965612, 21.95097119, 22.18474977, 22.4210181 ,
+       22.65980269, 22.90113035, 23.14502816, 23.39152349, 23.640644  ,
+       23.89241766, 24.14687271, 24.40403771, 24.66394153, 24.92661334,
+       25.19208261, 25.46037914, 25.73153303, 26.00557472, 26.28253497,
+       26.56244485, 26.84533578, 27.13123951, 27.42018812, 27.71221404,
+       28.00735006, 28.30562928, 28.60708518, 28.9117516 , 29.21966272,
+       29.53085311, 29.84535769, 30.16321175, 30.48445097, 30.8091114 ,
+       31.13722947, 31.46884201, 31.80398624, 32.14269976, 32.48502059,
+       32.83098716, 33.18063827, 33.53401318, 33.89115155, 34.25209346,
+       34.6168794 , 34.98555033, 35.35814762, 35.73471308, 36.11528897,
+       36.49991802, 36.88864337, 37.28150866, 37.67855798, 38.07983589,
+       38.48538742, 38.89525809, 39.3094939 , 39.72814133, 40.15124737,
+       40.5788595 , 41.01102572, 41.44779452, 41.88921493, 42.33533648,
+       42.78620923, 43.2418838 , 43.70241132, 44.16784346, 44.63823248,
+       45.11363116, 45.59409285, 46.07967147, 46.57042152, 47.06639807,
+       47.56765679, 48.07425394, 48.58624636, 49.10369152, 49.62664748,
+       50.15517294, 50.68932722, 51.22917026, 51.77476265, 52.32616561,
+       52.88344103, 53.44665146, 54.01586009, 54.59113082, 55.17252819,
+       55.76011747, 56.3539646 , 56.95413622, 57.56069968, 58.17372307,
+       58.79327517, 59.41942553, 60.05224441, 60.69180283, 61.33817257,
+       61.99142617, 62.65163694, 63.31887898, 63.99322717, 64.67475719,
+       65.36354553, 66.05966949, 66.76320719, 67.47423759, 68.19284049,
+       68.91909653, 69.65308722, 70.39489494, 71.14460294, 71.90229535,
+       72.66805722, 73.44197447, 74.22413396, 75.01462349, 75.81353175,
+       76.62094841, 77.43696409, 78.26167036, 79.09515978, 79.93752589,
+       80.78886322, 81.64926733, 82.51883477, 83.39766314, 84.28585105,
+       85.1834982 , 86.09070532, 87.00757422, 87.93420781, 88.87071008,
+       89.81718613, 90.77374218, 91.74048559, 92.71752484, 93.7049696 ,
+       94.70293068, 95.71152007, 96.73085098, 97.76103779, 98.80219613]), 'n_transits_min': 2}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 52 durations
+Searching 30710 data points, 500 periods from 0.5 to 98.802 days
+Using all 32 CPU threads
+22:21:21  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+22:21:21  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=1394.4895...
+22:21:22  INFO      tess_pipeline.transit.tls  TLS: period=14.832841 d, epoch=1394.5515, duration=2.27 h, depth=0.000588, SDE=4.69
+22:21:22  INFO      tess_pipeline.transit.detection  Significant peak found (coarse SDE/SNR = 4.69 at 14.8328 d). Checking sub-harmonics for robustness...
+22:21:22  INFO      tess_pipeline.transit.detection  Running TLS (period 4.8-5.0 d)
+22:21:22  DEBUG     tess_pipeline.transit.tls  TLS search mode: narrow (osf=3, dur_step=1.10)
+22:21:22  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 4.845394632799235, 'period_max': 5.043165842301245, 'duration_grid_step': 1.1, 'oversampling_factor': 3}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 29 durations
+Searching 153547 data points, 277 periods from 4.845 to 5.043 days
+Using all 32 CPU threads
+22:21:29  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+22:21:29  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=1387.7333...
+22:21:33  INFO      tess_pipeline.transit.tls  TLS: period=4.905935 d, epoch=1387.7371, duration=0.66 h, depth=0.000208, SDE=3.56
+22:21:33  INFO      tess_pipeline.transit.detection  Running TLS (period 7.3-7.6 d)
+22:21:33  DEBUG     tess_pipeline.transit.tls  TLS search mode: narrow (osf=3, dur_step=1.10)
+22:21:33  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 7.268091949198854, 'period_max': 7.564748763451868, 'duration_grid_step': 1.1, 'oversampling_factor': 3}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 29 durations
+Searching 153547 data points, 241 periods from 7.269 to 7.564 days
+Using all 32 CPU threads
+22:21:39  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+22:21:39  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=1387.7337...
+22:21:42  INFO      tess_pipeline.transit.tls  TLS: period=7.360372 d, epoch=1387.7049, duration=0.75 h, depth=0.000228, SDE=3.40
+22:21:42  INFO      tess_pipeline.transit.detection  Running TLS (period 14.5-15.1 d)
+22:21:42  DEBUG     tess_pipeline.transit.tls  TLS search mode: broad (osf=1, dur_step=1.10)
+22:21:42  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 14.536183898397708, 'period_max': 15.129497526903736, 'duration_grid_step': 1.1, 'oversampling_factor': 1, 'n_transits_min': 2}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 29 durations
+Searching 153547 data points, 64 periods from 14.54 to 15.125 days
+Using all 32 CPU threads
+22:21:46  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+22:21:47  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=1396.6563...
+22:21:49  INFO      tess_pipeline.transit.tls  TLS: period=14.722089 d, epoch=1396.6893, duration=0.97 h, depth=0.000361, SDE=4.34
+22:21:49  INFO      tess_pipeline.transit.detection  Running TLS (period 29.1-30.3 d)
+22:21:49  DEBUG     tess_pipeline.transit.tls  TLS search mode: broad (osf=1, dur_step=1.10)
+22:21:49  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 29.072367796795415, 'period_max': 30.25899505380747, 'duration_grid_step': 1.1, 'oversampling_factor': 1, 'n_transits_min': 2}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 29 durations
+Searching 153547 data points, 51 periods from 29.079 to 30.25 days
+Using all 32 CPU threads
+22:21:53  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 176 points...
+22:21:54  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=1405.2536...
+22:21:57  INFO      tess_pipeline.transit.tls  TLS: period=29.633723 d, epoch=1405.2474, duration=1.35 h, depth=0.000490, SDE=2.89
+22:21:57  INFO      tess_pipeline.transit.detection  Running TLS (period 43.6-45.4 d)
+22:21:57  DEBUG     tess_pipeline.transit.tls  TLS search mode: broad (osf=1, dur_step=1.10)
+22:21:57  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 43.60855169519312, 'period_max': 45.38849258071121, 'duration_grid_step': 1.1, 'oversampling_factor': 1, 'n_transits_min': 2}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 29 durations
+Searching 153547 data points, 44 periods from 43.64 to 45.37 days
+Using all 32 CPU threads
+22:22:01  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 235 points...
+22:22:01  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=1422.3998...
+22:22:04  INFO      tess_pipeline.transit.tls  TLS: period=44.193791 d, epoch=1422.4507, duration=2.52 h, depth=0.000547, SDE=3.72
+22:22:04  INFO      tess_pipeline.transit.detection  Harmonic resolution: selected fraction 1.00 (refined period=14.7221 d, SDE/SNR=4.34, max_sig was 4.34)
+Planet 1 derived robust period: 14.72209 days (SNR: 4.34, via fraction 1.00 of initial peak 14.83284d)
+22:22:04  INFO      tess_pipeline.transit.detection  Planet 1 found: Period = 14.722089 d, epoch = 1396.6893, SDE/SNR = 4.34
+22:22:04  INFO      tess_pipeline.analysis.stages.period  Detections completed. Found 2 planet candidate(s).
+22:22:04  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/03_tls_periodogram.png
+22:22:04  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/tls_periodogram_coarse_p0.png
+22:22:04  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/tls_periodogram_fine_p0.png
+22:22:04  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/tls_periodogram_coarse_p1.png
+22:22:05  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/tls_periodogram_fine_p1.png
+22:22:05  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/04_phase.png
+✓ Completed in 67.08 s
+
+======================================================================
+Step 8: Bayesian Transit Fit
+======================================================================
+22:22:15  INFO      tess_pipeline.analysis.stages.inference  Running Bayesian transit fit (exoplanet + PyMC)
+22:22:15  INFO      tess_pipeline.analysis.stages.inference  Second candidate probability (20.9%) is below 75% threshold. Skipping multi-planet MCMC fit and proceeding with 1-planet model.
+22:22:15  INFO      tess_pipeline.inference.bayesian  Building PyMC model (N=159547 points, 1 planets)
+22:22:16  DEBUG     tess_pipeline.inference.gp  Using SHO GP kernel
+22:22:16  INFO      tess_pipeline.inference.bayesian  Sampling: 4 chains × 3000 draws (tune=3000, target_accept=0.95)
+                                                                                
+                                  Step    Grad                                  
+  Progress        Draw    Dive…   size    evals   Speed          Elap…   Rema…  
+ ────────────────────────────────────────────────────────────────────────────── 
+  ━━━━━━━━━━━━━   6000    0       0.177   31      2.15 s/draw    3:35…   0:00…  
+  ━━━━━━━━━━━━━   6000    0       0.172   15      2.26 s/draw    3:45…   0:00…  
+  ━━━━━━━━━━━━━   6000    0       0.153   31      2.18 s/draw    3:37…   0:00…  
+  ━━━━━━━━━━━━━   6000    0       0.172   31      2.14 s/draw    3:34…   0:00…  
+                                                                                
+Computing ... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+02:14:04  INFO      tess_pipeline.inference.bayesian  Sampling complete
+02:17:16  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/06_bayesian_fit.png
+02:17:22  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/07_corner.png
+02:17:23  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/08_trace.png
+02:17:24  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/09_posterior_predictive.png
+02:17:25  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/05_residuals.png
+✓ Completed in 14119.55 s
+
+======================================================================
+Step 9: Derive Planet Parameters
+======================================================================
+✓ Completed in 0.14 s
+
+======================================================================
+Step 10: Check MCMC Convergence
+======================================================================
+02:17:27  INFO      tess_pipeline.inference.diagnostics  Convergence OK (R̂_max=1.0016, ESS_min=9776, divergences=0)
+✓ Completed in 2.67 s
+
+======================================================================
+Step 11: Generate Figures
+======================================================================
+02:17:27  INFO      tess_pipeline.analysis.stages.visualization  Generating diagnostic figures
+✓ Completed in 99.14 s
+
+======================================================================
+Step 12: Save Results
+======================================================================
+02:19:07  INFO      tess_pipeline.io.export  Saving results to output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208
+02:19:07  DEBUG     tess_pipeline.io.export  Saved CSV: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/TIC29831208_summary.csv
+02:19:07  DEBUG     tess_pipeline.io.export  Saved JSON: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/TIC29831208_metadata.json
+02:19:07  DEBUG     tess_pipeline.io.export  Saved compressed posterior sample values: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/data_for_plots/posterior_samples.npz
+02:19:07  DEBUG     tess_pipeline.io.export  Saved light curve FITS: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/TIC29831208_lightcurve.fits
+02:19:07  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/01_raw.png
+02:19:07  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/02_flat.png
+02:19:08  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/03_tls_periodogram.png
+02:19:08  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/03_tls_periodogram_coarse_p0.png
+02:19:08  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/03_tls_periodogram_fine_p0.png
+02:19:08  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/03_tls_periodogram_coarse_p1.png
+02:19:08  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/03_tls_periodogram_fine_p1.png
+02:19:08  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/04_phase_p0.png
+02:19:09  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/04_phase_p1.png
+02:19:09  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/05_residuals.png
+02:19:10  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/06_bayesian_fit.png
+02:19:10  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/10_gp_acf.png
+02:19:10  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/11_transit_stack_p0.png
+02:19:11  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/04_mcmc_phase_p0.png
+02:19:12  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/07_corner.png
+02:19:12  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/08_trace.png
+02:19:13  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/plots/09_posterior_predictive.png
+02:19:13  DEBUG     tess_pipeline.io.export  Saved periodogram data: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/data_for_plots/periodogram_data.npz
+02:20:34  DEBUG     tess_pipeline.io.export  Saved lightcurve model data: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/data_for_plots/lightcurve_model_data.npz
+02:20:34  DEBUG     tess_pipeline.io.export  Saved recreate script: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/recreate_plots.py
+02:20:34  INFO      tess_pipeline.io.export  Saved HTML Report: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/report.html
+02:20:49  INFO      tess_pipeline.io.report  PDF report saved: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208/TIC29831208_report.pdf
+02:20:49  INFO      tess_pipeline.io.export  Export complete: output_bayesian_sector_longest_3000_draws_4_chains/TIC 29831208
+✓ Completed in 102.54 s
+
+
+================================================================================
+PIPELINE SUMMARY
+================================================================================
+Detected Period : 1.842815 d
+Epoch           : 1387.356451
+Depth           : 0.001856
+Duration        : 1.10 hr
+SDE             : 2.87
+SNR             : 64.45
+
+Output Directory : output_bayesian_sector_longest_3000_draws_4_chains
+Total Runtime    : 242.01 minutes
+
+✓ Pipeline completed successfully.
+
+
+Running pipeline for TIC 233120979...
+
+
+================================================================================
+TESS EXOPLANET PIPELINE
+================================================================================
+Target      : TIC 233120979
+Mode        : science
+Search      : TLS
+Backend     : exoplanet/PyMC
+Output      : output_bayesian_sector_longest_3000_draws_4_chains
+================================================================================
+
+======================================================================
+Step 1: Resolve Target
+======================================================================
+02:20:49  INFO      tess_pipeline.analysis.stages.target  Resolving target: TIC 233120979
+02:20:49  DEBUG     tess_pipeline.data.metadata  Resolved 'TIC 233120979' to TIC 233120979
+02:20:49  INFO      tess_pipeline.catalogs.nasa_archive  Using local NASA archive CSV /mnt/home/project/cnitesh/nitesh/tess_exoplanet_pipeline/data/TOI_2026.06.28_09.42.00.csv for TIC 233120979 (matched 1 row(s))
+02:20:49  INFO      tess_pipeline.data.metadata  Loaded coordinates for TIC 233120979 from local archive
+02:20:49  INFO      tess_pipeline.analysis.stages.target  Resolved to TIC 233120979
+✓ Completed in 0.02 s
+
+======================================================================
+Step 2: Query NASA Exoplanet Archive
+======================================================================
+02:20:49  INFO      tess_pipeline.analysis.stages.period  Querying NASA Exoplanet Archive for TIC 233120979
+02:20:49  INFO      tess_pipeline.analysis.stages.period  Archive periods found: 1 planets (Primary: 5.963054 d)
+✓ Completed in 0.01 s
+
+======================================================================
+Step 4: Characterize Host Star
+======================================================================
+02:20:49  INFO      tess_pipeline.analysis.stages.stellar  Querying Gaia DR3
+02:20:59  WARNING   tess_pipeline.catalogs.gaia  Gaia DR3: r_star not available for this source
+02:20:59  INFO      tess_pipeline.analysis.stages.stellar  Parameters ['r_star'] missing in Gaia DR3; checking local NASA TOI archive
+02:20:59  INFO      tess_pipeline.catalogs.nasa_archive  Using local NASA archive CSV /mnt/home/project/cnitesh/nitesh/tess_exoplanet_pipeline/data/TOI_2026.06.28_09.42.00.csv for TIC 233120979 (matched 1 row(s))
+02:20:59  INFO      tess_pipeline.analysis.stages.stellar  Retrieved r_star = 0.9400000 from local NASA archive
+02:20:59  INFO      tess_pipeline.analysis.stages.stellar  Running stellar characterization (gaia_only)
+02:20:59  DEBUG     tess_pipeline.catalogs.stellar  Querying VizieR TIC v8.2 via vizier.cds.unistra.fr
+02:21:01  INFO      tess_pipeline.catalogs.stellar  VizieR TIC v8.2 query succeeded via vizier.cds.unistra.fr
+02:21:01  INFO      tess_pipeline.catalogs.stellar  VizieR (TIC8.2) query successful: Teff=5273.0, logg=None, feh=None, r_star=0.943, m_star=None, parallax=None
+02:21:01  INFO      tess_pipeline.catalogs.stellar  Querying SIMBAD TAP for TIC 233120979 measurements
+02:21:02  INFO      tess_pipeline.catalogs.stellar  SIMBAD query successful: Teff=5710.0, logg=4.254000186920166, feh=-0.12800000607967377, parallax=3.655
+✓ Completed in 12.68 s
+
+======================================================================
+Step 5: Download TESS Light Curves
+======================================================================
+02:21:02  INFO      tess_pipeline.analysis.stages.lightcurve  Downloading TESS data for TIC 233120979
+02:21:02  INFO      tess_pipeline.data.download  [download] Starting download for TIC 233120979 (author=SPOC, cadence=120, sectors=longest, force_download=False)
+02:21:13  INFO      tess_pipeline.data.download  [download] Found 35 available sector(s): [14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 40, 41, 48, 49, 51, 52, 53, 54, 55, 56, 57, 59, 73, 75, 76, 77, 78, 79, 80, 82, 83, 84, 86]
+02:21:13  INFO      tess_pipeline.data.download  [download] Selected sectors for analysis: [18, 19, 20, 21, 22, 23, 24, 25, 26]
+02:21:13  INFO      tess_pipeline.data.download  [download] Downloading 9 selected sector(s) from MAST
+02:21:44  INFO      tess_pipeline.data.download  [fits] Step 1/4: normalizing FITS paths
+02:21:44  INFO      tess_pipeline.data.download  [fits] Step 2/4: 9 FITS file(s) queued
+02:21:44  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 1/9: data/fits/tess2019306063752-s0018-0000000233120979-0162-s_lc.fits
+02:21:44  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 2/9: data/fits/tess2019331140908-s0019-0000000233120979-0164-s_lc.fits
+02:21:44  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 3/9: data/fits/tess2019357164649-s0020-0000000233120979-0165-s_lc.fits
+02:21:44  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 4/9: data/fits/tess2020020091053-s0021-0000000233120979-0167-s_lc.fits
+02:21:44  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 5/9: data/fits/tess2020049080258-s0022-0000000233120979-0174-s_lc.fits
+02:21:44  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 6/9: data/fits/tess2020078014623-s0023-0000000233120979-0177-s_lc.fits
+02:21:45  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 7/9: data/fits/tess2020106103520-s0024-0000000233120979-0180-s_lc.fits
+02:21:45  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 8/9: data/fits/tess2020133194932-s0025-0000000233120979-0182-s_lc.fits
+02:21:45  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 9/9: data/fits/tess2020160202036-s0026-0000000233120979-0188-s_lc.fits
+02:21:45  INFO      tess_pipeline.data.download  [fits] Step 4/4: loaded 9 light curve(s) from local FITS in 0.7s
+02:21:45  INFO      tess_pipeline.data.download  [download] Completed TIC 233120979 download in 43.0s (9 sector file(s))
+02:21:45  INFO      tess_pipeline.analysis.stages.lightcurve  Loaded light curves for sector(s): [18, 19, 20, 21, 22, 23, 24, 25, 26]
+✓ Completed in 42.97 s
+
+======================================================================
+Step 6: Preprocess Light Curves
+======================================================================
+02:21:45  INFO      tess_pipeline.analysis.stages.lightcurve  Preprocessing light curves
+02:21:45  INFO      tess_pipeline.data.preprocess  Saving diagnostic plots to directory: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots
+02:21:45  INFO      tess_pipeline.data.preprocess  Dynamic mask width calculated: 0.218 days for P = 5.96 d
+02:21:53  DEBUG     tess_pipeline.data.preprocess  Stitched 9 sectors -> 150446 cadences
+02:21:53  INFO      tess_pipeline.data.preprocess  Preprocessing complete: 150446 cadences remain
+02:21:55  INFO      tess_pipeline.data.preprocess  Saved final stitched visualization to output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/final_stitched_preprocessing.png
+02:21:56  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/01_raw.png
+02:21:56  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/02_flat.png
+✓ Completed in 11.13 s
+
+======================================================================
+Step 7: Search for Transit Signals
+======================================================================
+02:21:56  INFO      tess_pipeline.analysis.stages.period  Archive period found for Planet 1: 5.963054 d; refining...
+02:21:56  INFO      tess_pipeline.transit.detection  Running TLS (period 6.0-6.0 d)
+02:21:56  DEBUG     tess_pipeline.transit.tls  TLS search mode: narrow (osf=21, dur_step=1.10)
+02:21:56  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 5.9530544, 'period_max': 5.9730544, 'duration_grid_step': 1.1, 'oversampling_factor': 21}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 29 durations
+Searching 150446 data points, 126 periods from 5.953 to 5.973 days
+Using all 32 CPU threads
+02:22:01  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+02:22:02  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=1793.1863...
+02:22:05  INFO      tess_pipeline.transit.tls  TLS: period=5.963136 d, epoch=1793.1618, duration=2.72 h, depth=0.009663, SDE=2.28
+02:22:05  INFO      tess_pipeline.analysis.stages.period  Searching for 1 additional planet(s) in residuals...
+02:22:05  INFO      tess_pipeline.transit.detection  Downsampled LC from 145903 → 29181 points (10-min cadence) for broad TLS search
+02:22:05  INFO      tess_pipeline.transit.detection  Capping period_max 100.0 → 81.5 d (3-transit requirement over 244 d baseline)
+02:22:05  INFO      tess_pipeline.transit.detection  Searching for Planet 1 candidate (coarse search)...
+02:22:05  INFO      tess_pipeline.transit.detection  Running TLS (period 0.5-81.5 d)
+02:22:05  DEBUG     tess_pipeline.transit.tls  TLS search mode: broad (osf=None, dur_step=1.10)
+02:22:05  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 0.5, 'period_max': 81.49180070413429, 'duration_grid_step': 1.1, 'period_grid': array([ 0.5       ,  0.50513   ,  0.51031262,  0.51554843,  0.52083795,
+        0.52618174,  0.53158036,  0.53703437,  0.54254434,  0.54811084,
+        0.55373445,  0.55941576,  0.56515536,  0.57095385,  0.57681183,
+        0.58272992,  0.58870872,  0.59474887,  0.60085099,  0.60701571,
+        0.61324369,  0.61953556,  0.62589199,  0.63231364,  0.63880117,
+        0.64535527,  0.6519766 ,  0.65866588,  0.66542378,  0.67225103,
+        0.67914832,  0.68611637,  0.69315592,  0.70026769,  0.70745243,
+        0.71471089,  0.72204382,  0.72945198,  0.73693615,  0.74449711,
+        0.75213564,  0.75985255,  0.76764863,  0.7755247 ,  0.78348157,
+        0.79152009,  0.79964107,  0.80784539,  0.81613387,  0.8245074 ,
+        0.83296684,  0.84151307,  0.85014699,  0.85886949,  0.86768148,
+        0.87658388,  0.88557763,  0.89466364,  0.90384289,  0.91311631,
+        0.92248487,  0.93194956,  0.94151135,  0.95117125,  0.96093026,
+        0.97078939,  0.98074968,  0.99081217,  1.00097789,  1.01124792,
+        1.02162331,  1.03210516,  1.04269455,  1.05339258,  1.06420038,
+        1.07511907,  1.08614978,  1.09729367,  1.10855189,  1.11992562,
+        1.13141605,  1.14302437,  1.15475179,  1.16659953,  1.17856883,
+        1.19066094,  1.20287711,  1.21521861,  1.22768675,  1.2402828 ,
+        1.25300809,  1.26586394,  1.2788517 ,  1.2919727 ,  1.30522833,
+        1.31861996,  1.33214899,  1.34581683,  1.3596249 ,  1.37357464,
+        1.3876675 ,  1.40190496,  1.41628849,  1.4308196 ,  1.44549979,
+        1.46033061,  1.47531359,  1.49045029,  1.5057423 ,  1.5211912 ,
+        1.53679861,  1.55256615,  1.56849546,  1.58458821,  1.60084607,
+        1.61727074,  1.63386392,  1.65062735,  1.66756277,  1.68467195,
+        1.70195667,  1.71941873,  1.73705995,  1.75488217,  1.77288725,
+        1.79107706,  1.80945349,  1.82801847,  1.84677392,  1.8657218 ,
+        1.88486409,  1.90420278,  1.92373988,  1.94347744,  1.9634175 ,
+        1.98356215,  2.00391348,  2.02447361,  2.04524469,  2.06622888,
+        2.08742837,  2.10884537,  2.1304821 ,  2.15234083,  2.17442383,
+        2.1967334 ,  2.21927186,  2.24204157,  2.2650449 ,  2.28828424,
+        2.31176202,  2.33548067,  2.35944268,  2.38365054,  2.40810678,
+        2.43281393,  2.45777458,  2.48299133,  2.5084668 ,  2.53420364,
+        2.56020455,  2.58647222,  2.61300941,  2.63981886,  2.66690338,
+        2.69426578,  2.72190893,  2.74983569,  2.77804898,  2.80655173,
+        2.83534693,  2.86443756,  2.89382667,  2.9235173 ,  2.95351256,
+        2.98381558,  3.0144295 ,  3.04535752,  3.07660286,  3.10816878,
+        3.14005856,  3.17227553,  3.20482305,  3.23770451,  3.27092333,
+        3.30448297,  3.33838694,  3.37263876,  3.407242  ,  3.44220027,
+        3.47751722,  3.51319651,  3.54924188,  3.58565707,  3.62244588,
+        3.65961214,  3.69715973,  3.73509255,  3.77341457,  3.81212977,
+        3.85124218,  3.8907559 ,  3.93067502,  3.97100371,  4.01174617,
+        4.05290665,  4.09448943,  4.13649886,  4.1789393 ,  4.22181518,
+        4.26513097,  4.30889117,  4.35310036,  4.39776313,  4.44288414,
+        4.48846809,  4.53451973,  4.58104386,  4.62804533,  4.67552904,
+        4.72349992,  4.77196299,  4.82092329,  4.87038592,  4.92035603,
+        4.97083884,  5.0218396 ,  5.07336363,  5.1254163 ,  5.17800302,
+        5.23112929,  5.28480063,  5.33902264,  5.39380096,  5.44914131,
+        5.50504945,  5.56153121,  5.61859247,  5.67623918,  5.73447734,
+        5.79331303,  5.85275237,  5.91280155,  5.97346685,  6.03475456,
+        6.09667109,  6.15922288,  6.22241645,  6.28625839,  6.35075534,
+        6.41591404,  6.48174126,  6.54824386,  6.61542879,  6.68330303,
+        6.75187366,  6.82114782,  6.89113274,  6.9618357 ,  7.03326407,
+        7.10542529,  7.17832689,  7.25197646,  7.32638168,  7.40155029,
+        7.47749013,  7.55420911,  7.63171523,  7.71001656,  7.78912126,
+        7.86903757,  7.94977383,  8.03133844,  8.1137399 ,  8.1969868 ,
+        8.28108781,  8.36605169,  8.45188731,  8.5386036 ,  8.62620959,
+        8.71471443,  8.80412732,  8.89445759,  8.98571464,  9.07790799,
+        9.17104725,  9.26514211,  9.36020239,  9.45623798,  9.5532589 ,
+        9.65127525,  9.75029725,  9.85033521,  9.95139956, 10.05350083,
+       10.15664966, 10.26085679, 10.36613309, 10.47248952, 10.57993717,
+       10.68848723, 10.79815102, 10.90893995, 11.02086558, 11.13393956,
+       11.24817368, 11.36357984, 11.48017007, 11.59795651, 11.71695144,
+       11.83716726, 11.95861649, 12.08131178, 12.20526594, 12.33049185,
+       12.45700259, 12.58481133, 12.71393138, 12.8443762 , 12.97615938,
+       13.10929466, 13.24379591, 13.37967714, 13.51695251, 13.65563632,
+       13.79574302, 13.93728722, 14.08028367, 14.22474725, 14.37069303,
+       14.51813621, 14.66709216, 14.81757639, 14.96960459, 15.1231926 ,
+       15.27835642, 15.43511222, 15.59347634, 15.75346527, 15.91509568,
+       16.07838442, 16.2433485 , 16.41000511, 16.57837161, 16.74846556,
+       16.92030467, 17.09390684, 17.26929017, 17.44647293, 17.62547359,
+       17.80631079, 17.98900338, 18.17357039, 18.36003106, 18.54840482,
+       18.73871129, 18.9309703 , 19.12520188, 19.32142628, 19.51966394,
+       19.71993552, 19.92226188, 20.12666411, 20.3331635 , 20.54178158,
+       20.75254008, 20.96546095, 21.18056639, 21.39787881, 21.61742086,
+       21.8392154 , 22.06328556, 22.28965467, 22.51834633, 22.74938436,
+       22.98279284, 23.21859609, 23.45681868, 23.69748543, 23.94062142,
+       24.18625198, 24.43440271, 24.68509946, 24.93836836, 25.1942358 ,
+       25.45272843, 25.71387319, 25.9776973 , 26.24422825, 26.51349379,
+       26.785522  , 27.06034122, 27.33798008, 27.61846751, 27.90183274,
+       28.18810529, 28.477315  , 28.769492  , 29.06466673, 29.36286995,
+       29.66413273, 29.96848647, 30.27596287, 30.58659398, 30.90041216,
+       31.21745011, 31.53774087, 31.86131781, 32.18821464, 32.51846544,
+       32.8521046 , 33.1891669 , 33.52968746, 33.87370175, 34.22124563,
+       34.5723553 , 34.92706736, 35.28541876, 35.64744684, 36.01318932,
+       36.38268432, 36.75597034, 37.13308627, 37.5140714 , 37.89896544,
+       38.28780848, 38.68064105, 39.07750409, 39.47843893, 39.88348736,
+       40.29269158, 40.70609424, 41.1237384 , 41.54566759, 41.97192576,
+       42.40255735, 42.83760721, 43.27712067, 43.72114354, 44.16972209,
+       44.62290304, 45.08073363, 45.54326155, 46.010535  , 46.48260268,
+       46.95951377, 47.44131796, 47.92806546, 48.41980698, 48.91659377,
+       49.41847758, 49.92551072, 50.43774601, 50.95523684, 51.47803711,
+       52.00620131, 52.53978447, 53.07884219, 53.62343064, 54.17360655,
+       54.72942727, 55.29095071, 55.85823537, 56.43134036, 57.01032541,
+       57.59525084, 58.1861776 , 58.78316726, 59.38628203, 59.99558475,
+       60.61113891, 61.23300865, 61.86125878, 62.49595474, 63.13716267,
+       63.7849494 , 64.43938241, 65.10052989, 65.76846075, 66.44324457,
+       67.12495166, 67.81365307, 68.50942054, 69.21232658, 69.92244443,
+       70.63984809, 71.3646123 , 72.09681258, 72.83652523, 73.58382733,
+       74.33879674, 75.10151213, 75.87205297, 76.65049956, 77.436933  ,
+       78.23143524, 79.03408906, 79.84497811, 80.66418687, 81.4918007 ]), 'n_transits_min': 2}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 50 durations
+Searching 29181 data points, 500 periods from 0.5 to 81.492 days
+Using all 32 CPU threads
+02:22:10  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 525 points...
+02:22:10  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=1800.6645...
+02:22:10  INFO      tess_pipeline.transit.tls  TLS: period=69.922444 d, epoch=1800.6267, duration=2.67 h, depth=0.002521, SDE=6.27
+02:22:10  INFO      tess_pipeline.transit.detection  Significant peak found (coarse SDE/SNR = 11.53 at 69.9224 d). Checking sub-harmonics for robustness...
+02:22:10  INFO      tess_pipeline.transit.detection  Running TLS (period 22.8-23.8 d)
+02:22:10  DEBUG     tess_pipeline.transit.tls  TLS search mode: broad (osf=1, dur_step=1.10)
+02:22:10  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 22.841331848140634, 'period_max': 23.773631107248413, 'duration_grid_step': 1.1, 'oversampling_factor': 1, 'n_transits_min': 2}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 29 durations
+Searching 145903 data points, 46 periods from 22.845 to 23.771 days
+Using all 32 CPU threads
+02:22:15  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 153 points...
+02:22:15  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=1809.4064...
+02:22:18  INFO      tess_pipeline.transit.tls  TLS: period=23.749856 d, epoch=1809.3903, duration=1.25 h, depth=0.001551, SDE=2.37
+02:22:18  INFO      tess_pipeline.transit.detection  Running TLS (period 34.3-35.7 d)
+02:22:18  DEBUG     tess_pipeline.transit.tls  TLS search mode: broad (osf=1, dur_step=1.10)
+02:22:18  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 34.26199777221095, 'period_max': 35.66044666087262, 'duration_grid_step': 1.1, 'oversampling_factor': 1, 'n_transits_min': 2}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 29 durations
+Searching 145903 data points, 39 periods from 34.296 to 35.64 days
+Using all 32 CPU threads
+02:22:22  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 264 points...
+02:22:23  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=1817.1549...
+02:22:26  INFO      tess_pipeline.transit.tls  TLS: period=34.330454 d, epoch=1817.1519, duration=1.49 h, depth=0.002113, SDE=3.23
+02:22:26  INFO      tess_pipeline.transit.detection  Running TLS (period 68.5-71.3 d)
+02:22:26  DEBUG     tess_pipeline.transit.tls  TLS search mode: broad (osf=1, dur_step=1.10)
+02:22:26  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 68.5239955444219, 'period_max': 71.32089332174525, 'duration_grid_step': 1.1, 'oversampling_factor': 1, 'n_transits_min': 2}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 29 durations
+Searching 145903 data points, 31 periods from 68.602 to 71.275 days
+Using all 32 CPU threads
+02:22:30  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 589 points...
+02:22:31  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=1799.6897...
+02:22:34  INFO      tess_pipeline.transit.tls  TLS: period=70.819917 d, epoch=1799.7231, duration=2.41 h, depth=0.001852, SDE=2.22
+02:22:34  INFO      tess_pipeline.transit.detection  Harmonic resolution: selected fraction 0.50 (refined period=34.3305 d, SDE/SNR=21.66, max_sig was 21.66)
+Planet 1 derived robust period: 34.33045 days (SNR: 21.66, via fraction 0.50 of initial peak 69.92244d)
+02:22:34  INFO      tess_pipeline.transit.detection  Planet 1 found: Period = 34.330454 d, epoch = 1817.1519, SDE/SNR = 21.66
+02:22:34  INFO      tess_pipeline.analysis.stages.period  Detections completed. Found 2 planet candidate(s).
+02:22:34  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/03_tls_periodogram.png
+02:22:34  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/tls_periodogram_coarse_p0.png
+02:22:34  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/tls_periodogram_fine_p0.png
+02:22:34  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/tls_periodogram_coarse_p1.png
+02:22:35  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/tls_periodogram_fine_p1.png
+02:22:35  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/04_phase.png
+✓ Completed in 38.93 s
+
+======================================================================
+Step 8: Bayesian Transit Fit
+======================================================================
+02:22:35  INFO      tess_pipeline.analysis.stages.inference  Running Bayesian transit fit (exoplanet + PyMC)
+02:22:35  INFO      tess_pipeline.analysis.stages.inference  Second candidate probability (13.2%) is below 75% threshold. Skipping multi-planet MCMC fit and proceeding with 1-planet model.
+02:22:35  INFO      tess_pipeline.inference.bayesian  Building PyMC model (N=150446 points, 1 planets)
+02:22:35  DEBUG     tess_pipeline.inference.gp  Using SHO GP kernel
+02:22:35  INFO      tess_pipeline.inference.bayesian  Sampling: 4 chains × 3000 draws (tune=3000, target_accept=0.95)
+                                                                                
+                                  Step    Grad                                  
+  Progress        Draw    Dive…   size    evals   Speed          Elap…   Rema…  
+ ────────────────────────────────────────────────────────────────────────────── 
+  ━━━━━━━━━━━━━   6000    0       0.093   63      2.07 s/draw    3:27…   0:00…  
+  ━━━━━━━━━━━━━   6000    0       0.106   31      2.08 s/draw    3:28…   0:00…  
+  ━━━━━━━━━━━━━   6000    0       0.079   31      2.02 s/draw    3:21…   0:00…  
+  ━━━━━━━━━━━━━   6000    0       0.101   15      2.13 s/draw    3:33…   0:00…  
+                                                                                
+Computing ... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+06:01:25  INFO      tess_pipeline.inference.bayesian  Sampling complete
+06:04:16  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/06_bayesian_fit.png
+06:04:18  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/07_corner.png
+06:04:19  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/08_trace.png
+06:04:20  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/09_posterior_predictive.png
+06:04:20  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/05_residuals.png
+✓ Completed in 13305.59 s
+
+======================================================================
+Step 9: Derive Planet Parameters
+======================================================================
+✓ Completed in 0.07 s
+
+======================================================================
+Step 10: Check MCMC Convergence
+======================================================================
+06:04:23  INFO      tess_pipeline.inference.diagnostics  Convergence OK (R̂_max=1.0011, ESS_min=3595, divergences=0)
+✓ Completed in 2.66 s
+
+======================================================================
+Step 11: Generate Figures
+======================================================================
+06:04:23  INFO      tess_pipeline.analysis.stages.visualization  Generating diagnostic figures
+✓ Completed in 88.43 s
+
+======================================================================
+Step 12: Save Results
+======================================================================
+06:05:52  INFO      tess_pipeline.io.export  Saving results to output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979
+06:05:52  DEBUG     tess_pipeline.io.export  Saved CSV: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/TIC233120979_summary.csv
+06:05:52  DEBUG     tess_pipeline.io.export  Saved JSON: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/TIC233120979_metadata.json
+06:05:52  DEBUG     tess_pipeline.io.export  Saved compressed posterior sample values: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/data_for_plots/posterior_samples.npz
+06:05:52  DEBUG     tess_pipeline.io.export  Saved light curve FITS: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/TIC233120979_lightcurve.fits
+06:05:52  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/01_raw.png
+06:05:52  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/02_flat.png
+06:05:53  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/03_tls_periodogram.png
+06:05:53  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/03_tls_periodogram_coarse_p0.png
+06:05:53  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/03_tls_periodogram_fine_p0.png
+06:05:53  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/03_tls_periodogram_coarse_p1.png
+06:05:53  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/03_tls_periodogram_fine_p1.png
+06:05:53  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/04_phase_p0.png
+06:05:53  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/04_phase_p1.png
+06:05:54  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/05_residuals.png
+06:05:54  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/06_bayesian_fit.png
+06:05:54  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/10_gp_acf.png
+06:05:55  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/11_transit_stack_p0.png
+06:05:55  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/04_mcmc_phase_p0.png
+06:05:56  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/07_corner.png
+06:05:57  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/08_trace.png
+06:05:57  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/plots/09_posterior_predictive.png
+06:05:57  DEBUG     tess_pipeline.io.export  Saved periodogram data: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/data_for_plots/periodogram_data.npz
+06:07:13  DEBUG     tess_pipeline.io.export  Saved lightcurve model data: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/data_for_plots/lightcurve_model_data.npz
+06:07:13  DEBUG     tess_pipeline.io.export  Saved recreate script: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/recreate_plots.py
+06:07:13  INFO      tess_pipeline.io.export  Saved HTML Report: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/report.html
+06:07:22  INFO      tess_pipeline.io.report  PDF report saved: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979/TIC233120979_report.pdf
+06:07:22  INFO      tess_pipeline.io.export  Export complete: output_bayesian_sector_longest_3000_draws_4_chains/TIC 233120979
+✓ Completed in 90.48 s
+
+
+================================================================================
+PIPELINE SUMMARY
+================================================================================
+Detected Period : 5.963136 d
+Epoch           : 1793.161815
+Depth           : 0.009663
+Duration        : 2.72 hr
+SDE             : 2.28
+SNR             : 276.01
+
+Output Directory : output_bayesian_sector_longest_3000_draws_4_chains
+Total Runtime    : 226.55 minutes
+
+✓ Pipeline completed successfully.
+
+
+Running pipeline for TIC 236714379...
+
+
+================================================================================
+TESS EXOPLANET PIPELINE
+================================================================================
+Target      : TIC 236714379
+Mode        : science
+Search      : TLS
+Backend     : exoplanet/PyMC
+Output      : output_bayesian_sector_longest_3000_draws_4_chains
+================================================================================
+
+======================================================================
+Step 1: Resolve Target
+======================================================================
+06:07:22  INFO      tess_pipeline.analysis.stages.target  Resolving target: TIC 236714379
+06:07:22  DEBUG     tess_pipeline.data.metadata  Resolved 'TIC 236714379' to TIC 236714379
+06:07:22  INFO      tess_pipeline.catalogs.nasa_archive  Using local NASA archive CSV /mnt/home/project/cnitesh/nitesh/tess_exoplanet_pipeline/data/TOI_2026.06.28_09.42.00.csv for TIC 236714379 (matched 1 row(s))
+06:07:22  INFO      tess_pipeline.data.metadata  Loaded coordinates for TIC 236714379 from local archive
+06:07:22  INFO      tess_pipeline.analysis.stages.target  Resolved to TIC 236714379
+✓ Completed in 0.02 s
+
+======================================================================
+Step 2: Query NASA Exoplanet Archive
+======================================================================
+06:07:22  INFO      tess_pipeline.analysis.stages.period  Querying NASA Exoplanet Archive for TIC 236714379
+06:07:22  INFO      tess_pipeline.analysis.stages.period  Archive periods found: 1 planets (Primary: 1.018011 d)
+✓ Completed in 0.01 s
+
+======================================================================
+Step 4: Characterize Host Star
+======================================================================
+06:07:22  INFO      tess_pipeline.analysis.stages.stellar  Querying Gaia DR3
+06:07:30  WARNING   tess_pipeline.catalogs.gaia  Gaia DR3: r_star not available for this source
+06:07:30  INFO      tess_pipeline.analysis.stages.stellar  Parameters ['r_star'] missing in Gaia DR3; checking local NASA TOI archive
+06:07:30  INFO      tess_pipeline.catalogs.nasa_archive  Using local NASA archive CSV /mnt/home/project/cnitesh/nitesh/tess_exoplanet_pipeline/data/TOI_2026.06.28_09.42.00.csv for TIC 236714379 (matched 1 row(s))
+06:07:30  INFO      tess_pipeline.analysis.stages.stellar  Retrieved r_star = 1.0933000 from local NASA archive
+06:07:30  INFO      tess_pipeline.analysis.stages.stellar  Running stellar characterization (gaia_only)
+06:07:30  DEBUG     tess_pipeline.catalogs.stellar  Querying VizieR TIC v8.2 via vizier.cds.unistra.fr
+06:07:32  INFO      tess_pipeline.catalogs.stellar  VizieR TIC v8.2 query succeeded via vizier.cds.unistra.fr
+06:07:32  INFO      tess_pipeline.catalogs.stellar  VizieR (TIC8.2) query successful: Teff=5451.0, logg=4.339200019836426, feh=None, r_star=1.093, m_star=0.9520000219345093, parallax=None
+06:07:32  INFO      tess_pipeline.catalogs.stellar  Querying SIMBAD TAP for TIC 236714379 measurements
+06:07:33  INFO      tess_pipeline.catalogs.stellar  SIMBAD query successful: Teff=5666.0, logg=4.539999961853027, feh=None, parallax=5.1523
+✓ Completed in 11.43 s
+
+======================================================================
+Step 5: Download TESS Light Curves
+======================================================================
+06:07:33  INFO      tess_pipeline.analysis.stages.lightcurve  Downloading TESS data for TIC 236714379
+06:07:33  INFO      tess_pipeline.data.download  [download] Starting download for TIC 236714379 (author=SPOC, cadence=120, sectors=longest, force_download=False)
+06:07:43  INFO      tess_pipeline.data.download  [download] Found 33 available sector(s): [14, 15, 16, 17, 18, 20, 21, 22, 23, 24, 40, 41, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 74, 75, 76, 77, 80, 81, 82, 83, 84, 85]
+06:07:43  INFO      tess_pipeline.data.download  [download] Selected sectors for analysis: [53, 54, 55, 56, 57, 58]
+06:07:43  INFO      tess_pipeline.data.download  [download] Downloading 6 selected sector(s) from MAST
+06:08:03  INFO      tess_pipeline.data.download  [fits] Step 1/4: normalizing FITS paths
+06:08:03  INFO      tess_pipeline.data.download  [fits] Step 2/4: 6 FITS file(s) queued
+06:08:03  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 1/6: data/fits/tess2022164095748-s0053-0000000236714379-0226-s_lc.fits
+06:08:03  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 2/6: data/fits/tess2022190063128-s0054-0000000236714379-0227-s_lc.fits
+06:08:03  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 3/6: data/fits/tess2022217014003-s0055-0000000236714379-0242-s_lc.fits
+06:08:03  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 4/6: data/fits/tess2022244194134-s0056-0000000236714379-0243-s_lc.fits
+06:08:03  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 5/6: data/fits/tess2022273165103-s0057-0000000236714379-0245-s_lc.fits
+06:08:03  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 6/6: data/fits/tess2022302161335-s0058-0000000236714379-0247-s_lc.fits
+06:08:03  INFO      tess_pipeline.data.download  [fits] Step 4/4: loaded 6 light curve(s) from local FITS in 0.4s
+06:08:03  INFO      tess_pipeline.data.download  [download] Completed TIC 236714379 download in 29.8s (6 sector file(s))
+06:08:03  INFO      tess_pipeline.analysis.stages.lightcurve  Loaded light curves for sector(s): [53, 54, 55, 56, 57, 58]
+✓ Completed in 29.77 s
+
+======================================================================
+Step 6: Preprocess Light Curves
+======================================================================
+06:08:03  INFO      tess_pipeline.analysis.stages.lightcurve  Preprocessing light curves
+06:08:03  INFO      tess_pipeline.data.preprocess  Saving diagnostic plots to directory: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots
+06:08:03  INFO      tess_pipeline.data.preprocess  Dynamic mask width calculated: 0.121 days for P = 1.02 d
+06:08:10  DEBUG     tess_pipeline.data.preprocess  Stitched 6 sectors -> 101235 cadences
+06:08:10  INFO      tess_pipeline.data.preprocess  Preprocessing complete: 101235 cadences remain
+06:08:12  INFO      tess_pipeline.data.preprocess  Saved final stitched visualization to output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/final_stitched_preprocessing.png
+06:08:12  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/01_raw.png
+06:08:13  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/02_flat.png
+✓ Completed in 9.40 s
+
+======================================================================
+Step 7: Search for Transit Signals
+======================================================================
+06:08:13  INFO      tess_pipeline.analysis.stages.period  Archive period found for Planet 1: 1.018011 d; refining...
+06:08:13  INFO      tess_pipeline.transit.detection  Running TLS (period 1.0-1.0 d)
+06:08:13  DEBUG     tess_pipeline.transit.tls  TLS search mode: narrow (osf=4, dur_step=1.10)
+06:08:13  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 1.0159753772, 'period_max': 1.0200474228, 'duration_grid_step': 1.1, 'oversampling_factor': 4}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 20 durations
+Searching 101235 data points, 35 periods from 1.016 to 1.02 days
+Using all 32 CPU threads
+06:08:18  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+06:08:18  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=2744.5209...
+06:08:22  INFO      tess_pipeline.transit.tls  TLS: period=1.018016 d, epoch=2744.5185, duration=0.84 h, depth=0.002446, SDE=2.76
+06:08:22  INFO      tess_pipeline.analysis.stages.period  Searching for 1 additional planet(s) in residuals...
+06:08:22  INFO      tess_pipeline.transit.detection  Downsampled LC from 95926 → 19186 points (10-min cadence) for broad TLS search
+06:08:22  INFO      tess_pipeline.transit.detection  Capping period_max 100.0 → 55.4 d (3-transit requirement over 166 d baseline)
+06:08:22  INFO      tess_pipeline.transit.detection  Searching for Planet 1 candidate (coarse search)...
+06:08:22  INFO      tess_pipeline.transit.detection  Running TLS (period 0.5-55.4 d)
+06:08:22  DEBUG     tess_pipeline.transit.tls  TLS search mode: broad (osf=None, dur_step=1.10)
+06:08:22  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 0.5, 'period_max': 55.3503595139479, 'duration_grid_step': 1.1, 'period_grid': array([ 0.5       ,  0.50473858,  0.50952206,  0.51435088,  0.51922546,
+        0.52414624,  0.52911365,  0.53412814,  0.53919016,  0.54430014,
+        0.54945856,  0.55466586,  0.55992251,  0.56522899,  0.57058575,
+        0.57599327,  0.58145205,  0.58696256,  0.59252529,  0.59814075,
+        0.60380942,  0.60953181,  0.61530844,  0.62113981,  0.62702644,
+        0.63296887,  0.63896761,  0.64502321,  0.65113619,  0.6573071 ,
+        0.6635365 ,  0.66982494,  0.67617297,  0.68258117,  0.68905009,
+        0.69558033,  0.70217245,  0.70882704,  0.7155447 ,  0.72232603,
+        0.72917162,  0.73608209,  0.74305806,  0.75010013,  0.75720894,
+        0.76438513,  0.77162932,  0.77894217,  0.78632432,  0.79377644,
+        0.80129918,  0.80889321,  0.81655922,  0.82429787,  0.83210987,
+        0.8399959 ,  0.84795667,  0.85599289,  0.86410526,  0.87229452,
+        0.88056139,  0.8889066 ,  0.8973309 ,  0.90583504,  0.91441978,
+        0.92308588,  0.9318341 ,  0.94066523,  0.94958006,  0.95857938,
+        0.96766398,  0.97683468,  0.98609229,  0.99543764,  1.00487155,
+        1.01439487,  1.02400845,  1.03371313,  1.04350979,  1.05339929,
+        1.06338251,  1.07346035,  1.0836337 ,  1.09390346,  1.10427055,
+        1.11473589,  1.12530041,  1.13596505,  1.14673077,  1.15759851,
+        1.16856925,  1.17964396,  1.19082362,  1.20210924,  1.21350181,
+        1.22500235,  1.23661188,  1.24833144,  1.26016207,  1.27210482,
+        1.28416075,  1.29633094,  1.30861646,  1.32101842,  1.33353791,
+        1.34617605,  1.35893397,  1.37181279,  1.38481367,  1.39793776,
+        1.41118623,  1.42456026,  1.43806103,  1.45168975,  1.46544764,
+        1.47933591,  1.4933558 ,  1.50750856,  1.52179545,  1.53621774,
+        1.55077671,  1.56547365,  1.58030988,  1.59528672,  1.6104055 ,
+        1.62566756,  1.64107425,  1.65662696,  1.67232707,  1.68817597,
+        1.70417507,  1.7203258 ,  1.73662959,  1.75308789,  1.76970217,
+        1.78647391,  1.80340459,  1.82049573,  1.83774885,  1.85516547,
+        1.87274716,  1.89049547,  1.90841198,  1.92649829,  1.94475601,
+        1.96318676,  1.98179218,  2.00057392,  2.01953367,  2.03867309,
+        2.05799391,  2.07749783,  2.09718659,  2.11706195,  2.13712567,
+        2.15737953,  2.17782535,  2.19846493,  2.21930012,  2.24033276,
+        2.26156474,  2.28299793,  2.30463425,  2.32647562,  2.34852398,
+        2.3707813 ,  2.39324956,  2.41593075,  2.43882689,  2.46194002,
+        2.4852722 ,  2.50882551,  2.53260203,  2.55660388,  2.58083321,
+        2.60529216,  2.62998291,  2.65490765,  2.68006862,  2.70546804,
+        2.73110817,  2.7569913 ,  2.78311972,  2.80949577,  2.83612179,
+        2.86300015,  2.89013324,  2.91752347,  2.94517328,  2.97308514,
+        3.00126152,  3.02970493,  3.05841791,  3.087403  ,  3.11666279,
+        3.14619987,  3.17601689,  3.20611648,  3.23650134,  3.26717415,
+        3.29813766,  3.32939461,  3.36094779,  3.39280001,  3.42495409,
+        3.4574129 ,  3.49017933,  3.52325629,  3.55664672,  3.59035361,
+        3.62437993,  3.65872873,  3.69340306,  3.72840601,  3.76374068,
+        3.79941022,  3.83541781,  3.87176665,  3.90845997,  3.94550104,
+        3.98289315,  4.02063964,  4.05874385,  4.09720918,  4.13603906,
+        4.17523693,  4.21480629,  4.25475065,  4.29507357,  4.33577863,
+        4.37686947,  4.41834973,  4.4602231 ,  4.50249331,  4.54516413,
+        4.58823934,  4.63172278,  4.67561832,  4.71992987,  4.76466136,
+        4.80981678,  4.85540015,  4.90141552,  4.94786698,  4.99475866,
+        5.04209475,  5.08987945,  5.13811701,  5.18681173,  5.23596793,
+        5.28559   ,  5.33568234,  5.38624941,  5.43729572,  5.4888258 ,
+        5.54084424,  5.59335566,  5.64636474,  5.6998762 ,  5.7538948 ,
+        5.80842533,  5.86347266,  5.91904169,  5.97513735,  6.03176463,
+        6.08892858,  6.14663429,  6.20488687,  6.26369153,  6.32305349,
+        6.38297803,  6.44347048,  6.50453623,  6.56618071,  6.62840941,
+        6.69122785,  6.75464164,  6.8186564 ,  6.88327785,  6.94851172,
+        7.01436382,  7.08084002,  7.14794622,  7.21568839,  7.28407257,
+        7.35310483,  7.42279132,  7.49313825,  7.56415186,  7.63583848,
+        7.70820448,  7.78125631,  7.85500046,  7.92944349,  8.00459204,
+        8.08045277,  8.15703245,  8.23433789,  8.31237597,  8.39115362,
+        8.47067786,  8.55095576,  8.63199447,  8.7138012 ,  8.79638322,
+        8.87974788,  8.9639026 ,  9.04885487,  9.13461224,  9.22118235,
+        9.3085729 ,  9.39679167,  9.48584649,  9.5757453 ,  9.6664961 ,
+        9.75810695,  9.85058602,  9.94394152, 10.03818177, 10.13331514,
+       10.22935011, 10.32629522, 10.42415909, 10.52295043, 10.62267804,
+       10.72335077, 10.8249776 , 10.92756756, 11.03112978, 11.13567348,
+       11.24120795, 11.34774259, 11.45528687, 11.56385037, 11.67344274,
+       11.78407373, 11.89575319, 12.00849106, 12.12229735, 12.23718221,
+       12.35315585, 12.47022859, 12.58841084, 12.70771313, 12.82814606,
+       12.94972035, 13.07244682, 13.19633639, 13.32140008, 13.44764901,
+       13.57509443, 13.70374767, 13.83362017, 13.96472349, 14.0970693 ,
+       14.23066937, 14.36553559, 14.50167996, 14.63911459, 14.7778517 ,
+       14.91790365, 15.0592829 , 15.20200201, 15.3460737 , 15.49151078,
+       15.63832618, 15.78653298, 15.93614435, 16.08717362, 16.23963421,
+       16.3935397 , 16.54890377, 16.70574025, 16.86406309, 17.02388638,
+       17.18522435, 17.34809133, 17.51250183, 17.67847048, 17.84601203,
+       18.01514141, 18.18587364, 18.35822394, 18.53220762, 18.70784017,
+       18.88513722, 19.06411454, 19.24478805, 19.42717384, 19.61128812,
+       19.79714728, 19.98476786, 20.17416655, 20.3653602 , 20.55836581,
+       20.75320058, 20.94988182, 21.14842703, 21.3488539 , 21.55118023,
+       21.75542405, 21.96160351, 22.16973697, 22.37984294, 22.59194012,
+       22.80604738, 23.02218376, 23.2403685 , 23.46062101, 23.68296088,
+       23.90740791, 24.13398205, 24.36270347, 24.59359252, 24.82666974,
+       25.06195587, 25.29947184, 25.53923878, 25.78127804, 26.02561113,
+       26.27225981, 26.52124601, 26.7725919 , 27.02631983, 27.28245237,
+       27.54101233, 27.80202269, 28.06550669, 28.33148777, 28.59998959,
+       28.87103605, 29.14465125, 29.42085954, 29.69968551, 29.98115395,
+       30.26528991, 30.55211867, 30.84166574, 31.1339569 , 31.42901815,
+       31.72687574, 32.02755617, 32.3310862 , 32.63749282, 32.94680331,
+       33.25904518, 33.57424621, 33.89243445, 34.21363821, 34.53788607,
+       34.86520687, 35.19562974, 35.52918408, 35.86589956, 36.20580615,
+       36.54893409, 36.8953139 , 37.2449764 , 37.59795271, 37.95427423,
+       38.31397267, 38.67708002, 39.04362859, 39.413651  , 39.78718017,
+       40.16424933, 40.54489204, 40.92914215, 41.31703386, 41.70860168,
+       42.10388044, 42.50290533, 42.90571183, 43.31233579, 43.72281339,
+       44.13718115, 44.55547593, 44.97773495, 45.40399579, 45.83429637,
+       46.26867498, 46.70717025, 47.14982121, 47.59666724, 48.0477481 ,
+       48.50310392, 48.96277522, 49.42680289, 49.89522823, 50.3680929 ,
+       50.84543898, 51.32730895, 51.81374566, 52.30479242, 52.8004929 ,
+       53.3008912 , 53.80603186, 54.31595981, 54.83072043, 55.35035951]), 'n_transits_min': 2}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 48 durations
+Searching 19186 data points, 500 periods from 0.5 to 55.35 days
+Using all 32 CPU threads
+06:08:27  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+06:08:27  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=2745.3482...
+06:08:28  INFO      tess_pipeline.transit.tls  TLS: period=2.731108 d, epoch=2745.3492, duration=0.08 h, depth=0.000499, SDE=5.56
+06:08:28  INFO      tess_pipeline.transit.detection  Significant peak found (coarse SDE/SNR = 5.56 at 2.7311 d). Checking sub-harmonics for robustness...
+06:08:28  INFO      tess_pipeline.transit.detection  Running TLS (period 0.9-0.9 d)
+06:08:28  DEBUG     tess_pipeline.transit.tls  TLS search mode: narrow (osf=3, dur_step=1.10)
+06:08:28  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 0.8921620016488303, 'period_max': 0.9285767772263336, 'duration_grid_step': 1.1, 'oversampling_factor': 3}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 19 durations
+Searching 95926 data points, 272 periods from 0.892 to 0.929 days
+Using all 32 CPU threads
+06:08:34  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+06:08:34  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=2744.5003...
+06:08:38  INFO      tess_pipeline.transit.tls  TLS: period=0.907024 d, epoch=2744.4983, duration=0.47 h, depth=0.000107, SDE=0.48
+06:08:38  INFO      tess_pipeline.transit.detection  Running TLS (period 1.3-1.4 d)
+06:08:38  DEBUG     tess_pipeline.transit.tls  TLS search mode: narrow (osf=3, dur_step=1.10)
+06:08:38  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 1.3382430024732455, 'period_max': 1.3928651658395004, 'duration_grid_step': 1.1, 'oversampling_factor': 3}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 22 durations
+Searching 95926 data points, 238 periods from 1.338 to 1.393 days
+Using all 32 CPU threads
+06:08:44  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+06:08:44  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=2744.9584...
+06:08:47  INFO      tess_pipeline.transit.tls  TLS: period=1.360499 d, epoch=2744.9556, duration=0.49 h, depth=0.000083, SDE=0.11
+06:08:47  INFO      tess_pipeline.transit.detection  Running TLS (period 2.7-2.8 d)
+06:08:47  DEBUG     tess_pipeline.transit.tls  TLS search mode: narrow (osf=3, dur_step=1.10)
+06:08:47  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 2.676486004946491, 'period_max': 2.7857303316790007, 'duration_grid_step': 1.1, 'oversampling_factor': 3}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 27 durations
+Searching 95926 data points, 189 periods from 2.677 to 2.786 days
+Using all 32 CPU threads
+06:08:53  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+06:08:53  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=2746.3323...
+06:08:56  INFO      tess_pipeline.transit.tls  TLS: period=2.720631 d, epoch=2746.3259, duration=0.68 h, depth=0.000194, SDE=5.85
+06:08:56  INFO      tess_pipeline.transit.detection  Running TLS (period 5.4-5.6 d)
+06:08:56  DEBUG     tess_pipeline.transit.tls  TLS search mode: narrow (osf=3, dur_step=1.10)
+06:08:56  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 5.352972009892982, 'period_max': 5.5714606633580015, 'duration_grid_step': 1.1, 'oversampling_factor': 3}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 29 durations
+Searching 95926 data points, 149 periods from 5.354 to 5.57 days
+Using all 32 CPU threads
+06:09:01  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+06:09:02  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=2744.0522...
+06:09:03  INFO      tess_pipeline.transit.tls  TLS: period=5.516526 d, epoch=2744.0645, duration=0.76 h, depth=0.000208, SDE=3.43
+06:09:03  INFO      tess_pipeline.transit.detection  Running TLS (period 8.0-8.4 d)
+06:09:03  DEBUG     tess_pipeline.transit.tls  TLS search mode: narrow (osf=3, dur_step=1.10)
+06:09:03  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 8.029458014839474, 'period_max': 8.357190995037001, 'duration_grid_step': 1.1, 'oversampling_factor': 3}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 29 durations
+Searching 95926 data points, 131 periods from 8.031 to 8.356 days
+Using all 32 CPU threads
+06:09:09  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+06:09:09  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=2749.3549...
+06:09:11  INFO      tess_pipeline.transit.tls  TLS: period=8.161380 d, epoch=2749.3781, duration=1.32 h, depth=0.000301, SDE=6.08
+06:09:11  INFO      tess_pipeline.transit.detection  Harmonic resolution: selected fraction 3.00 (refined period=8.1614 d, SDE/SNR=6.08, max_sig was 6.08)
+Planet 1 derived robust period: 8.16138 days (SNR: 6.08, via fraction 3.00 of initial peak 2.73111d)
+06:09:11  INFO      tess_pipeline.transit.detection  Planet 1 found: Period = 8.161380 d, epoch = 2749.3781, SDE/SNR = 6.08
+06:09:11  INFO      tess_pipeline.analysis.stages.period  Detections completed. Found 2 planet candidate(s).
+06:09:11  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/03_tls_periodogram.png
+06:09:12  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/tls_periodogram_coarse_p0.png
+06:09:12  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/tls_periodogram_fine_p0.png
+06:09:12  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/tls_periodogram_coarse_p1.png
+06:09:12  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/tls_periodogram_fine_p1.png
+06:09:12  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/04_phase.png
+✓ Completed in 59.80 s
+
+======================================================================
+Step 8: Bayesian Transit Fit
+======================================================================
+06:09:12  INFO      tess_pipeline.analysis.stages.inference  Running Bayesian transit fit (exoplanet + PyMC)
+06:09:12  INFO      tess_pipeline.analysis.stages.inference  Second candidate probability (38.7%) is below 75% threshold. Skipping multi-planet MCMC fit and proceeding with 1-planet model.
+06:09:12  INFO      tess_pipeline.inference.bayesian  Building PyMC model (N=101235 points, 1 planets)
+06:09:13  DEBUG     tess_pipeline.inference.gp  Using SHO GP kernel
+06:09:13  INFO      tess_pipeline.inference.bayesian  Sampling: 4 chains × 3000 draws (tune=3000, target_accept=0.95)
+                                                                                
+                                  Step    Grad                                  
+  Progress        Draw    Dive…   size    evals   Speed          Elap…   Rema…  
+ ────────────────────────────────────────────────────────────────────────────── 
+  ━━━━━━━━━━━━━   6000    0       0.009   511     12.85 s/draw   21:2…   0:00…  
+  ━━━━━━━━━━━━━   6000    0       0.013   255     11.30 s/draw   18:5…   0:00…  
+  ━━━━━━━━━━━━━   6000    0       0.008   511     12.75 s/draw   21:1…   0:00…  
+  ━━━━━━━━━━━━━   6000    0       0.011   511     13.28 s/draw   22:0…   0:00…  
+                                                                                
+Computing ... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+04:21:24  INFO      tess_pipeline.inference.bayesian  Sampling complete
+04:23:05  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/06_bayesian_fit.png
+04:23:08  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/07_corner.png
+04:23:09  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/08_trace.png
+04:23:09  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/09_posterior_predictive.png
+04:23:10  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/05_residuals.png
+✓ Completed in 80037.67 s
+
+======================================================================
+Step 9: Derive Planet Parameters
+======================================================================
+✓ Completed in 0.13 s
+
+======================================================================
+Step 10: Check MCMC Convergence
+======================================================================
+04:23:13  INFO      tess_pipeline.inference.diagnostics  Convergence OK (R̂_max=1.0016, ESS_min=2338, divergences=0)
+✓ Completed in 2.63 s
+
+======================================================================
+Step 11: Generate Figures
+======================================================================
+04:23:13  INFO      tess_pipeline.analysis.stages.visualization  Generating diagnostic figures
+✓ Completed in 52.72 s
+
+======================================================================
+Step 12: Save Results
+======================================================================
+04:24:06  INFO      tess_pipeline.io.export  Saving results to output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379
+04:24:06  DEBUG     tess_pipeline.io.export  Saved CSV: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/TIC236714379_summary.csv
+04:24:06  DEBUG     tess_pipeline.io.export  Saved JSON: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/TIC236714379_metadata.json
+04:24:06  DEBUG     tess_pipeline.io.export  Saved compressed posterior sample values: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/data_for_plots/posterior_samples.npz
+04:24:06  DEBUG     tess_pipeline.io.export  Saved light curve FITS: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/TIC236714379_lightcurve.fits
+04:24:06  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/01_raw.png
+04:24:06  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/02_flat.png
+04:24:07  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/03_tls_periodogram.png
+04:24:07  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/03_tls_periodogram_coarse_p0.png
+04:24:07  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/03_tls_periodogram_fine_p0.png
+04:24:07  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/03_tls_periodogram_coarse_p1.png
+04:24:07  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/03_tls_periodogram_fine_p1.png
+04:24:07  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/04_phase_p0.png
+04:24:08  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/04_phase_p1.png
+04:24:08  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/05_residuals.png
+04:24:09  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/06_bayesian_fit.png
+04:24:09  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/10_gp_acf.png
+04:24:09  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/11_transit_stack_p0.png
+04:24:09  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/04_mcmc_phase_p0.png
+04:24:11  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/07_corner.png
+04:24:11  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/08_trace.png
+04:24:12  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/plots/09_posterior_predictive.png
+04:24:12  DEBUG     tess_pipeline.io.export  Saved periodogram data: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/data_for_plots/periodogram_data.npz
+04:24:57  DEBUG     tess_pipeline.io.export  Saved lightcurve model data: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/data_for_plots/lightcurve_model_data.npz
+04:24:57  DEBUG     tess_pipeline.io.export  Saved recreate script: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/recreate_plots.py
+04:24:57  INFO      tess_pipeline.io.export  Saved HTML Report: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/report.html
+04:25:07  INFO      tess_pipeline.io.report  PDF report saved: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379/TIC236714379_report.pdf
+04:25:07  INFO      tess_pipeline.io.export  Export complete: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236714379
+✓ Completed in 61.85 s
+
+
+================================================================================
+PIPELINE SUMMARY
+================================================================================
+Detected Period : 1.018016 d
+Epoch           : 2744.518517
+Depth           : 0.002446
+Duration        : 0.84 hr
+SDE             : 2.76
+SNR             : 88.01
+
+Output Directory : output_bayesian_sector_longest_3000_draws_4_chains
+Total Runtime    : 1337.76 minutes
+
+✓ Pipeline completed successfully.
+
+
+Running pipeline for TIC 277507814...
+
+
+================================================================================
+TESS EXOPLANET PIPELINE
+================================================================================
+Target      : TIC 277507814
+Mode        : science
+Search      : TLS
+Backend     : exoplanet/PyMC
+Output      : output_bayesian_sector_longest_3000_draws_4_chains
+================================================================================
+
+======================================================================
+Step 1: Resolve Target
+======================================================================
+04:25:07  INFO      tess_pipeline.analysis.stages.target  Resolving target: TIC 277507814
+04:25:07  DEBUG     tess_pipeline.data.metadata  Resolved 'TIC 277507814' to TIC 277507814
+04:25:07  INFO      tess_pipeline.catalogs.nasa_archive  Using local NASA archive CSV /mnt/home/project/cnitesh/nitesh/tess_exoplanet_pipeline/data/TOI_2026.06.28_09.42.00.csv for TIC 277507814 (matched 1 row(s))
+04:25:07  INFO      tess_pipeline.data.metadata  Loaded coordinates for TIC 277507814 from local archive
+04:25:07  INFO      tess_pipeline.analysis.stages.target  Resolved to TIC 277507814
+✓ Completed in 0.04 s
+
+======================================================================
+Step 2: Query NASA Exoplanet Archive
+======================================================================
+04:25:07  INFO      tess_pipeline.analysis.stages.period  Querying NASA Exoplanet Archive for TIC 277507814
+04:25:07  INFO      tess_pipeline.analysis.stages.period  Archive periods found: 1 planets (Primary: 0.616695 d)
+✓ Completed in 0.01 s
+
+======================================================================
+Step 4: Characterize Host Star
+======================================================================
+04:25:07  INFO      tess_pipeline.analysis.stages.stellar  Querying Gaia DR3
+04:25:15  WARNING   tess_pipeline.catalogs.gaia  Gaia DR3: r_star not available for this source
+04:25:15  INFO      tess_pipeline.analysis.stages.stellar  Parameters ['r_star'] missing in Gaia DR3; checking local NASA TOI archive
+04:25:15  INFO      tess_pipeline.catalogs.nasa_archive  Using local NASA archive CSV /mnt/home/project/cnitesh/nitesh/tess_exoplanet_pipeline/data/TOI_2026.06.28_09.42.00.csv for TIC 277507814 (matched 1 row(s))
+04:25:15  INFO      tess_pipeline.analysis.stages.stellar  Retrieved r_star = 1.5700000 from local NASA archive
+04:25:15  INFO      tess_pipeline.analysis.stages.stellar  Running stellar characterization (gaia_only)
+04:25:15  DEBUG     tess_pipeline.catalogs.stellar  Querying VizieR TIC v8.2 via vizier.cds.unistra.fr
+04:25:17  INFO      tess_pipeline.catalogs.stellar  VizieR TIC v8.2 query succeeded via vizier.cds.unistra.fr
+04:25:17  INFO      tess_pipeline.catalogs.stellar  VizieR (TIC8.2) query successful: Teff=6588.0, logg=4.185500144958496, feh=None, r_star=1.567, m_star=1.371999979019165, parallax=None
+04:25:17  INFO      tess_pipeline.catalogs.stellar  Querying SIMBAD TAP for TIC 277507814 measurements
+04:25:18  INFO      tess_pipeline.catalogs.stellar  SIMBAD query successful: Teff=6265.0, logg=4.159999847412109, feh=0.05000000074505806, parallax=3.6262
+✓ Completed in 10.40 s
+
+======================================================================
+Step 5: Download TESS Light Curves
+======================================================================
+04:25:18  INFO      tess_pipeline.analysis.stages.lightcurve  Downloading TESS data for TIC 277507814
+04:25:18  INFO      tess_pipeline.data.download  [download] Starting download for TIC 277507814 (author=SPOC, cadence=120, sectors=longest, force_download=False)
+04:25:21  INFO      tess_pipeline.data.download  [download] Found 11 available sector(s): [15, 16, 55, 56, 57, 75, 76, 77, 82, 83, 84]
+04:25:21  INFO      tess_pipeline.data.download  [download] Selected sectors for analysis: [55, 56, 57]
+04:25:21  INFO      tess_pipeline.data.download  [download] Downloading 3 selected sector(s) from MAST
+04:25:32  INFO      tess_pipeline.data.download  [fits] Step 1/4: normalizing FITS paths
+04:25:32  INFO      tess_pipeline.data.download  [fits] Step 2/4: 3 FITS file(s) queued
+04:25:32  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 1/3: data/fits/tess2022217014003-s0055-0000000277507814-0242-s_lc.fits
+04:25:32  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 2/3: data/fits/tess2022244194134-s0056-0000000277507814-0243-s_lc.fits
+04:25:32  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 3/3: data/fits/tess2022273165103-s0057-0000000277507814-0245-s_lc.fits
+04:25:32  INFO      tess_pipeline.data.download  [fits] Step 4/4: loaded 3 light curve(s) from local FITS in 0.2s
+04:25:32  INFO      tess_pipeline.data.download  [download] Completed TIC 277507814 download in 14.0s (3 sector file(s))
+04:25:32  INFO      tess_pipeline.analysis.stages.lightcurve  Loaded light curves for sector(s): [55, 56, 57]
+✓ Completed in 13.95 s
+
+======================================================================
+Step 6: Preprocess Light Curves
+======================================================================
+04:25:32  INFO      tess_pipeline.analysis.stages.lightcurve  Preprocessing light curves
+04:25:32  INFO      tess_pipeline.data.preprocess  Saving diagnostic plots to directory: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots
+04:25:32  INFO      tess_pipeline.data.preprocess  Dynamic mask width calculated: 0.102 days for P = 0.62 d
+04:25:35  DEBUG     tess_pipeline.data.preprocess  Stitched 3 sectors -> 56482 cadences
+04:25:35  INFO      tess_pipeline.data.preprocess  Preprocessing complete: 56482 cadences remain
+04:25:37  INFO      tess_pipeline.data.preprocess  Saved final stitched visualization to output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/final_stitched_preprocessing.png
+04:25:37  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/01_raw.png
+04:25:37  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/02_flat.png
+✓ Completed in 5.53 s
+
+======================================================================
+Step 7: Search for Transit Signals
+======================================================================
+04:25:37  INFO      tess_pipeline.analysis.stages.period  Archive period found for Planet 1: 0.616695 d; refining...
+04:25:37  INFO      tess_pipeline.transit.detection  Running TLS (period 0.6-0.6 d)
+04:25:37  DEBUG     tess_pipeline.transit.tls  TLS search mode: narrow (osf=5, dur_step=1.10)
+04:25:37  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 0.6154619093999999, 'period_max': 0.6179286906, 'duration_grid_step': 1.1, 'oversampling_factor': 5}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 16 durations
+Searching 56482 data points, 26 periods from 0.616 to 0.618 days
+Using all 32 CPU threads
+04:25:42  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+04:25:42  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=2797.5318...
+04:25:44  INFO      tess_pipeline.transit.tls  TLS: period=0.616658 d, epoch=2797.5312, duration=0.78 h, depth=0.000859, SDE=2.00
+04:25:44  INFO      tess_pipeline.analysis.stages.period  Searching for 1 additional planet(s) in residuals...
+04:25:44  INFO      tess_pipeline.transit.detection  Downsampled LC from 51925 → 10385 points (10-min cadence) for broad TLS search
+04:25:44  INFO      tess_pipeline.transit.detection  Capping period_max 100.0 → 28.3 d (3-transit requirement over 85 d baseline)
+04:25:44  INFO      tess_pipeline.transit.detection  Searching for Planet 1 candidate (coarse search)...
+04:25:44  INFO      tess_pipeline.transit.detection  Running TLS (period 0.5-28.3 d)
+04:25:44  DEBUG     tess_pipeline.transit.tls  TLS search mode: broad (osf=None, dur_step=1.10)
+04:25:44  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 0.5, 'period_max': 28.336152008163936, 'duration_grid_step': 1.1, 'period_grid': array([ 0.5       ,  0.50406179,  0.50815657,  0.51228461,  0.51644619,
+        0.52064158,  0.52487105,  0.52913488,  0.53343334,  0.53776673,
+        0.54213531,  0.54653939,  0.55097924,  0.55545516,  0.55996744,
+        0.56451637,  0.56910226,  0.57372541,  0.57838611,  0.58308467,
+        0.5878214 ,  0.59259661,  0.59741061,  0.60226371,  0.60715625,
+        0.61208852,  0.61706087,  0.62207361,  0.62712707,  0.63222158,
+        0.63735747,  0.64253509,  0.64775477,  0.65301685,  0.65832168,
+        0.66366961,  0.66906097,  0.67449614,  0.67997546,  0.68549929,
+        0.69106799,  0.69668193,  0.70234147,  0.70804699,  0.71379886,
+        0.71959746,  0.72544316,  0.73133635,  0.73727741,  0.74326674,
+        0.74930472,  0.75539175,  0.76152823,  0.76771456,  0.77395114,
+        0.78023839,  0.78657671,  0.79296652,  0.79940824,  0.80590229,
+        0.8124491 ,  0.81904909,  0.82570269,  0.83241034,  0.83917249,
+        0.84598957,  0.85286202,  0.85979031,  0.86677488,  0.87381618,
+        0.88091469,  0.88807087,  0.89528517,  0.90255809,  0.90989008,
+        0.91728164,  0.92473324,  0.93224538,  0.93981854,  0.94745322,
+        0.95514993,  0.96290915,  0.97073142,  0.97861722,  0.98656709,
+        0.99458154,  1.00266109,  1.01080628,  1.01901764,  1.0272957 ,
+        1.03564101,  1.04405411,  1.05253556,  1.06108591,  1.06970572,
+        1.07839555,  1.08715597,  1.09598756,  1.10489089,  1.11386655,
+        1.12291513,  1.13203721,  1.14123339,  1.15050428,  1.15985049,
+        1.16927262,  1.17877128,  1.18834712,  1.19800074,  1.20773278,
+        1.21754389,  1.22743469,  1.23740585,  1.247458  ,  1.25759181,
+        1.26780795,  1.27810708,  1.28848987,  1.29895701,  1.30950918,
+        1.32014707,  1.33087138,  1.34168281,  1.35258207,  1.36356986,
+        1.37464692,  1.38581396,  1.39707172,  1.40842093,  1.41986234,
+        1.4313967 ,  1.44302475,  1.45474726,  1.46656501,  1.47847875,
+        1.49048928,  1.50259738,  1.51480383,  1.52710945,  1.53951503,
+        1.55202139,  1.56462935,  1.57733973,  1.59015336,  1.60307108,
+        1.61609375,  1.6292222 ,  1.6424573 ,  1.65579992,  1.66925093,
+        1.68281121,  1.69648164,  1.71026313,  1.72415658,  1.73816289,
+        1.75228298,  1.76651777,  1.78086821,  1.79533522,  1.80991975,
+        1.82462276,  1.83944522,  1.85438808,  1.86945233,  1.88463896,
+        1.89994896,  1.91538333,  1.93094309,  1.94662924,  1.96244282,
+        1.97838487,  1.99445642,  2.01065853,  2.02699225,  2.04345867,
+        2.06005885,  2.07679389,  2.09366487,  2.11067291,  2.12781911,
+        2.1451046 ,  2.16253051,  2.18009798,  2.19780816,  2.21566221,
+        2.2336613 ,  2.25180661,  2.27009932,  2.28854064,  2.30713176,
+        2.32587391,  2.34476831,  2.3638162 ,  2.38301883,  2.40237746,
+        2.42189334,  2.44156777,  2.46140202,  2.48139739,  2.5015552 ,
+        2.52187676,  2.54236341,  2.56301648,  2.58383733,  2.60482731,
+        2.62598781,  2.64732021,  2.66882591,  2.6905063 ,  2.71236282,
+        2.7343969 ,  2.75660997,  2.77900348,  2.80157892,  2.82433774,
+        2.84728145,  2.87041155,  2.89372954,  2.91723696,  2.94093534,
+        2.96482624,  2.98891121,  3.01319185,  3.03766973,  3.06234645,
+        3.08722364,  3.11230293,  3.13758594,  3.16307434,  3.1887698 ,
+        3.214674  ,  3.24078864,  3.26711541,  3.29365606,  3.32041231,
+        3.34738592,  3.37457864,  3.40199227,  3.4296286 ,  3.45748943,
+        3.4855766 ,  3.51389193,  3.54243728,  3.57121452,  3.60022554,
+        3.62947222,  3.6589565 ,  3.6886803 ,  3.71864555,  3.74885424,
+        3.77930832,  3.8100098 ,  3.84096069,  3.87216301,  3.9036188 ,
+        3.93533012,  3.96729906,  3.9995277 ,  4.03201814,  4.06477253,
+        4.097793  ,  4.13108172,  4.16464085,  4.19847261,  4.2325792 ,
+        4.26696286,  4.30162584,  4.3365704 ,  4.37179884,  4.40731346,
+        4.44311659,  4.47921056,  4.51559775,  4.55228053,  4.5892613 ,
+        4.6265425 ,  4.66412654,  4.70201591,  4.74021307,  4.77872053,
+        4.81754081,  4.85667644,  4.89613   ,  4.93590406,  4.97600123,
+        5.01642413,  5.05717541,  5.09825774,  5.1396738 ,  5.1814263 ,
+        5.22351799,  5.26595161,  5.30872994,  5.35185579,  5.39533197,
+        5.43916134,  5.48334675,  5.52789111,  5.57279733,  5.61806835,
+        5.66370712,  5.70971665,  5.75609994,  5.80286003,  5.84999998,
+        5.89752287,  5.94543182,  5.99372996,  6.04242045,  6.09150649,
+        6.14099127,  6.19087805,  6.24117009,  6.29187068,  6.34298314,
+        6.39451082,  6.44645709,  6.49882534,  6.55161901,  6.60484156,
+        6.65849646,  6.71258723,  6.76711741,  6.82209057,  6.87751031,
+        6.93338026,  6.98970406,  7.04648542,  7.10372805,  7.16143569,
+        7.21961213,  7.27826116,  7.33738664,  7.39699242,  7.45708241,
+        7.51766056,  7.57873081,  7.64029717,  7.70236367,  7.76493437,
+        7.82801337,  7.89160479,  7.95571281,  8.02034161,  8.08549542,
+        8.15117852,  8.2173952 ,  8.2841498 ,  8.35144668,  8.41929025,
+        8.48768496,  8.55663527,  8.62614571,  8.69622082,  8.76686519,
+        8.83808345,  8.90988025,  8.9822603 ,  9.05522833,  9.12878912,
+        9.20294749,  9.27770829,  9.35307642,  9.4290568 ,  9.50565442,
+        9.58287428,  9.66072144,  9.739201  ,  9.81831809,  9.8980779 ,
+        9.97848564, 10.05954658, 10.14126603, 10.22364933, 10.30670187,
+       10.3904291 , 10.47483649, 10.55992957, 10.64571391, 10.73219513,
+       10.81937888, 10.90727088, 10.99587687, 11.08520266, 11.1752541 ,
+       11.26603707, 11.35755753, 11.44982146, 11.5428349 , 11.63660394,
+       11.73113472, 11.82643343, 11.92250631, 12.01935964, 12.11699977,
+       12.21543308, 12.31466602, 12.41470509, 12.51555683, 12.61722785,
+       12.7197248 , 12.82305439, 12.92722339, 13.03223861, 13.13810693,
+       13.24483528, 13.35243064, 13.46090007, 13.57025065, 13.68048955,
+       13.79162398, 13.90366122, 14.01660861, 14.13047353, 14.24526344,
+       14.36098585, 14.47764834, 14.59525855, 14.71382418, 14.83335298,
+       14.95385278, 15.07533147, 15.197797  , 15.32125739, 15.44572072,
+       15.57119513, 15.69768885, 15.82521014, 15.95376736, 16.08336893,
+       16.21402333, 16.3457391 , 16.47852488, 16.61238935, 16.74734128,
+       16.8833895 , 17.02054292, 17.15881052, 17.29820134, 17.43872451,
+       17.58038924, 17.72320478, 17.8671805 , 18.01232582, 18.15865023,
+       18.30616332, 18.45487474, 18.60479424, 18.75593161, 18.90829676,
+       19.06189966, 19.21675036, 19.372859  , 19.5302358 , 19.68889107,
+       19.84883518, 20.01007861, 20.17263191, 20.33650572, 20.50171078,
+       20.66825789, 20.83615796, 21.00542197, 21.17606101, 21.34808626,
+       21.52150896, 21.69634047, 21.87259224, 22.05027581, 22.22940279,
+       22.40998493, 22.59203405, 22.77556205, 22.96058095, 23.14710287,
+       23.33514001, 23.52470468, 23.7158093 , 23.90846637, 24.1026885 ,
+       24.29848841, 24.49587892, 24.69487294, 24.8954835 , 25.09772373,
+       25.30160688, 25.50714629, 25.71435542, 25.92324782, 26.13383717,
+       26.34613726, 26.56016199, 26.77592536, 26.9934415 , 27.21272464,
+       27.43378915, 27.6566495 , 27.88132026, 28.10781616, 28.33615201]), 'n_transits_min': 2}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 43 durations
+Searching 10385 data points, 500 periods from 0.5 to 28.336 days
+Using all 32 CPU threads
+04:25:49  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+04:25:49  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=2797.5988...
+04:25:49  INFO      tess_pipeline.transit.tls  TLS: period=0.546539 d, epoch=2797.5977, duration=0.05 h, depth=0.000229, SDE=3.86
+04:25:49  INFO      tess_pipeline.transit.detection  Planet 1 coarse SDE/SNR (3.86) below threshold of 4.0. Stopping search.
+04:25:49  INFO      tess_pipeline.analysis.stages.period  Detections completed. Found 1 planet candidate(s).
+04:25:49  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/03_tls_periodogram.png
+04:25:50  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/tls_periodogram_coarse_p0.png
+04:25:50  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/tls_periodogram_fine_p0.png
+04:25:50  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/04_phase.png
+✓ Completed in 12.79 s
+
+======================================================================
+Step 8: Bayesian Transit Fit
+======================================================================
+04:25:50  INFO      tess_pipeline.analysis.stages.inference  Running Bayesian transit fit (exoplanet + PyMC)
+04:25:50  INFO      tess_pipeline.inference.bayesian  Building PyMC model (N=56482 points, 1 planets)
+04:25:50  DEBUG     tess_pipeline.inference.gp  Using SHO GP kernel
+04:25:50  INFO      tess_pipeline.inference.bayesian  Sampling: 4 chains × 3000 draws (tune=3000, target_accept=0.95)
+                                                                                
+                                  Step    Grad                                  
+  Progress        Draw    Dive…   size    evals   Speed          Elap…   Rema…  
+ ────────────────────────────────────────────────────────────────────────────── 
+  ━━━━━━━━━━━━━   6000    0       0.009   255     6.49 s/draw    10:4…   0:00…  
+  ━━━━━━━━━━━━━   6000    2       0.010   767     6.50 s/draw    10:5…   0:00…  
+  ━━━━━━━━━━━━━   6000    0       0.010   511     6.68 s/draw    11:0…   0:00…  
+  ━━━━━━━━━━━━━   6000    0       0.008   511     6.69 s/draw    11:0…   0:00…  
+                                                                                
+Computing ... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+15:37:34  INFO      tess_pipeline.inference.bayesian  Sampling complete
+15:38:25  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/06_bayesian_fit.png
+15:38:28  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/07_corner.png
+15:38:29  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/08_trace.png
+15:38:30  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/09_posterior_predictive.png
+15:38:30  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/05_residuals.png
+✓ Completed in 40360.13 s
+
+======================================================================
+Step 9: Derive Planet Parameters
+======================================================================
+✓ Completed in 0.25 s
+
+======================================================================
+Step 10: Check MCMC Convergence
+======================================================================
+15:38:37  WARNING   tess_pipeline.inference.diagnostics  Convergence issues detected (see ConvergenceWarning)
+✓ Completed in 6.18 s
+
+======================================================================
+Step 11: Generate Figures
+======================================================================
+15:38:37  INFO      tess_pipeline.analysis.stages.visualization  Generating diagnostic figures
+✓ Completed in 25.75 s
+
+======================================================================
+Step 12: Save Results
+======================================================================
+15:39:02  INFO      tess_pipeline.io.export  Saving results to output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814
+15:39:02  DEBUG     tess_pipeline.io.export  Saved CSV: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/TIC277507814_summary.csv
+15:39:02  DEBUG     tess_pipeline.io.export  Saved JSON: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/TIC277507814_metadata.json
+15:39:03  DEBUG     tess_pipeline.io.export  Saved compressed posterior sample values: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/data_for_plots/posterior_samples.npz
+15:39:03  DEBUG     tess_pipeline.io.export  Saved light curve FITS: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/TIC277507814_lightcurve.fits
+15:39:03  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/01_raw.png
+15:39:03  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/02_flat.png
+15:39:03  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/03_tls_periodogram.png
+15:39:04  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/03_tls_periodogram_coarse_p0.png
+15:39:04  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/03_tls_periodogram_fine_p0.png
+15:39:04  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/04_phase.png
+15:39:04  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/05_residuals.png
+15:39:05  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/06_bayesian_fit.png
+15:39:05  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/10_gp_acf.png
+15:39:05  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/11_transit_stack_p0.png
+15:39:06  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/04_mcmc_phase_p0.png
+15:39:07  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/07_corner.png
+15:39:08  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/08_trace.png
+15:39:08  DEBUG     tess_pipeline.io.export  Saved figure: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/plots/09_posterior_predictive.png
+15:39:08  DEBUG     tess_pipeline.io.export  Saved periodogram data: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/data_for_plots/periodogram_data.npz
+15:39:30  DEBUG     tess_pipeline.io.export  Saved lightcurve model data: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/data_for_plots/lightcurve_model_data.npz
+15:39:30  DEBUG     tess_pipeline.io.export  Saved recreate script: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/recreate_plots.py
+15:39:30  INFO      tess_pipeline.io.export  Saved HTML Report: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/report.html
+15:39:39  INFO      tess_pipeline.io.report  PDF report saved: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814/TIC277507814_report.pdf
+15:39:39  INFO      tess_pipeline.io.export  Export complete: output_bayesian_sector_longest_3000_draws_4_chains/TIC 277507814
+✓ Completed in 36.26 s
+
+
+================================================================================
+PIPELINE SUMMARY
+================================================================================
+Detected Period : 0.616658 d
+Epoch           : 2797.531169
+Depth           : 0.000859
+Duration        : 0.78 hr
+SDE             : 2.00
+SNR             : 35.59
+
+Output Directory : output_bayesian_sector_longest_3000_draws_4_chains
+Total Runtime    : 674.52 minutes
+
+✓ Pipeline completed successfully.
+
+
+Running pipeline for TIC 236815160...
+
+
+================================================================================
+TESS EXOPLANET PIPELINE
+================================================================================
+Target      : TIC 236815160
+Mode        : science
+Search      : TLS
+Backend     : exoplanet/PyMC
+Output      : output_bayesian_sector_longest_3000_draws_4_chains
+================================================================================
+
+======================================================================
+Step 1: Resolve Target
+======================================================================
+15:39:39  INFO      tess_pipeline.analysis.stages.target  Resolving target: TIC 236815160
+15:39:39  DEBUG     tess_pipeline.data.metadata  Resolved 'TIC 236815160' to TIC 236815160
+15:39:39  INFO      tess_pipeline.catalogs.nasa_archive  Using local NASA archive CSV /mnt/home/project/cnitesh/nitesh/tess_exoplanet_pipeline/data/TOI_2026.06.28_09.42.00.csv for TIC 236815160 (matched 1 row(s))
+15:39:39  INFO      tess_pipeline.data.metadata  Loaded coordinates for TIC 236815160 from local archive
+15:39:39  INFO      tess_pipeline.analysis.stages.target  Resolved to TIC 236815160
+✓ Completed in 0.02 s
+
+======================================================================
+Step 2: Query NASA Exoplanet Archive
+======================================================================
+15:39:39  INFO      tess_pipeline.analysis.stages.period  Querying NASA Exoplanet Archive for TIC 236815160
+15:39:39  INFO      tess_pipeline.analysis.stages.period  Archive periods found: 1 planets (Primary: 2.534612 d)
+✓ Completed in 0.01 s
+
+======================================================================
+Step 4: Characterize Host Star
+======================================================================
+15:39:39  INFO      tess_pipeline.analysis.stages.stellar  Querying Gaia DR3
+15:40:50  WARNING   tess_pipeline.catalogs.gaia  Gaia DR3: r_star not available for this source
+15:40:50  INFO      tess_pipeline.analysis.stages.stellar  Parameters ['r_star'] missing in Gaia DR3; checking local NASA TOI archive
+15:40:50  INFO      tess_pipeline.catalogs.nasa_archive  Using local NASA archive CSV /mnt/home/project/cnitesh/nitesh/tess_exoplanet_pipeline/data/TOI_2026.06.28_09.42.00.csv for TIC 236815160 (matched 1 row(s))
+15:40:50  INFO      tess_pipeline.analysis.stages.stellar  Parameters ['r_star'] still missing; querying MAST TESS Input Catalog (TIC)
+15:40:56  INFO      tess_pipeline.analysis.stages.stellar  Running stellar characterization (gaia_only)
+15:40:56  DEBUG     tess_pipeline.catalogs.stellar  Querying VizieR TIC v8.2 via vizier.cds.unistra.fr
+15:40:58  INFO      tess_pipeline.catalogs.stellar  VizieR TIC v8.2 query succeeded via vizier.cds.unistra.fr
+15:40:58  INFO      tess_pipeline.catalogs.stellar  Querying SIMBAD TAP for TIC 236815160 measurements
+15:40:59  INFO      tess_pipeline.catalogs.stellar  SIMBAD query successful: Teff=5039.0, logg=3.618000030517578, feh=0.011900000274181366, parallax=2.2367
+15:40:59  WARNING   tess_pipeline.catalogs.stellar  Estimated missing r_star from Teff-only scaling: R_star=0.7322 +/- 0.2197 R_sun
+✓ Completed in 80.19 s
+
+======================================================================
+Step 5: Download TESS Light Curves
+======================================================================
+15:40:59  INFO      tess_pipeline.analysis.stages.lightcurve  Downloading TESS data for TIC 236815160
+15:40:59  INFO      tess_pipeline.data.download  [download] Starting download for TIC 236815160 (author=SPOC, cadence=120, sectors=longest, force_download=False)
+15:41:06  INFO      tess_pipeline.data.download  [download] Found 30 available sector(s): [40, 41, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86]
+15:41:06  INFO      tess_pipeline.data.download  [download] Selected sectors for analysis: [47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60]
+15:41:06  INFO      tess_pipeline.data.download  [download] Downloading 14 selected sector(s) from MAST
+15:41:53  INFO      tess_pipeline.data.download  [fits] Step 1/4: normalizing FITS paths
+15:41:53  INFO      tess_pipeline.data.download  [fits] Step 2/4: 14 FITS file(s) queued
+15:41:53  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 1/14: data/fits/tess2021364111932-s0047-0000000236815160-0218-s_lc.fits
+15:41:53  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 2/14: data/fits/tess2022027120115-s0048-0000000236815160-0219-s_lc.fits
+15:41:54  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 3/14: data/fits/tess2022057073128-s0049-0000000236815160-0221-s_lc.fits
+15:41:54  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 4/14: data/fits/tess2022085151738-s0050-0000000236815160-0222-s_lc.fits
+15:41:54  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 5/14: data/fits/tess2022112184951-s0051-0000000236815160-0223-s_lc.fits
+15:41:54  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 6/14: data/fits/tess2022138205153-s0052-0000000236815160-0224-s_lc.fits
+15:41:54  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 7/14: data/fits/tess2022164095748-s0053-0000000236815160-0226-s_lc.fits
+15:41:54  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 8/14: data/fits/tess2022190063128-s0054-0000000236815160-0227-s_lc.fits
+15:41:54  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 9/14: data/fits/tess2022217014003-s0055-0000000236815160-0242-s_lc.fits
+15:41:54  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 10/14: data/fits/tess2022244194134-s0056-0000000236815160-0243-s_lc.fits
+15:41:54  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 11/14: data/fits/tess2022273165103-s0057-0000000236815160-0245-s_lc.fits
+15:41:54  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 12/14: data/fits/tess2022302161335-s0058-0000000236815160-0247-s_lc.fits
+15:41:54  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 13/14: data/fits/tess2022330142927-s0059-0000000236815160-0248-s_lc.fits
+15:41:54  INFO      tess_pipeline.data.download  [fits] Step 3/4: reading file 14/14: data/fits/tess2022357055054-s0060-0000000236815160-0249-s_lc.fits
+15:41:54  INFO      tess_pipeline.data.download  [fits] Step 4/4: loaded 14 light curve(s) from local FITS in 1.0s
+15:41:54  INFO      tess_pipeline.data.download  [download] Completed TIC 236815160 download in 55.5s (14 sector file(s))
+15:41:54  INFO      tess_pipeline.analysis.stages.lightcurve  Loaded light curves for sector(s): [47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60]
+✓ Completed in 55.47 s
+
+======================================================================
+Step 6: Preprocess Light Curves
+======================================================================
+15:41:54  INFO      tess_pipeline.analysis.stages.lightcurve  Preprocessing light curves
+15:41:55  INFO      tess_pipeline.data.preprocess  Saving diagnostic plots to directory: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236815160/plots
+15:41:55  INFO      tess_pipeline.data.preprocess  Dynamic mask width calculated: 0.164 days for P = 2.53 d
+15:42:09  DEBUG     tess_pipeline.data.preprocess  Stitched 14 sectors -> 216907 cadences
+15:42:09  INFO      tess_pipeline.data.preprocess  Preprocessing complete: 216907 cadences remain
+15:42:12  INFO      tess_pipeline.data.preprocess  Saved final stitched visualization to output_bayesian_sector_longest_3000_draws_4_chains/TIC 236815160/plots/final_stitched_preprocessing.png
+15:42:12  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236815160/plots/01_raw.png
+15:42:13  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236815160/plots/02_flat.png
+✓ Completed in 18.24 s
+
+======================================================================
+Step 7: Search for Transit Signals
+======================================================================
+15:42:13  INFO      tess_pipeline.analysis.stages.period  Archive period found for Planet 1: 2.534612 d; refining...
+15:42:13  INFO      tess_pipeline.transit.detection  Running TLS (period 2.5-2.5 d)
+15:42:13  DEBUG     tess_pipeline.transit.tls  TLS search mode: narrow (osf=4, dur_step=1.10)
+15:42:13  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 2.529542776, 'period_max': 2.539681224, 'duration_grid_step': 1.1, 'oversampling_factor': 4}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 26 durations
+Searching 216907 data points, 59 periods from 2.53 to 2.54 days
+Using all 32 CPU threads
+15:42:19  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 100 points...
+15:42:20  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=2581.6553...
+15:42:27  INFO      tess_pipeline.transit.tls  TLS: period=2.534549 d, epoch=2581.6474, duration=1.55 h, depth=0.004830, SDE=3.07
+15:42:27  INFO      tess_pipeline.analysis.stages.period  Searching for 1 additional planet(s) in residuals...
+15:42:27  INFO      tess_pipeline.transit.detection  Downsampled LC from 208661 → 41733 points (10-min cadence) for broad TLS search
+15:42:27  INFO      tess_pipeline.transit.detection  Searching for Planet 1 candidate (coarse search)...
+15:42:27  INFO      tess_pipeline.transit.detection  Running TLS (period 0.5-100.0 d)
+15:42:27  DEBUG     tess_pipeline.transit.tls  TLS search mode: broad (osf=None, dur_step=1.10)
+15:42:27  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 0.5, 'period_max': 100.0, 'duration_grid_step': 1.1, 'period_grid': array([  0.5       ,   0.50533722,   0.51073141,   0.51618318,
+         0.52169315,   0.52726193,   0.53289016,   0.53857846,
+         0.54432749,   0.55013788,   0.55601029,   0.56194539,
+         0.56794384,   0.57400632,   0.58013352,   0.58632612,
+         0.59258482,   0.59891034,   0.60530337,   0.61176464,
+         0.61829489,   0.62489484,   0.63156524,   0.63830685,
+         0.64512042,   0.65200671,   0.65896652,   0.66600062,
+         0.6731098 ,   0.68029487,   0.68755664,   0.69489592,
+         0.70231355,   0.70981035,   0.71738718,   0.72504489,
+         0.73278433,   0.7406064 ,   0.74851196,   0.7565019 ,
+         0.76457714,   0.77273857,   0.78098712,   0.78932372,
+         0.79774931,   0.80626484,   0.81487126,   0.82356956,
+         0.8323607 ,   0.84124568,   0.85022551,   0.85930119,
+         0.86847375,   0.87774422,   0.88711365,   0.89658309,
+         0.90615362,   0.9158263 ,   0.92560223,   0.93548252,
+         0.94546827,   0.95556061,   0.96576069,   0.97606964,
+         0.98648864,   0.99701885,   1.00766147,   1.01841769,
+         1.02928873,   1.04027581,   1.05138017,   1.06260307,
+         1.07394576,   1.08540953,   1.09699567,   1.10870548,
+         1.1205403 ,   1.13250144,   1.14459025,   1.15680811,
+         1.16915639,   1.18163648,   1.19424979,   1.20699774,
+         1.21988176,   1.23290332,   1.24606387,   1.25936491,
+         1.27280792,   1.28639443,   1.30012597,   1.31400409,
+         1.32803035,   1.34220633,   1.35653363,   1.37101387,
+         1.38564867,   1.4004397 ,   1.4153886 ,   1.43049709,
+         1.44576684,   1.46119959,   1.47679708,   1.49256106,
+         1.50849332,   1.52459564,   1.54086984,   1.55731777,
+         1.57394126,   1.5907422 ,   1.60772248,   1.62488402,
+         1.64222875,   1.65975862,   1.67747562,   1.69538173,
+         1.71347898,   1.73176941,   1.75025508,   1.76893807,
+         1.78782049,   1.80690448,   1.82619217,   1.84568575,
+         1.86538741,   1.88529938,   1.90542389,   1.92576322,
+         1.94631967,   1.96709554,   1.98809319,   2.00931497,
+         2.03076328,   2.05244054,   2.07434919,   2.09649171,
+         2.11887059,   2.14148834,   2.16434753,   2.18745073,
+         2.21080054,   2.2343996 ,   2.25825056,   2.28235612,
+         2.306719  ,   2.33134193,   2.3562277 ,   2.38137911,
+         2.406799  ,   2.43249023,   2.4584557 ,   2.48469834,
+         2.51122111,   2.53802699,   2.565119  ,   2.59250021,
+         2.6201737 ,   2.64814259,   2.67641003,   2.70497921,
+         2.73385334,   2.7630357 ,   2.79252956,   2.82233825,
+         2.85246513,   2.88291359,   2.91368708,   2.94478906,
+         2.97622304,   3.00799255,   3.04010119,   3.07255256,
+         3.10535034,   3.13849822,   3.17199993,   3.20585925,
+         3.24008001,   3.27466605,   3.30962127,   3.34494963,
+         3.38065509,   3.41674169,   3.4532135 ,   3.49007462,
+         3.52732921,   3.56498147,   3.60303565,   3.64149604,
+         3.68036697,   3.71965283,   3.75935804,   3.79948708,
+         3.84004448,   3.88103481,   3.92246268,   3.96433277,
+         4.00664981,   4.04941855,   4.09264383,   4.13633051,
+         4.18048352,   4.22510784,   4.2702085 ,   4.31579059,
+         4.36185923,   4.40841964,   4.45547705,   4.50303677,
+         4.55110417,   4.59968466,   4.64878372,   4.69840688,
+         4.74855974,   4.79924796,   4.85047724,   4.90225337,
+         4.95458218,   5.00746957,   5.06092151,   5.11494401,
+         5.16954317,   5.22472515,   5.28049617,   5.33686251,
+         5.39383053,   5.45140665,   5.50959736,   5.56840923,
+         5.62784888,   5.68792302,   5.74863841,   5.81000191,
+         5.87202042,   5.93470095,   5.99805056,   6.0620764 ,
+         6.12678567,   6.19218567,   6.25828379,   6.32508746,
+         6.39260423,   6.4608417 ,   6.52980757,   6.59950961,
+         6.66995568,   6.74115372,   6.81311176,   6.88583792,
+         6.95934038,   7.03362744,   7.10870748,   7.18458895,
+         7.26128041,   7.33879052,   7.417128  ,   7.49630169,
+         7.57632051,   7.65719349,   7.73892974,   7.82153848,
+         7.90502903,   7.98941079,   8.07469327,   8.1608861 ,
+         8.24799899,   8.33604176,   8.42502434,   8.51495676,
+         8.60584916,   8.69771178,   8.79055498,   8.88438923,
+         8.97922511,   9.07507331,   9.17194464,   9.26985001,
+         9.36880047,   9.46880717,   9.56988139,   9.67203451,
+         9.77527807,   9.87962369,   9.98508314,  10.09166831,
+        10.19939122,  10.30826401,  10.41829896,  10.52950846,
+        10.64190507,  10.75550145,  10.87031041,  10.98634488,
+        11.10361796,  11.22214287,  11.34193296,  11.46300174,
+        11.58536287,  11.70903013,  11.83401747,  11.96033898,
+        12.08800891,  12.21704163,  12.34745171,  12.47925384,
+        12.61246289,  12.74709387,  12.88316196,  13.0206825 ,
+        13.159671  ,  13.30014312,  13.4421147 ,  13.58560175,
+        13.73062044,  13.87718712,  14.02531833,  14.17503075,
+        14.32634126,  14.47926694,  14.633825  ,  14.79003289,
+        14.94790821,  15.10746876,  15.26873253,  15.4317177 ,
+        15.59644265,  15.76292594,  15.93118635,  16.10124285,
+        16.2731146 ,  16.44682099,  16.62238159,  16.79981621,
+        16.97914484,  17.1603877 ,  17.34356523,  17.52869808,
+        17.71580712,  17.90491344,  18.09603837,  18.28920345,
+        18.48443045,  18.6817414 ,  18.88115853,  19.08270432,
+        19.28640151,  19.49227305,  19.70034215,  19.91063227,
+        20.12316712,  20.33797066,  20.55506711,  20.77448094,
+        20.9962369 ,  21.22035997,  21.44687543,  21.67580882,
+        21.90718594,  22.14103289,  22.37737602,  22.61624198,
+        22.8576577 ,  23.10165039,  23.34824758,  23.59747705,
+        23.8493669 ,  24.10394554,  24.36124166,  24.62128428,
+        24.8841027 ,  25.14972657,  25.41818582,  25.68951072,
+        25.96373186,  26.24088016,  26.52098687,  26.80408355,
+        27.09020214,  27.37937488,  27.67163437,  27.96701358,
+        28.26554579,  28.56726466,  28.87220422,  29.18039883,
+        29.49188325,  29.80669259,  30.12486235,  30.44642839,
+        30.77142696,  31.09989472,  31.43186868,  31.76738628,
+        32.10648534,  32.4492041 ,  32.79558118,  33.14565565,
+        33.49946696,  33.85705502,  34.21846012,  34.58372303,
+        34.95288491,  35.32598738,  35.70307252,  36.08418283,
+        36.46936127,  36.85865129,  37.25209675,  37.64974203,
+        38.05163194,  38.45781181,  38.86832742,  39.28322505,
+        39.70255148,  40.12635399,  40.55468035,  40.98757886,
+        41.42509832,  41.86728805,  42.3141979 ,  42.76587828,
+        43.22238008,  43.68375479,  44.15005441,  44.62133152,
+        45.09763925,  45.5790313 ,  46.06556194,  46.55728602,
+        47.05425898,  47.55653685,  48.06417626,  48.57723443,
+        49.09576921,  49.61983905,  50.14950305,  50.68482092,
+        51.22585301,  51.77266031,  52.32530447,  52.88384779,
+        53.44835326,  54.01888451,  54.59550585,  55.17828231,
+        55.76727958,  56.36256406,  56.96420288,  57.57226385,
+        58.18681553,  58.80792721,  59.4356689 ,  60.07011139,
+        60.7113262 ,  61.35938561,  62.0143627 ,  62.6763313 ,
+        63.34536604,  64.02154236,  64.70493648,  65.39562545,
+        66.09368713,  66.79920024,  67.5122443 ,  68.23289971,
+        68.96124771,  69.69737042,  70.44135082,  71.1932728 ,
+        71.95322113,  72.72128148,  73.49754044,  74.28208553,
+        75.0750052 ,  75.87638885,  76.68632682,  77.50491042,
+        78.33223194,  79.16838466,  80.01346284,  80.86756176,
+        81.7307777 ,  82.60320799,  83.48495099,  84.3761061 ,
+        85.27677379,  86.1870556 ,  87.10705416,  88.0368732 ,
+        88.97661752,  89.9263931 ,  90.886307  ,  91.85646744,
+        92.83698379,  93.82796662,  94.82952763,  95.84177974,
+        96.86483708,  97.89881498,  98.94383001, 100.        ]), 'n_transits_min': 2}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 52 durations
+Searching 41733 data points, 500 periods from 0.5 to 100.0 days
+Using all 32 CPU threads
+15:42:34  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 425 points...
+15:42:35  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=2657.8037...
+15:42:35  INFO      tess_pipeline.transit.tls  TLS: period=93.827967 d, epoch=2657.7484, duration=4.43 h, depth=0.000877, SDE=6.75
+15:42:35  INFO      tess_pipeline.transit.detection  Significant peak found (coarse SDE/SNR = 6.75 at 93.8280 d). Checking sub-harmonics for robustness...
+15:42:35  INFO      tess_pipeline.transit.detection  Running TLS (period 30.7-31.9 d)
+15:42:35  DEBUG     tess_pipeline.transit.tls  TLS search mode: broad (osf=1, dur_step=1.10)
+15:42:35  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 30.650469094973385, 'period_max': 31.901508649870255, 'duration_grid_step': 1.1, 'oversampling_factor': 1, 'n_transits_min': 2}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 29 durations
+Searching 208661 data points, 64 periods from 30.662 to 31.892 days
+Using all 32 CPU threads
+15:42:42  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 144 points...
+15:42:42  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=2591.0198...
+15:42:46  INFO      tess_pipeline.transit.tls  TLS: period=31.792261 d, epoch=2590.9940, duration=1.48 h, depth=0.000369, SDE=2.44
+15:42:46  INFO      tess_pipeline.transit.detection  Running TLS (period 46.0-47.9 d)
+15:42:46  DEBUG     tess_pipeline.transit.tls  TLS search mode: broad (osf=1, dur_step=1.10)
+15:42:46  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 45.975703642460076, 'period_max': 47.852262974805384, 'duration_grid_step': 1.1, 'oversampling_factor': 1, 'n_transits_min': 2}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 29 durations
+Searching 208661 data points, 56 periods from 45.979 to 47.822 days
+Using all 32 CPU threads
+15:42:52  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 128 points...
+15:42:53  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=2614.4649...
+15:42:57  INFO      tess_pipeline.transit.tls  TLS: period=46.175041 d, epoch=2614.4951, duration=3.62 h, depth=0.000372, SDE=4.07
+15:42:57  INFO      tess_pipeline.transit.detection  Running TLS (period 92.0-95.7 d)
+15:42:57  DEBUG     tess_pipeline.transit.tls  TLS search mode: broad (osf=1, dur_step=1.10)
+15:42:57  DEBUG     tess_pipeline.transit.tls  TLS kwargs: {'period_min': 91.95140728492015, 'period_max': 95.70452594961077, 'duration_grid_step': 1.1, 'oversampling_factor': 1, 'n_transits_min': 2}
+Transit Least Squares TLS 1.32 (5 Apr 2024)
+Creating model cache for 29 durations
+Searching 208661 data points, 45 periods from 91.978 to 95.695 days
+Using all 32 CPU threads
+15:43:03  INFO      tess_pipeline.transit.tls  Optimized T0 search: running coarse pass with 412 points...
+15:43:04  INFO      tess_pipeline.transit.tls  Optimized T0 search: running fine pass with 300 points around T0=2657.5488...
+15:43:08  INFO      tess_pipeline.transit.tls  TLS: period=93.896288 d, epoch=2657.6578, duration=4.57 h, depth=0.000673, SDE=4.16
+15:43:08  INFO      tess_pipeline.transit.detection  Harmonic resolution: selected fraction 1.00 (refined period=93.8963 d, SDE/SNR=6.52, max_sig was 6.52)
+Planet 1 derived robust period: 93.89629 days (SNR: 6.52, via fraction 1.00 of initial peak 93.82797d)
+15:43:08  INFO      tess_pipeline.transit.detection  Planet 1 found: Period = 93.896288 d, epoch = 2657.6578, SDE/SNR = 6.52
+15:43:08  INFO      tess_pipeline.analysis.stages.period  Detections completed. Found 2 planet candidate(s).
+15:43:08  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236815160/plots/03_tls_periodogram.png
+15:43:08  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236815160/plots/tls_periodogram_coarse_p0.png
+15:43:08  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236815160/plots/tls_periodogram_fine_p0.png
+15:43:09  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236815160/plots/tls_periodogram_coarse_p1.png
+15:43:09  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236815160/plots/tls_periodogram_fine_p1.png
+15:43:09  INFO      tess_pipeline.analysis.session  Saved step plot: output_bayesian_sector_longest_3000_draws_4_chains/TIC 236815160/plots/04_phase.png
+✓ Completed in 56.51 s
+
+======================================================================
+Step 8: Bayesian Transit Fit
+======================================================================
+15:43:09  INFO      tess_pipeline.analysis.stages.inference  Running Bayesian transit fit (exoplanet + PyMC)
+15:43:09  INFO      tess_pipeline.analysis.stages.inference  Second candidate probability (19.5%) is below 75% threshold. Skipping multi-planet MCMC fit and proceeding with 1-planet model.
+15:43:09  INFO      tess_pipeline.inference.bayesian  Building PyMC model (N=216907 points, 1 planets)
+15:43:09  DEBUG     tess_pipeline.inference.gp  Using SHO GP kernel
+15:43:09  INFO      tess_pipeline.inference.bayesian  Sampling: 4 chains × 3000 draws (tune=3000, target_accept=0.95)

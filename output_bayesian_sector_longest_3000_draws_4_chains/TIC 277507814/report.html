@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TESS Exoplanet Pipeline Report - TIC 277507814</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --card-border: #d1d9e0;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --accent: #2563eb;
+            --accent-glow: rgba(37, 99, 235, 0.10);
+            --success: #059669;
+            --success-glow: rgba(5, 150, 105, 0.10);
+            --warning: #d97706;
+            --warning-glow: rgba(217, 119, 6, 0.10);
+            --danger: #dc2626;
+            --font-family-body: 'Inter', sans-serif;
+            --font-family-heading: 'Outfit', sans-serif;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: var(--font-family-body);
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.04) 0%, transparent 40%),
+                              radial-gradient(circle at 90% 80%, rgba(5, 150, 105, 0.04) 0%, transparent 40%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 2.5rem;
+        }
+        header {
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        h1 {
+            font-family: var(--font-family-heading);
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            margin-top: 0.25rem;
+        }
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        .kpi-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+            box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.06);
+        }
+        .kpi-title {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .kpi-value {
+            font-family: var(--font-family-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.06);
+        }
+        .card h2 {
+            font-family: var(--font-family-heading);
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            border-bottom: 2px solid var(--accent-glow);
+            padding-bottom: 0.6rem;
+            color: var(--accent);
+        }
+        .param-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.95rem;
+        }
+        .param-row:last-child {
+            border-bottom: none;
+        }
+        .param-label {
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+        .param-value {
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-primary);
+        }
+        .badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            display: inline-block;
+        }
+        .badge-derived {
+            background-color: var(--success-glow);
+            color: var(--success);
+            border: 1px solid rgba(5, 150, 105, 0.3);
+        }
+        .badge-literature {
+            background-color: var(--accent-glow);
+            color: var(--accent);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+        }
+        .badge-fits {
+            background-color: rgba(124, 58, 237, 0.10);
+            color: #7c3aed;
+            border: 1px solid rgba(124, 58, 237, 0.3);
+        }
+        .badge-warning {
+            background-color: var(--warning-glow);
+            color: var(--warning);
+            border: 1px solid rgba(217, 119, 6, 0.3);
+        }
+        .confidence-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+        .confidence-table th, .confidence-table td {
+            text-align: left;
+            padding: 0.85rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .confidence-table tr:last-child td {
+            border-bottom: none;
+        }
+        .confidence-table th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            background-color: #f8fafc;
+        }
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.75rem;
+            border-bottom: 2px solid var(--card-border);
+            padding-bottom: 0.75rem;
+            overflow-x: auto;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.6rem 1.2rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.25s ease;
+        }
+        .tab-btn:hover {
+            background: #f1f5f9;
+            color: var(--text-primary);
+        }
+        .tab-btn.active {
+            background: var(--accent-glow);
+            color: var(--accent);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 1.5rem;
+        }
+        .image-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease;
+        }
+        .image-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px 0 rgba(0, 0, 0, 0.10);
+        }
+        .image-card img {
+            width: 100%;
+            height: auto;
+            border-bottom: 1px solid var(--card-border);
+            background: #f8fafc;
+        }
+        .image-caption {
+            padding: 1.25rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            background: #f8fafc;
+            line-height: 1.5;
+        }
+        pre {
+            background: #f1f5f9;
+            border: 1px solid var(--card-border);
+            padding: 1.75rem;
+            border-radius: 12px;
+            overflow-x: auto;
+            color: #0f766e;
+            font-family: monospace;
+            font-size: 0.9rem;
+            box-shadow: inset 0 1px 4px 0 rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>TESS Planet Candidate Dashboard</h1>
+            <div class="subtitle">Target: TIC 277507814 | Coordinates: RA=310.953619&deg;, Dec=59.576628&deg;</div>
+        </div>
+        <div>
+            <span class="badge badge-fits">Pipeline: v0.1.0</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Top KPI Cards -->
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-title">TIC Target</div>
+                <div class="kpi-value">277507814</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Sectors Used</div>
+                <div class="kpi-value">55, 56, 57</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Primary Period</div>
+                <div class="kpi-value">0.61669 d</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Effective Temp</div>
+                <div class="kpi-value">6588.0 K</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Stellar Radius</div>
+                <div class="kpi-value">1.57 R<sub>&sub;</sub></div>
+            </div>
+        </div>
+
+        <!-- Diagnostic Figures Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab(event, 'tab-dash')">Dashboard Summary</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-lcs')">Light Curves</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-search')">Period Search</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-mcmc')">MCMC Fit & Corner</button>
+            <button class="tab-btn" onclick="openTab(event, 'tab-json')">JSON Metadata</button>
+        </div>
+
+        <!-- Dashboard Summary Tab -->
+        <div id="tab-dash" class="tab-content active">
+            <div class="grid">
+                <!-- Confidence Comparison Table (if exists) -->
+                
+
+                <!-- Planet Parameters Cards -->
+                
+            <div class="card">
+                <h2>Planet 1 Parameters</h2>
+                
+                <div class="param-row">
+                    <span class="param-label">Planet 1 Detection Probability</span>
+                    <span class="param-value">
+                        <strong>100.0%</strong>
+                        <span class="badge badge-derived">Confirmed</span>
+                    </span>
+                </div>
+                
+                
+                <div class="param-row">
+                    <span class="param-label">Period (P)</span>
+                    <span class="param-value">
+                        0.616691 &plusmn; 0.000010 d
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+                
+                <div class="param-row">
+                    <span class="param-label">Transit Epoch (t₀)</span>
+                    <span class="param-value">
+                        2797.5291 &plusmn; 0.0008 BTJD
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+
+                <div class="param-row">
+                    <span class="param-label">Radius Ratio (Rₚ/Rₛ)</span>
+                    <span class="param-value">
+                        0.09974 &plusmn; 0.17525
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+
+                <div class="param-row">
+                    <span class="param-label">Planet Radius (Rₚ)</span>
+                    <span class="param-value">
+                        17.04 &plusmn; 30.02 R<sub>&oplus;</sub>
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+
+                <div class="param-row">
+                    <span class="param-label">Transit Duration (T₁₄)</span>
+                    <span class="param-value">
+                        1.286 &plusmn; 0.058 hr
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+
+                <div class="param-row">
+                    <span class="param-label">Impact Parameter (b)</span>
+                    <span class="param-value">
+                        1.031 &plusmn; 0.199
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+
+                <div class="param-row">
+                    <span class="param-label">Semi-major Axis (a)</span>
+                    <span class="param-value">
+                        0.0137 &plusmn; 0.0010 AU
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+
+                <div class="param-row">
+                    <span class="param-label">Equilibrium Temp (T<sub>eq</sub>)</span>
+                    <span class="param-value">
+                        3391 &plusmn; 164 K
+                        <span class="badge badge-derived">Derived (MCMC)</span>
+                    </span>
+                </div>
+            </div>
+            
+
+                <!-- Stellar Parameters Card -->
+                <div class="card">
+                    <h2>Stellar Parameters</h2>
+                    
+                    <div class="param-row">
+                        <span class="param-label">Stellar Radius (Rₛ)</span>
+                        <span class="param-value">
+                            1.57 R<sub>&sub;</sub>
+                            <span class="badge badge-literature" title="TIC v8.2">VizieR (TIC v8.2)</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">Stellar Mass (Mₛ)</span>
+                        <span class="param-value">
+                            1.37 M<sub>&sub;</sub>
+                            <span class="badge badge-literature" title="TIC v8.2">VizieR (TIC v8.2)</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">Effective Temp (T<sub>eff</sub>)</span>
+                        <span class="param-value">
+                            6588.0 K
+                            <span class="badge badge-literature" title="TIC v8.2">VizieR (TIC v8.2)</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">Surface Gravity (log g)</span>
+                        <span class="param-value">
+                            4.19
+                            <span class="badge badge-literature" title="TIC v8.2">VizieR (TIC v8.2)</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">Metallicity ([Fe/H])</span>
+                        <span class="param-value">
+                            0.05
+                            <span class="badge badge-fits" title="2024ApJ...968L...2L">SIMBAD</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">Stellar Density (ρₛ)</span>
+                        <span class="param-value">
+                            0.503 g/cm&sup3;
+                            <span class="badge badge-derived">Derived</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Diagnostics & Metadata Card -->
+                <div class="card">
+                    <h2>MCMC Fit Diagnostics</h2>
+                    
+                    <div class="param-row">
+                        <span class="param-label">R-hat Convergence</span>
+                        <span class="param-value">
+                            Passed (max R̂ = 1.002)
+                            <span class="badge badge-derived">Derived (MCMC)</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">Min Effective Sample Size</span>
+                        <span class="param-value">
+                            1442
+                            <span class="badge badge-derived">Derived (MCMC)</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">Divergent Transitions</span>
+                        <span class="param-value">
+                            2
+                            <span class="badge badge-derived">Derived (MCMC)</span>
+                        </span>
+                    </div>
+
+                    <div class="param-row">
+                        <span class="param-label">TLS SDE / SNR</span>
+                        <span class="param-value">
+                            2.00 / 35.59
+                            <span class="badge badge-derived">Derived (TLS)</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Light Curves Tab -->
+        <div id="tab-lcs" class="tab-content">
+            <div class="image-gallery">
+                <div class="image-card">
+                    <img src="plots/01_raw.png" alt="Raw Light Curve" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Raw TESS SAP/PDCSAP Light Curve before flat-fielding and outlier rejection.</div>
+                </div>
+                <div class="image-card">
+                    <img src="plots/02_flat.png" alt="Flattened Light Curve" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Flattened Light Curve: detrended using a spline or high-pass filter, ready for transit search.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Period Search Tab -->
+        <div id="tab-search" class="tab-content">
+            <div class="image-gallery">
+                <div class="image-card">
+                    <img src="plots/03_tls_periodogram.png" alt="TLS Periodogram" onerror="this.src='plots/03_bls_periodogram.png'; this.onerror=function(){this.parentNode.style.display='none';}">
+                    <div class="image-caption">TLS / BLS Periodogram: power vs trial period (days). The peak indicates the best-fit orbital period. Subplots show subsequent searches if multi-planet mode is enabled.</div>
+                </div>
+                
+                <div class="image-card">
+                    <img src="plots/04_phase.png" alt="Phase-Folded Light Curve" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Phase-Folded Light Curve: data folded at the detected period, showing the characteristic transit dip.</div>
+                </div>
+        
+            </div>
+        </div>
+
+        <!-- MCMC Fit Tab -->
+        <div id="tab-mcmc" class="tab-content">
+            <div class="image-gallery">
+                <div class="image-card" style="grid-column: 1 / -1;">
+                    <img src="plots/06_bayesian_fit.png" alt="Bayesian Transit Fit & Residuals" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Bayesian Transit Fit: Full GP systematics + Keplerian transit model trend (top), phase-folded de-trended data fit (middle), and phase-folded model residuals (bottom) showing the excellent goodness-of-fit.</div>
+                </div>
+                <div class="image-card">
+                    <img src="plots/10_gp_acf.png" alt="GP Residuals Autocorrelation Function" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">GP Autocorrelation Function (ACF) of Residuals: plots the autocorrelation of the residuals before GP detrending (light gray) and after GP detrending (green). This mathematically validates that the GP successfully removed red noise without affecting the transit profile.</div>
+                </div>
+                <div class="image-card">
+                    <img src="plots/11_transit_stack.png" alt="Stacked Transits" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Stacked Individual Transits: overlays individual transit events vertically. This visually confirms that the transit is consistently present in every orbit and is not caused by a single spurious artifact or flare.</div>
+                </div>
+                <div class="image-card">
+                    <img src="plots/09_posterior_predictive.png" alt="Posterior Predictive Check" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Posterior Predictive Check: draws from the MCMC posterior overlaid on the transit data.</div>
+                </div>
+                
+                <div class="image-card">
+                    <img src="plots/04_mcmc_phase.png" alt="MCMC Phase-Folded Light Curve" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">MCMC Phase-Folded Light Curve: data folded at the MCMC period. GP model has been subtracted.</div>
+                </div>
+        
+                <div class="image-card">
+                    <img src="plots/07_corner.png" alt="Corner Plot" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">Corner Plot showing covariance and 1D/2D posterior probability distributions for the key transit parameters, with parameter guide definitions.</div>
+                </div>
+                <div class="image-card" style="grid-column: 1 / -1;">
+                    <img src="plots/08_trace.png" alt="MCMC Trace Plots" onerror="this.parentNode.style.display='none';">
+                    <div class="image-caption">MCMC Trace Plots: Parameter values over chain steps to verify proper mixing, convergence, and parameter stationarity.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- JSON Metadata Tab -->
+        <div id="tab-json" class="tab-content">
+            <pre><code>{
+  "target": {
+    "tic_id": 277507814,
+    "name": "TIC 277507814",
+    "ra": 310.953619,
+    "dec": 59.576628
+  },
+  "period": {
+    "value": 0.6166577300023696,
+    "source": "archive"
+  },
+  "detection": {
+    "period": 0.6166577300023696,
+    "epoch": 2797.531169334676,
+    "duration_hr": 0.7761401646707995,
+    "depth": 0.0008592659383297452,
+    "method": "tls",
+    "sde": 2.000768531557884,
+    "snr": 35.59448904240842,
+    "fap": 0.0,
+    "confidence": "Confirmed",
+    "existence_probability_search": 1.0,
+    "tls_periods": [
+      0.6155386404932166,
+      0.6156317944771422,
+      0.6157249672589181,
+      0.6158181588432865,
+      0.6159113692349903,
+      0.6160045984387745,
+      0.6160978464593851,
+      0.6161911133015698,
+      0.6162843989700775,
+      0.6163777034696587,
+      0.6164710268050654,
+      0.6165643689810507,
+      0.6166577300023696,
+      0.6167511098737782,
+      0.6168445086000341,
+      0.6169379261858968,
+      0.6170313626361266,
+      0.617124817955485,
+      0.6172182921487361,
+      0.6173117852206442,
+      0.6174052971759764,
+      0.6174988280194995,
+      0.6175923777559835,
+      0.6176859463901986,
+      0.6177795339269172,
+      0.6178731403709122
+    ],
+    "tls_power": [
+      -1.0870114954800278,
+      -1.0323387367704033,
+      -0.9692154408661302,
+      -0.8691404725891044,
+      -0.7240283864669975,
+      -0.5412302174926884,
+      -0.28858975575583073,
+      0.008873251783964463,
+      0.326641611397104,
+      0.6800590640021849,
+      1.166959997411714,
+      1.6982973790825562,
+      2.000768531557884,
+      1.9702349433759045,
+      1.563071345255496,
+      1.0024773740950395,
+      0.4987187768228254,
+      0.18595180114509444,
+      -0.08232858635868097,
+      -0.3503098062106472,
+      -0.5813474881865479,
+      -0.7254972003125143,
+      -0.8434891013111037,
+      -0.9462664238915071,
+      -1.011214166858253,
+      -1.0500467973789605
+    ],
+    "note": "refined archive period",
+    "existence_probability_bayesian": 1.0,
+    "bayesian_confidence": "Confirmed"
+  },
+  "stellar": {
+    "r_star": 1.567,
+    "r_star_err": 0.04800000041723251,
+    "m_star": 1.371999979019165,
+    "m_star_err": 0.18199999630451202,
+    "teff": 6588.0,
+    "teff_err": 231.0,
+    "logg": 4.185500144958496,
+    "logg_err": 0.10170000046491623,
+    "feh": 0.05000000074505806,
+    "feh_err": null,
+    "lum": null,
+    "lum_err": null,
+    "parallax": 3.62623783282104,
+    "parallax_err": 0.012143231928348541,
+    "age": null,
+    "age_err": null,
+    "method": "gaia_only",
+    "r_star_unit": "solRad",
+    "m_star_unit": "solMass",
+    "rho_star_unit": "g/cm^3",
+    "rho_star": 0.5027093276586314,
+    "rho_star_err": 0.0811242470044584,
+    "reference": "TIC v8.2+2024ApJ...968L...2L+Gaia DR3",
+    "r_star_source": "VizieR (TIC8.2)",
+    "r_star_ref": "TIC v8.2",
+    "m_star_source": "VizieR (TIC8.2)",
+    "m_star_ref": "TIC v8.2",
+    "teff_source": "VizieR (TIC8.2)",
+    "teff_ref": "TIC v8.2",
+    "teff_unit": "K",
+    "logg_source": "VizieR (TIC8.2)",
+    "logg_ref": "TIC v8.2",
+    "logg_unit": "log(cm.s-2)",
+    "parallax_source": "Gaia",
+    "parallax_ref": "Gaia DR3",
+    "parallax_unit": "mas",
+    "feh_source": "SIMBAD",
+    "feh_ref": "2024ApJ...968L...2L",
+    "feh_unit": "dex"
+  },
+  "planet": {
+    "rp_r_star": 0.0997367879778924,
+    "rp_r_star_err": 0.1752496788654954,
+    "rp_r_star_16": 0.04810278452555944,
+    "rp_r_star_84": 0.44610668447335416,
+    "b": 1.0305694727477646,
+    "b_err": 0.19928676823956312,
+    "b_16": 0.9467445187518604,
+    "b_84": 1.399467263016355,
+    "period": 0.6166914457422547,
+    "period_err": 9.897066343414978e-06,
+    "period_16": 0.6166817546028205,
+    "period_84": 0.6167013067008636,
+    "t0": 2797.5291342915916,
+    "t0_err": 0.000800245810752513,
+    "t0_16": 2797.528339917239,
+    "t0_84": 2797.52992238901,
+    "rho_star": 0.3339729972289722,
+    "rho_star_err": 0.0712921548937105,
+    "rho_star_16": 0.2741967764149387,
+    "rho_star_84": 0.4070339358213685,
+    "a_r_star": 1.887159878329018,
+    "a_r_star_err": 0.12945457927390114,
+    "a_r_star_16": 1.7670767359987951,
+    "a_r_star_84": 2.015811791730518,
+    "t14_hr": 1.2863984892687783,
+    "t14_hr_err": 0.0584428874174088,
+    "t14_hr_16": 1.22987628131959,
+    "t14_hr_84": 1.3458976797226965,
+    "rp_earth": 17.037211582731935,
+    "rp_earth_err": 30.01851010183044,
+    "rp_earth_16": 8.2172459832958,
+    "rp_earth_84": 76.1100722147191,
+    "a_au": 0.013737575128421234,
+    "a_au_err": 0.0010333502702611448,
+    "a_au_16": 0.012791211337871212,
+    "a_au_84": 0.014785234408052513,
+    "t_eq": 3390.9323782581696,
+    "t_eq_err": 164.24110733172046,
+    "t_eq_16": 3230.354880731518,
+    "t_eq_84": 3554.4513196013118
+  },
+  "planets": [
+    {
+      "rp_r_star": 0.0997367879778924,
+      "rp_r_star_err": 0.1752496788654954,
+      "rp_r_star_16": 0.04810278452555944,
+      "rp_r_star_84": 0.44610668447335416,
+      "b": 1.0305694727477646,
+      "b_err": 0.19928676823956312,
+      "b_16": 0.9467445187518604,
+      "b_84": 1.399467263016355,
+      "period": 0.6166914457422547,
+      "period_err": 9.897066343414978e-06,
+      "period_16": 0.6166817546028205,
+      "period_84": 0.6167013067008636,
+      "t0": 2797.5291342915916,
+      "t0_err": 0.000800245810752513,
+      "t0_16": 2797.528339917239,
+      "t0_84": 2797.52992238901,
+      "rho_star": 0.3339729972289722,
+      "rho_star_err": 0.0712921548937105,
+      "rho_star_16": 0.2741967764149387,
+      "rho_star_84": 0.4070339358213685,
+      "a_r_star": 1.887159878329018,
+      "a_r_star_err": 0.12945457927390114,
+      "a_r_star_16": 1.7670767359987951,
+      "a_r_star_84": 2.015811791730518,
+      "t14_hr": 1.2863984892687783,
+      "t14_hr_err": 0.0584428874174088,
+      "t14_hr_16": 1.22987628131959,
+      "t14_hr_84": 1.3458976797226965,
+      "rp_earth": 17.037211582731935,
+      "rp_earth_err": 30.01851010183044,
+      "rp_earth_16": 8.2172459832958,
+      "rp_earth_84": 76.1100722147191,
+      "a_au": 0.013737575128421234,
+      "a_au_err": 0.0010333502702611448,
+      "a_au_16": 0.012791211337871212,
+      "a_au_84": 0.014785234408052513,
+      "t_eq": 3390.9323782581696,
+      "t_eq_err": 164.24110733172046,
+      "t_eq_16": 3230.354880731518,
+      "t_eq_84": 3554.4513196013118
+    }
+  ],
+  "diagnostics": {
+    "rhat_max": 1.002006,
+    "rhat_dict": {
+      "period[0]": 1.000527,
+      "t0[0]": 1.000323,
+      "mean_flux[0]": 1.000935,
+      "log_jitter": 1.000085,
+      "log_rp[0]": 1.001348,
+      "b[0]": 1.002006,
+      "log_t14[0]": 1.001076,
+      "q1": 1.000915,
+      "q2": 1.000151,
+      "log_sigma_gp": 1.000556,
+      "log_rho_gp": 1.001306,
+      "rp_r_star[0]": 1.001348,
+      "t14[0]": 1.001098,
+      "u1": 1.000154,
+      "u2": 1.000158,
+      "jitter": 1.000085,
+      "rho_star": 1.000744,
+      "sigma_gp": 1.000651,
+      "rho_gp": 1.001306,
+      "lc_pred_p0[0]": 1.000935,
+      "lc_pred_p0[1]": 1.000935,
+      "lc_pred_p0[2]": 1.000935,
+      "lc_pred_p0[3]": 1.000935,
+      "lc_pred_p0[4]": 1.000935,
+      "lc_pred_p0[5]": 1.000935,
+      "lc_pred_p0[6]": 1.000935,
+      "lc_pred_p0[7]": 1.000935,
+      "lc_pred_p0[8]": 1.000935,
+      "lc_pred_p0[9]": 1.000935,
+      "lc_pred_p0[10]": 1.000935,
+      "lc_pred_p0[11]": 1.000935,
+      "lc_pred_p0[12]": 1.000935,
+      "lc_pred_p0[13]": 1.000935,
+      "lc_pred_p0[14]": 1.000935,
+      "lc_pred_p0[15]": 1.000935,
+      "lc_pred_p0[16]": 1.000935,
+      "lc_pred_p0[17]": 1.000935,
+      "lc_pred_p0[18]": 1.000935,
+      "lc_pred_p0[19]": 1.000935,
+      "lc_pred_p0[20]": 1.000935,
+      "lc_pred_p0[21]": 1.000935,
+      "lc_pred_p0[22]": 1.000935,
+      "lc_pred_p0[23]": 1.000935,
+      "lc_pred_p0[24]": 1.000935,
+      "lc_pred_p0[25]": 1.000935,
+      "lc_pred_p0[26]": 1.000935,
+      "lc_pred_p0[27]": 1.000935,
+      "lc_pred_p0[28]": 1.000935,
+      "lc_pred_p0[29]": 1.000935,
+      "lc_pred_p0[30]": 1.000935,
+      "lc_pred_p0[31]": 1.000935,
+      "lc_pred_p0[32]": 1.000935,
+      "lc_pred_p0[33]": 1.000935,
+      "lc_pred_p0[34]": 1.000935,
+      "lc_pred_p0[35]": 1.000935,
+      "lc_pred_p0[36]": 1.000935,
+      "lc_pred_p0[37]": 1.000935,
+      "lc_pred_p0[38]": 1.000935,
+      "lc_pred_p0[39]": 1.000935,
+      "lc_pred_p0[40]": 1.000935,
+      "lc_pred_p0[41]": 1.000935,
+      "lc_pred_p0[42]": 1.000935,
+      "lc_pred_p0[43]": 1.000935,
+      "lc_pred_p0[44]": 1.000935,
+      "lc_pred_p0[45]": 1.000935,
+      "lc_pred_p0[46]": 1.000935,
+      "lc_pred_p0[47]": 1.000935,
+      "lc_pred_p0[48]": 1.000935,
+      "lc_pred_p0[49]": 1.000935,
+      "lc_pred_p0[50]": 1.000935,
+      "lc_pred_p0[51]": 1.000935,
+      "lc_pred_p0[52]": 1.000935,
+      "lc_pred_p0[53]": 1.000935,
+      "lc_pred_p0[54]": 1.000935,
+      "lc_pred_p0[55]": 1.000935,
+      "lc_pred_p0[56]": 1.000935,
+      "lc_pred_p0[57]": 1.000935,
+      "lc_pred_p0[58]": 1.000935,
+      "lc_pred_p0[59]": 1.000935,
+      "lc_pred_p0[60]": 1.000935,
+      "lc_pred_p0[61]": 1.000935,
+      "lc_pred_p0[62]": 1.000935,
+      "lc_pred_p0[63]": 1.000935,
+      "lc_pred_p0[64]": 1.000935,
+      "lc_pred_p0[65]": 1.000935,
+      "lc_pred_p0[66]": 1.000935,
+      "lc_pred_p0[67]": 1.000935,
+      "lc_pred_p0[68]": 1.000935,
+      "lc_pred_p0[69]": 1.000935,
+      "lc_pred_p0[70]": 1.000935,
+      "lc_pred_p0[71]": 1.000935,
+      "lc_pred_p0[72]": 1.000935,
+      "lc_pred_p0[73]": 1.000935,
+      "lc_pred_p0[74]": 1.000935,
+      "lc_pred_p0[75]": 1.000935,
+      "lc_pred_p0[76]": 1.000935,
+      "lc_pred_p0[77]": 1.000935,
+      "lc_pred_p0[78]": 1.000935,
+      "lc_pred_p0[79]": 1.000935,
+      "lc_pred_p0[80]": 1.000935,
+      "lc_pred_p0[81]": 1.000935,
+      "lc_pred_p0[82]": 1.000935,
+      "lc_pred_p0[83]": 1.000935,
+      "lc_pred_p0[84]": 1.000935,
+      "lc_pred_p0[85]": 1.000935,
+      "lc_pred_p0[86]": 1.000935,
+      "lc_pred_p0[87]": 1.000935,
+      "lc_pred_p0[88]": 1.000935,
+      "lc_pred_p0[89]": 1.000935,
+      "lc_pred_p0[90]": 1.000869,
+      "lc_pred_p0[91]": 1.000322,
+      "lc_pred_p0[92]": 1.000024,
+      "lc_pred_p0[93]": 1.00009,
+      "lc_pred_p0[94]": 1.000264,
+      "lc_pred_p0[95]": 1.0006,
+      "lc_pred_p0[96]": 1.000547,
+      "lc_pred_p0[97]": 1.00095,
+      "lc_pred_p0[98]": 1.000518,
+      "lc_pred_p0[99]": 1.000406,
+      "lc_pred_p0[100]": 1.000406,
+      "lc_pred_p0[101]": 1.000518,
+      "lc_pred_p0[102]": 1.00095,
+      "lc_pred_p0[103]": 1.000547,
+      "lc_pred_p0[104]": 1.0006,
+      "lc_pred_p0[105]": 1.000264,
+      "lc_pred_p0[106]": 1.00009,
+      "lc_pred_p0[107]": 1.000024,
+      "lc_pred_p0[108]": 1.000321,
+      "lc_pred_p0[109]": 1.000869,
+      "lc_pred_p0[110]": 1.000935,
+      "lc_pred_p0[111]": 1.000935,
+      "lc_pred_p0[112]": 1.000935,
+      "lc_pred_p0[113]": 1.000935,
+      "lc_pred_p0[114]": 1.000935,
+      "lc_pred_p0[115]": 1.000935,
+      "lc_pred_p0[116]": 1.000935,
+      "lc_pred_p0[117]": 1.000935,
+      "lc_pred_p0[118]": 1.000935,
+      "lc_pred_p0[119]": 1.000935,
+      "lc_pred_p0[120]": 1.000935,
+      "lc_pred_p0[121]": 1.000935,
+      "lc_pred_p0[122]": 1.000935,
+      "lc_pred_p0[123]": 1.000935,
+      "lc_pred_p0[124]": 1.000935,
+      "lc_pred_p0[125]": 1.000935,
+      "lc_pred_p0[126]": 1.000935,
+      "lc_pred_p0[127]": 1.000935,
+      "lc_pred_p0[128]": 1.000935,
+      "lc_pred_p0[129]": 1.000935,
+      "lc_pred_p0[130]": 1.000935,
+      "lc_pred_p0[131]": 1.000935,
+      "lc_pred_p0[132]": 1.000935,
+      "lc_pred_p0[133]": 1.000935,
+      "lc_pred_p0[134]": 1.000935,
+      "lc_pred_p0[135]": 1.000935,
+      "lc_pred_p0[136]": 1.000935,
+      "lc_pred_p0[137]": 1.000935,
+      "lc_pred_p0[138]": 1.000935,
+      "lc_pred_p0[139]": 1.000935,
+      "lc_pred_p0[140]": 1.000935,
+      "lc_pred_p0[141]": 1.000935,
+      "lc_pred_p0[142]": 1.000935,
+      "lc_pred_p0[143]": 1.000935,
+      "lc_pred_p0[144]": 1.000935,
+      "lc_pred_p0[145]": 1.000935,
+      "lc_pred_p0[146]": 1.000935,
+      "lc_pred_p0[147]": 1.000935,
+      "lc_pred_p0[148]": 1.000935,
+      "lc_pred_p0[149]": 1.000935,
+      "lc_pred_p0[150]": 1.000935,
+      "lc_pred_p0[151]": 1.000935,
+      "lc_pred_p0[152]": 1.000935,
+      "lc_pred_p0[153]": 1.000935,
+      "lc_pred_p0[154]": 1.000935,
+      "lc_pred_p0[155]": 1.000935,
+      "lc_pred_p0[156]": 1.000935,
+      "lc_pred_p0[157]": 1.000935,
+      "lc_pred_p0[158]": 1.000935,
+      "lc_pred_p0[159]": 1.000935,
+      "lc_pred_p0[160]": 1.000935,
+      "lc_pred_p0[161]": 1.000935,
+      "lc_pred_p0[162]": 1.000935,
+      "lc_pred_p0[163]": 1.000935,
+      "lc_pred_p0[164]": 1.000935,
+      "lc_pred_p0[165]": 1.000935,
+      "lc_pred_p0[166]": 1.000935,
+      "lc_pred_p0[167]": 1.000935,
+      "lc_pred_p0[168]": 1.000935,
+      "lc_pred_p0[169]": 1.000935,
+      "lc_pred_p0[170]": 1.000935,
+      "lc_pred_p0[171]": 1.000935,
+      "lc_pred_p0[172]": 1.000935,
+      "lc_pred_p0[173]": 1.000935,
+      "lc_pred_p0[174]": 1.000935,
+      "lc_pred_p0[175]": 1.000935,
+      "lc_pred_p0[176]": 1.000935,
+      "lc_pred_p0[177]": 1.000935,
+      "lc_pred_p0[178]": 1.000935,
+      "lc_pred_p0[179]": 1.000935,
+      "lc_pred_p0[180]": 1.000935,
+      "lc_pred_p0[181]": 1.000935,
+      "lc_pred_p0[182]": 1.000935,
+      "lc_pred_p0[183]": 1.000935,
+      "lc_pred_p0[184]": 1.000935,
+      "lc_pred_p0[185]": 1.000935,
+      "lc_pred_p0[186]": 1.000935,
+      "lc_pred_p0[187]": 1.000935,
+      "lc_pred_p0[188]": 1.000935,
+      "lc_pred_p0[189]": 1.000935,
+      "lc_pred_p0[190]": 1.000935,
+      "lc_pred_p0[191]": 1.000935,
+      "lc_pred_p0[192]": 1.000935,
+      "lc_pred_p0[193]": 1.000935,
+      "lc_pred_p0[194]": 1.000935,
+      "lc_pred_p0[195]": 1.000935,
+      "lc_pred_p0[196]": 1.000935,
+      "lc_pred_p0[197]": 1.000935,
+      "lc_pred_p0[198]": 1.000935,
+      "lc_pred_p0[199]": 1.000935
+    },
+    "ess_min": 1442.088019,
+    "ess_dict": {
+      "period[0]": 5880.284614,
+      "t0[0]": 5815.193021,
+      "mean_flux[0]": 7961.42353,
+      "log_jitter": 7835.404635,
+      "log_rp[0]": 1475.274725,
+      "b[0]": 1442.088019,
+      "log_t14[0]": 4325.938143,
+      "q1": 5370.41381,
+      "q2": 8295.832344,
+      "log_sigma_gp": 6698.239381,
+      "log_rho_gp": 3043.521493,
+      "rp_r_star[0]": 1475.274725,
+      "t14[0]": 4325.938143,
+      "u1": 6649.778284,
+      "u2": 7526.519051,
+      "jitter": 7835.404635,
+      "rho_star": 7544.443099,
+      "sigma_gp": 6698.239381,
+      "rho_gp": 3043.521493,
+      "lc_pred_p0[0]": 7961.42353,
+      "lc_pred_p0[1]": 7961.42353,
+      "lc_pred_p0[2]": 7961.42353,
+      "lc_pred_p0[3]": 7961.42353,
+      "lc_pred_p0[4]": 7961.42353,
+      "lc_pred_p0[5]": 7961.42353,
+      "lc_pred_p0[6]": 7961.42353,
+      "lc_pred_p0[7]": 7961.42353,
+      "lc_pred_p0[8]": 7961.42353,
+      "lc_pred_p0[9]": 7961.42353,
+      "lc_pred_p0[10]": 7961.42353,
+      "lc_pred_p0[11]": 7961.42353,
+      "lc_pred_p0[12]": 7961.42353,
+      "lc_pred_p0[13]": 7961.42353,
+      "lc_pred_p0[14]": 7961.42353,
+      "lc_pred_p0[15]": 7961.42353,
+      "lc_pred_p0[16]": 7961.42353,
+      "lc_pred_p0[17]": 7961.42353,
+      "lc_pred_p0[18]": 7961.42353,
+      "lc_pred_p0[19]": 7961.42353,
+      "lc_pred_p0[20]": 7961.42353,
+      "lc_pred_p0[21]": 7961.42353,
+      "lc_pred_p0[22]": 7961.42353,
+      "lc_pred_p0[23]": 7961.42353,
+      "lc_pred_p0[24]": 7961.42353,
+      "lc_pred_p0[25]": 7961.42353,
+      "lc_pred_p0[26]": 7961.42353,
+      "lc_pred_p0[27]": 7961.42353,
+      "lc_pred_p0[28]": 7961.42353,
+      "lc_pred_p0[29]": 7961.42353,
+      "lc_pred_p0[30]": 7961.42353,
+      "lc_pred_p0[31]": 7961.42353,
+      "lc_pred_p0[32]": 7961.42353,
+      "lc_pred_p0[33]": 7961.42353,
+      "lc_pred_p0[34]": 7961.42353,
+      "lc_pred_p0[35]": 7961.42353,
+      "lc_pred_p0[36]": 7961.42353,
+      "lc_pred_p0[37]": 7961.42353,
+      "lc_pred_p0[38]": 7961.42353,
+      "lc_pred_p0[39]": 7961.42353,
+      "lc_pred_p0[40]": 7961.42353,
+      "lc_pred_p0[41]": 7961.42353,
+      "lc_pred_p0[42]": 7961.42353,
+      "lc_pred_p0[43]": 7961.42353,
+      "lc_pred_p0[44]": 7961.42353,
+      "lc_pred_p0[45]": 7961.42353,
+      "lc_pred_p0[46]": 7961.42353,
+      "lc_pred_p0[47]": 7961.42353,
+      "lc_pred_p0[48]": 7961.42353,
+      "lc_pred_p0[49]": 7961.42353,
+      "lc_pred_p0[50]": 7961.42353,
+      "lc_pred_p0[51]": 7961.42353,
+      "lc_pred_p0[52]": 7961.42353,
+      "lc_pred_p0[53]": 7961.42353,
+      "lc_pred_p0[54]": 7961.42353,
+      "lc_pred_p0[55]": 7961.42353,
+      "lc_pred_p0[56]": 7961.42353,
+      "lc_pred_p0[57]": 7961.42353,
+      "lc_pred_p0[58]": 7961.42353,
+      "lc_pred_p0[59]": 7961.42353,
+      "lc_pred_p0[60]": 7961.42353,
+      "lc_pred_p0[61]": 7961.42353,
+      "lc_pred_p0[62]": 7961.42353,
+      "lc_pred_p0[63]": 7961.42353,
+      "lc_pred_p0[64]": 7961.42353,
+      "lc_pred_p0[65]": 7961.42353,
+      "lc_pred_p0[66]": 7961.42353,
+      "lc_pred_p0[67]": 7961.42353,
+      "lc_pred_p0[68]": 7961.42353,
+      "lc_pred_p0[69]": 7961.42353,
+      "lc_pred_p0[70]": 7961.42353,
+      "lc_pred_p0[71]": 7961.42353,
+      "lc_pred_p0[72]": 7961.42353,
+      "lc_pred_p0[73]": 7961.42353,
+      "lc_pred_p0[74]": 7961.42353,
+      "lc_pred_p0[75]": 7961.42353,
+      "lc_pred_p0[76]": 7961.42353,
+      "lc_pred_p0[77]": 7961.42353,
+      "lc_pred_p0[78]": 7961.42353,
+      "lc_pred_p0[79]": 7961.42353,
+      "lc_pred_p0[80]": 7961.42353,
+      "lc_pred_p0[81]": 7961.42353,
+      "lc_pred_p0[82]": 7961.42353,
+      "lc_pred_p0[83]": 7961.42353,
+      "lc_pred_p0[84]": 7961.42353,
+      "lc_pred_p0[85]": 7961.42353,
+      "lc_pred_p0[86]": 7961.42353,
+      "lc_pred_p0[87]": 7961.42353,
+      "lc_pred_p0[88]": 7961.42353,
+      "lc_pred_p0[89]": 7961.433748,
+      "lc_pred_p0[90]": 7943.255636,
+      "lc_pred_p0[91]": 5729.831785,
+      "lc_pred_p0[92]": 5765.165875,
+      "lc_pred_p0[93]": 10183.739606,
+      "lc_pred_p0[94]": 9136.241327,
+      "lc_pred_p0[95]": 5214.298111,
+      "lc_pred_p0[96]": 5381.304091,
+      "lc_pred_p0[97]": 8514.474026,
+      "lc_pred_p0[98]": 7886.753539,
+      "lc_pred_p0[99]": 6028.70768,
+      "lc_pred_p0[100]": 6028.70768,
+      "lc_pred_p0[101]": 7886.753539,
+      "lc_pred_p0[102]": 8514.474026,
+      "lc_pred_p0[103]": 5381.304091,
+      "lc_pred_p0[104]": 5214.298111,
+      "lc_pred_p0[105]": 9136.241327,
+      "lc_pred_p0[106]": 10183.739606,
+      "lc_pred_p0[107]": 5765.165875,
+      "lc_pred_p0[108]": 5729.831785,
+      "lc_pred_p0[109]": 7943.255636,
+      "lc_pred_p0[110]": 7961.433748,
+      "lc_pred_p0[111]": 7961.42353,
+      "lc_pred_p0[112]": 7961.42353,
+      "lc_pred_p0[113]": 7961.42353,
+      "lc_pred_p0[114]": 7961.42353,
+      "lc_pred_p0[115]": 7961.42353,
+      "lc_pred_p0[116]": 7961.42353,
+      "lc_pred_p0[117]": 7961.42353,
+      "lc_pred_p0[118]": 7961.42353,
+      "lc_pred_p0[119]": 7961.42353,
+      "lc_pred_p0[120]": 7961.42353,
+      "lc_pred_p0[121]": 7961.42353,
+      "lc_pred_p0[122]": 7961.42353,
+      "lc_pred_p0[123]": 7961.42353,
+      "lc_pred_p0[124]": 7961.42353,
+      "lc_pred_p0[125]": 7961.42353,
+      "lc_pred_p0[126]": 7961.42353,
+      "lc_pred_p0[127]": 7961.42353,
+      "lc_pred_p0[128]": 7961.42353,
+      "lc_pred_p0[129]": 7961.42353,
+      "lc_pred_p0[130]": 7961.42353,
+      "lc_pred_p0[131]": 7961.42353,
+      "lc_pred_p0[132]": 7961.42353,
+      "lc_pred_p0[133]": 7961.42353,
+      "lc_pred_p0[134]": 7961.42353,
+      "lc_pred_p0[135]": 7961.42353,
+      "lc_pred_p0[136]": 7961.42353,
+      "lc_pred_p0[137]": 7961.42353,
+      "lc_pred_p0[138]": 7961.42353,
+      "lc_pred_p0[139]": 7961.42353,
+      "lc_pred_p0[140]": 7961.42353,
+      "lc_pred_p0[141]": 7961.42353,
+      "lc_pred_p0[142]": 7961.42353,
+      "lc_pred_p0[143]": 7961.42353,
+      "lc_pred_p0[144]": 7961.42353,
+      "lc_pred_p0[145]": 7961.42353,
+      "lc_pred_p0[146]": 7961.42353,
+      "lc_pred_p0[147]": 7961.42353,
+      "lc_pred_p0[148]": 7961.42353,
+      "lc_pred_p0[149]": 7961.42353,
+      "lc_pred_p0[150]": 7961.42353,
+      "lc_pred_p0[151]": 7961.42353,
+      "lc_pred_p0[152]": 7961.42353,
+      "lc_pred_p0[153]": 7961.42353,
+      "lc_pred_p0[154]": 7961.42353,
+      "lc_pred_p0[155]": 7961.42353,
+      "lc_pred_p0[156]": 7961.42353,
+      "lc_pred_p0[157]": 7961.42353,
+      "lc_pred_p0[158]": 7961.42353,
+      "lc_pred_p0[159]": 7961.42353,
+      "lc_pred_p0[160]": 7961.42353,
+      "lc_pred_p0[161]": 7961.42353,
+      "lc_pred_p0[162]": 7961.42353,
+      "lc_pred_p0[163]": 7961.42353,
+      "lc_pred_p0[164]": 7961.42353,
+      "lc_pred_p0[165]": 7961.42353,
+      "lc_pred_p0[166]": 7961.42353,
+      "lc_pred_p0[167]": 7961.42353,
+      "lc_pred_p0[168]": 7961.42353,
+      "lc_pred_p0[169]": 7961.42353,
+      "lc_pred_p0[170]": 7961.42353,
+      "lc_pred_p0[171]": 7961.42353,
+      "lc_pred_p0[172]": 7961.42353,
+      "lc_pred_p0[173]": 7961.42353,
+      "lc_pred_p0[174]": 7961.42353,
+      "lc_pred_p0[175]": 7961.42353,
+      "lc_pred_p0[176]": 7961.42353,
+      "lc_pred_p0[177]": 7961.42353,
+      "lc_pred_p0[178]": 7961.42353,
+      "lc_pred_p0[179]": 7961.42353,
+      "lc_pred_p0[180]": 7961.42353,
+      "lc_pred_p0[181]": 7961.42353,
+      "lc_pred_p0[182]": 7961.42353,
+      "lc_pred_p0[183]": 7961.42353,
+      "lc_pred_p0[184]": 7961.42353,
+      "lc_pred_p0[185]": 7961.42353,
+      "lc_pred_p0[186]": 7961.42353,
+      "lc_pred_p0[187]": 7961.42353,
+      "lc_pred_p0[188]": 7961.42353,
+      "lc_pred_p0[189]": 7961.42353,
+      "lc_pred_p0[190]": 7961.42353,
+      "lc_pred_p0[191]": 7961.42353,
+      "lc_pred_p0[192]": 7961.42353,
+      "lc_pred_p0[193]": 7961.42353,
+      "lc_pred_p0[194]": 7961.42353,
+      "lc_pred_p0[195]": 7961.42353,
+      "lc_pred_p0[196]": 7961.42353,
+      "lc_pred_p0[197]": 7961.42353,
+      "lc_pred_p0[198]": 7961.42353,
+      "lc_pred_p0[199]": 7961.42353
+    },
+    "divergences": 2,
+    "converged": false
+  },
+  "metadata": {
+    "tess_pipeline_version": "0.1.0",
+    "run_start": "2026-09-26T22:55:07.932043",
+    "sectors_used": [
+      55,
+      56,
+      57
+    ],
+    "config": {
+      "target": "TIC 277507814",
+      "author": "SPOC",
+      "cadence": 120,
+      "sectors": "longest",
+      "lightcurve_source": "download",
+      "lightcurve_fits": [],
+      "search_method": "tls",
+      "inference": true,
+      "inference_backend": "exoplanet",
+      "chains": 4,
+      "draws": 3000,
+      "gp_kernel": "SHO",
+      "verbose": true
+    },
+    "detections": [
+      {
+        "period": 0.6166577300023696,
+        "epoch": 2797.531169334676,
+        "duration_hr": 0.7761401646707995,
+        "depth": 0.0008592659383297452,
+        "method": "tls",
+        "sde": 2.000768531557884,
+        "snr": 35.59448904240842,
+        "fap": 0.0,
+        "confidence": "Confirmed",
+        "existence_probability_search": 1.0,
+        "tls_periods": [
+          0.6155386404932166,
+          0.6156317944771422,
+          0.6157249672589181,
+          0.6158181588432865,
+          0.6159113692349903,
+          0.6160045984387745,
+          0.6160978464593851,
+          0.6161911133015698,
+          0.6162843989700775,
+          0.6163777034696587,
+          0.6164710268050654,
+          0.6165643689810507,
+          0.6166577300023696,
+          0.6167511098737782,
+          0.6168445086000341,
+          0.6169379261858968,
+          0.6170313626361266,
+          0.617124817955485,
+          0.6172182921487361,
+          0.6173117852206442,
+          0.6174052971759764,
+          0.6174988280194995,
+          0.6175923777559835,
+          0.6176859463901986,
+          0.6177795339269172,
+          0.6178731403709122
+        ],
+        "tls_power": [
+          -1.0870114954800278,
+          -1.0323387367704033,
+          -0.9692154408661302,
+          -0.8691404725891044,
+          -0.7240283864669975,
+          -0.5412302174926884,
+          -0.28858975575583073,
+          0.008873251783964463,
+          0.326641611397104,
+          0.6800590640021849,
+          1.166959997411714,
+          1.6982973790825562,
+          2.000768531557884,
+          1.9702349433759045,
+          1.563071345255496,
+          1.0024773740950395,
+          0.4987187768228254,
+          0.18595180114509444,
+          -0.08232858635868097,
+          -0.3503098062106472,
+          -0.5813474881865479,
+          -0.7254972003125143,
+          -0.8434891013111037,
+          -0.9462664238915071,
+          -1.011214166858253,
+          -1.0500467973789605
+        ],
+        "note": "refined archive period",
+        "existence_probability_bayesian": 1.0,
+        "bayesian_confidence": "Confirmed"
+      }
+    ]
+  }
+}</code></pre>
+        </div>
+    </main>
+
+    <script>
+        function openTab(evt, tabId) {
+            const contents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < contents.length; i++) {
+                contents[i].classList.remove("active");
+            }
+            const buttons = document.getElementsByClassName("tab-btn");
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].classList.remove("active");
+            }
+            document.getElementById(tabId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+</body>
+</html>
