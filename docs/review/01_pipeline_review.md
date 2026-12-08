@@ -1,6 +1,6 @@
 # TESS Exoplanet Pipeline: review of merits and bottlenecks
 
-*Reviewed: 9 December 2026. Code: `src/tess_pipeline` (about 10.5k lines) on branch `main` @ `3d07ed4`. Results: `output_bayesian_sector_longest_3000_draws_4_chains/` (19 TFOPWG "APC" TOIs) and the PBS logs in `pbs_query/`.*
+*Reviewed: 9 December 2026. Code: `src/tess_pipeline` (about 10.5k lines) on branch `main` @ `3d07ed4`. Results: `output_bayesian_sector_longest_3000_draws_4_chains/` (now `runs/pilot_v1/`) (19 TFOPWG "APC" TOIs) and the PBS logs in `pbs_query/`.*
 
 All numbers below come from `scripts/collect_results.py`, which writes them to `manuscript/tables/summary.txt`.
 

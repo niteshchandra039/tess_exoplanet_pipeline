@@ -260,7 +260,7 @@ def runtime(df: pd.DataFrame, out: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--run-dir", default="output_bayesian_sector_longest_3000_draws_4_chains")
+    ap.add_argument("--run-dir", default="runs/pilot_v1")
     ap.add_argument("--table", default="manuscript/tables/pilot_results.csv")
     ap.add_argument("--apc", default="apc_list/APC_list.csv")
     ap.add_argument("--outdir", default="manuscript/figures")

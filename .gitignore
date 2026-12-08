@@ -102,3 +102,6 @@ output_bayesian_sector_all_500_2/*
 # pipeline_1
 tess_exoplanet_pipeline_1/*
 
+
+# Old untracked run outputs and logs (kept locally, never committed)
+archive/old_runs/

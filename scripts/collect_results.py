@@ -15,9 +15,9 @@ described in Section 3.8 of the manuscript, and writes:
 Usage
 -----
     python scripts/collect_results.py \
-        --run-dir output_bayesian_sector_longest_3000_draws_4_chains \
+        --run-dir runs/pilot_v1 \
         --apc apc_list/APC_list.csv \
-        --logs pbs_query/run_multi_APC_*.out \
+        --logs runs/pilot_v1/logs/run_multi_APC_*.out \
         --outdir manuscript/tables
 """
 
@@ -298,9 +298,9 @@ def write_tables(df: pd.DataFrame, outdir: Path) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--run-dir", default="output_bayesian_sector_longest_3000_draws_4_chains")
+    ap.add_argument("--run-dir", default="runs/pilot_v1")
     ap.add_argument("--apc", default="apc_list/APC_list.csv")
-    ap.add_argument("--logs", nargs="*", default=sorted(glob.glob("pbs_query/run_multi_APC_*.out")))
+    ap.add_argument("--logs", nargs="*", default=sorted(glob.glob("runs/pilot_v1/logs/run_multi_APC_*.out")))
     ap.add_argument("--outdir", default="manuscript/tables")
     a = ap.parse_args()
     df = classify(collect(Path(a.run_dir), Path(a.apc), a.logs))
