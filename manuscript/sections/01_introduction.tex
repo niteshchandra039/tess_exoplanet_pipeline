@@ -1,0 +1,51 @@
+\section{Introduction}
+\label{sec:intro}
+
+The Transiting Exoplanet Survey Satellite \citep[\tess;][]{ricker2015} has
+produced several thousand TESS Objects of Interest
+\citep[TOIs;][]{guerrero2021}. The TESS Follow-up Observing Program Working
+Group (TFOPWG) assigns each TOI a disposition. Besides confirmed (CP, KP)
+and false-positive (FP, FA) outcomes, a sizeable class is labelled
+\emph{Ambiguous Planetary Candidate} (APC): the available data and follow-up
+neither establish nor exclude a planetary origin. In the NASA Exoplanet
+Archive TOI table retrieved on 2026 June 28, 481 TOIs carry this flag
+(Section~\ref{sec:sample}).
+
+APCs are an awkward population. They are excluded from demographic studies,
+which need clean samples, and they are rarely followed up, because the
+follow-up already performed was inconclusive. Yet the APC population
+must contain both genuine planets (perhaps in grazing geometries, around
+evolved or hot hosts, or diluted by companions) and astrophysical false
+positives such as background and hierarchical eclipsing binaries
+\citep[e.g.][]{prsa2022}. A homogeneous re-analysis of APC light curves with
+modern probabilistic methods can therefore (i) recover a subset of credible
+planets, (ii) identify the systems whose transit morphology or implied stellar
+density is incompatible with a planet orbiting the catalogued host, and
+(iii) quantify how often the ambiguity is morphological rather than
+observational.
+
+Several mature tools address parts of this problem: SPOC Data Validation
+\citep{twicken2018}, the Kepler Robovetter \citep{coughlin2016,thompson2018},
+probabilistic validation with \textsc{triceratops} \citep{giacalone2021}, and
+machine-learning triage \citep{shallue2018,yu2019}. Light-curve modelling
+packages such as \textsc{exoplanet} \citep{foremanmackey2021} give
+gradient-based posteriors for transit parameters. What is missing is an
+end-to-end, reproducible framework that applies \emph{the same} data selection,
+stellar priors, noise model and convergence criteria to every APC, and that
+records the provenance of every input.
+
+Gaia DR3 \citep{gaiadr3} adds information that light curves alone cannot
+provide. Parallaxes and photometry pin down the host radius and density
+through isochrone fits \citep{huber2017,berger2020}. The renormalised unit weight
+error (RUWE) and the DR3 non-single-star solutions flag unresolved
+companions \citep{lindegren2021,belokurov2020}. The positions and magnitudes of
+nearby sources set how deep an eclipse each would need to mimic the signal.
+
+In this paper we present a homogeneous Bayesian re-analysis of all 481 APCs
+that combines these ingredients. Section~\ref{sec:sample} describes the sample,
+Section~\ref{sec:method} the stellar characterisation, light-curve model and
+vetting tests, and Section~\ref{sec:results} the results. We discuss the
+grazing-geometry problem, the role of Gaia, and the limits of a provisional
+rule-based disposition in Section~\ref{sec:discussion}. Appendix~\ref{app:pilot}
+reports the 19-target pilot run of the first pipeline version, whose failure
+modes shaped the design of the present analysis.

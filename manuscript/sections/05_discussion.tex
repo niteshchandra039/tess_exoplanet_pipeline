@@ -1,0 +1,51 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Grazing geometries}
+The $k$--$b$ degeneracy of V-shaped transits is well known \citep{gilbert2022}.
+The pilot showed how strongly it shapes an automated analysis. With
+$\ln k\sim\mathcal{U}$ up to 0.5 and $b\sim\mathcal{U}(0,1+k)$, the grazing region
+has a large prior volume. Where the light curve cannot separate a grazing
+from a full transit, the posterior radius is set by that volume, and the
+pilot produced implied radii of 46--205\,$R_\oplus$. We therefore never report
+a single radius for such systems. Each candidate carries $\Pr(\rm grazing)$
+and, where enough samples exist, the radius conditioned on a full transit.
+For population statistics, V-shaped candidates should enter with
+$1-\Pr(\rm grazing)$ as a weight. A reparameterisation in terms of the
+observable depth and the ingress-to-total duration ratio, or umbrella
+sampling across the grazing boundary \citep{gilbert2022}, would make the
+grazing posteriors themselves more reliable. \todo{Implement and test with
+simulation-based calibration (Section~\ref{sec:validation}).}
+
+\subsection{What Gaia adds}
+For APCs, Gaia DR3 does three things a light curve cannot. First, the
+parallax-based isochrone densities make the duration test $z_\rho$
+quantitative. In the pilot, several of the largest tensions involved hosts
+whose catalogue masses or radii had been filled by scaling relations, and
+those tensions are not meaningful. Second, RUWE and the non-single-star
+solutions identify hosts with unresolved companions, for which a planetary
+transit would be diluted and an eclipsing binary is plausible. Third,
+neighbour photometry sets the eclipse depth any nearby source would need,
+which excludes many blend scenarios outright. \todo{Quantify each with the
+full-sample results.}
+
+\subsection{Limitations}
+\label{sec:limitations}
+\begin{enumerate}
+\item \textbf{Uncalibrated disposition.} The rules of Section~\ref{sec:class}
+are transparent but not calibrated; their reliability and completeness
+are unknown until the validation of Section~\ref{sec:validation}.
+\item \textbf{No pixel-level vetting.} Difference-image centroids and
+probabilistic validation \citep[e.g.][]{giacalone2021} need target pixel files
+and are not yet included. The Gaia blend test bounds the neighbour scenarios
+photometrically but not spatially.
+\item \textbf{Cadence coverage.} Only 2-min SPOC photometry is used. APCs with
+only full-frame-image data are not yet analysed.
+\item \textbf{Dilution.} PDCSAP photometry is corrected for the TIC crowding
+metric, but its uncertainty is not propagated.
+\item \textbf{Circular orbits by default.} The eccentric model is optional.
+Unless it is used, eccentricity appears only through $z_\rho$.
+\item \textbf{Search thresholds.} The SDE~$\ge9$ threshold is calibrated for
+white noise. Its false-alarm rate in TESS light curves will be measured by
+injection--recovery.
+\end{enumerate}

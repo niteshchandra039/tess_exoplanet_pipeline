@@ -1,0 +1,33 @@
+#!/bin/bash
+#==============================================================================
+# PBS job array: one APC target per array element (pipeline v2).
+#   qsub -J 0-480 pbs_query/run_apc_array.pbs        # all 481 rows of apc_list
+#   qsub -J 0-18  pbs_query/run_apc_array.pbs        # the 19-target pilot
+# Each element uses 4 cores (4 NUTS chains). Finished targets (DONE.json) are
+# skipped, so the array can simply be resubmitted after failures.
+#==============================================================================
+#PBS -N apc_v2
+#PBS -l select=1:ncpus=4:mem=8gb
+#PBS -l walltime=12:00:00
+#PBS -j oe
+#PBS -o pbs_query/logs/
+
+cd "$PBS_O_WORKDIR"
+mkdir -p pbs_query/logs
+
+module load gcc/11.2.0 anaconda3
+eval "$(conda shell.bash hook)"
+conda activate exo_model
+
+# Keep ~/.local packages (e.g. a newer NumPy) out of the environment, and
+# give each chain one thread.
+export PYTHONNOUSERSITE=1
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+# Isochrone grids (mesa.h5, bcgrid.h5) for isoclassify
+export ISOCLASSIFY="${ISOCLASSIFY:-$HOME/.isoclassify}"
+# Per-job compile cache avoids clashes between array elements
+export PYTENSOR_FLAGS="compiledir=${TMPDIR:-/tmp}/pytensor_${PBS_JOBID}"
+
+echo "Job ${PBS_JOBID} index ${PBS_ARRAY_INDEX} on $(hostname) at $(date)"
+python -u run_apc.py --out output_v2 --mode science --index "${PBS_ARRAY_INDEX}"
+echo "Exit $? at $(date)"

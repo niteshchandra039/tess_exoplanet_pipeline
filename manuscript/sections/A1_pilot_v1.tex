@@ -1,0 +1,185 @@
+\section{The v1 pilot run}
+\label{app:pilot}
+
+The first pipeline version was run on the first 19 entries of the APC list
+(TOIs 121--1229) on a PBS cluster: four chains of 3000 draws after 3000
+tuning steps, on 16-core nodes with a 48-h limit. It differed from the analysis of
+Section~\ref{sec:method} in six ways:
+(i) only the longest contiguous run of sectors was used;
+(ii) the light curve was Savitzky--Golay flattened before a GP was fitted to
+\emph{every} cadence;
+(iii) catalogue stellar parameters were used, and missing masses and radii
+were filled by scaling relations;
+(iv) per-cadence model components were stored for every draw;
+(v) a failed TLS refinement fell back to the catalogue epoch without converting
+it from BJD to BTJD; and
+(vi) no vetting tests were applied.
+Each fit was given a morphological class: \textbf{N} not converged;
+\textbf{G} grazing ($b>1-k$ at the posterior median); \textbf{P} full,
+planet-like transit. The density offset $z_\rho$ was computed against the
+catalogue prior without removing the prior's pull, so it is a lower bound on
+the tension.
+
+\input{tables/table_diagnostics}
+
+\subsection{Completion and convergence}
+Of the 19 pilot targets, 16 runs completed (Table~\ref{tab:diag}). One failed
+when storing per-cadence model components ($4\times3000\times143\,287$
+double-precision values per component, $\approx12.8$~GB each), one reached the
+48-h wall-time limit, and one was terminated during sampling. Of the 16
+completed runs, 14 satisfy the $\hat{R}$ and ESS criteria, and nine of those
+also have zero divergent transitions. The two non-converged runs (TOI-1094.01,
+$\hat{R}=3.8$; TOI-1149.01, $\hat{R}=2.4$) are discussed in
+Section~\ref{sec:nonconv}. They are excluded from all further analysis.
+
+\subsection{Computational cost}
+Sampling dominates the cost: a median of 97~per~cent of each target's
+wall-clock time, 1.65~h per target (range 0.6--18.3~h), and 50~node-hours in
+total. Catalogue queries, download, pre-processing and TLS together took about
+2--5~min per target. Fig.~\ref{fig:runtime} shows that sampling time correlates only
+weakly with the number of cadences. The longest runs belong to targets whose
+posteriors are grazing (TOI-1012.01: $1.7\times10^4$ cadences, 4.2~h, 13
+divergences) or pathological (TOI-1094.01, 18.3~h). The well-behaved
+full-transit fit of TOI-1115.01 ($3.1\times10^4$ cadences) finished in 0.6~h.
+\emph{Posterior geometry, not data volume, sets the cost.}
+
+\begin{figure}
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_runtime.pdf}
+\caption{NUTS wall-clock time against the number of fitted cadences. Colours and
+symbols give the pilot morphological class (P: planet-like, G: V-shaped, N: undetermined); marker area grows
+with the number of divergent transitions.}
+\label{fig:runtime}
+\end{figure}
+
+\subsection{Full-transit candidates (class P)}
+Six candidates show full transits (Fig.~\ref{fig:phaseP};
+Table~\ref{tab:params}).
+
+\textit{TOI-121.01} (TIC~207081058). $P=14.775$~d, $R_p = 14.7\pm0.6\,\Rearth$,
+$b=0.20^{+0.10}_{-0.13}$, $T_{\rm eq}\approx910$~K. The transit-derived density
+agrees with the catalogue ($z_\rho=+0.8$), and the radius agrees with the TOI
+value (15.4\,$\Rearth$). This is a well-characterised warm-Jupiter candidate.
+
+\textit{TOI-1190.01} (TIC~287196418). Eight sectors; $R_p = 14.7\pm0.4\,\Rearth$,
+$b = 0.28\pm0.04$, $z_\rho = -1.3$. Another consistent hot-Jupiter-sized candidate.
+
+\textit{TOI-1085.01} (TIC~381979901). Thirteen sectors give the most precise
+fit in the sample ($k=0.1121\pm0.0005$, $R_p=15.6\pm0.1\,\Rearth$), but
+$\rhos^{\rm tr} = 0.21\pm0.01\,\gcc$ against a catalogue $0.75\,\gcc$
+($z_\rho=-7.2$ under the default 10~per~cent prior width; $-2.4$ even for a
+30~per~cent width). The TIC gives no radius uncertainty and the mass comes
+from the fallback relation ($\dagger$), so the quoted $R_p$ error excludes
+$R_\star$ and the density tension needs to be confirmed with isochrone-based
+stellar parameters. The transit is too long for a circular orbit around the
+catalogued star. The options are: a host larger than catalogued (which would raise $R_p$ to
+$\approx24\,\Rearth$), an eccentric orbit with $e\gtrsim0.4$ transiting near
+apastron, or a blend.
+
+\textit{TOI-1114.01} (TIC~409934330). A hot ($T_{\rm eff}\approx8050$~K,
+Gaia DR3) host whose radius ($1.9\pm0.6\,\Rsun$) comes from the fallback
+scaling ($\dagger$); $R_p = 12.5\pm3.7\,\Rearth$, with an uncertainty dominated by
+$R_\star$; $T_{\rm eq}\approx2700$~K. An ultra-hot-Jupiter-sized candidate.
+
+\textit{TOI-1115.01} (TIC~379286801). $b = 0.90\pm0.01$ and
+$R_p = 12.7\pm0.6\,\Rearth$, 20~per~cent smaller than the TOI value. Our period
+differs from the TOI period by $9.4\sigma$ of our posterior width
+(Section~\ref{sec:ephem}).
+
+\textit{TOI-1179.01} (TIC~148914726). A $5.1^{+0.4}_{-0.3}\,\Rearth$ candidate
+with $P = 1.2615$~d around a K dwarf ($T_{\rm eff}\approx4940$~K,
+$R_\star = 0.78\,\Rsun$), $T_{\rm eq}\approx1570$~K. Taken at face value it lies
+inside the hot-Neptune desert \citep[][Fig.~\ref{fig:rpP}]{mazeh2016}. Its high
+impact parameter ($b=0.89^{+0.02}_{-0.03}$) and the discrepancy with the TOI
+radius (8.7\,$\Rearth$) make it a priority target for v2 vetting and for
+high-resolution imaging.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{figures/fig_phase_fullTransit.pdf}
+\caption{Phase-folded, GP-detrended photometry of the six class-P candidates
+(grey: 2-min cadences; black: binned), with the posterior-median transit model
+and 68~per~cent band (blue).}
+\label{fig:phaseP}
+\end{figure*}
+
+\input{tables/table_parameters}
+
+\subsection{Grazing / V-shaped posteriors (class G)}
+Half of the completed fits (8/16) fall in class G (Fig.~\ref{fig:phaseG}). In
+these the posterior median has $b = 0.97$--$1.26$ and $k = 0.04$--$0.36$. The
+light curve constrains only the depth and the ingress/egress-dominated shape,
+and the prior volume at large $k$ drives the sampler to grazing configurations
+\citep{gilbert2022}. The implied radii, 46--205\,$\Rearth$ for seven of the
+eight, are not planetary. They are also far above the TOI-catalogue radii
+(8--25\,$\Rearth$), which assume a full transit. The eighth, TOI-1060.01
+($R_p = 4.8^{+5.7}_{-1.4}\,\Rearth$, $P=2.07$~d), is consistent with a small
+planet in a grazing orbit. The most extreme case, TOI-1039.01, has a Gaia DR3
+$T_{\rm eff}\approx16\,900$~K host. Its radius ($8.6\,\Rsun$) comes from the
+fallback scaling and is uncertain by at least 30~per~cent, but any radius
+appropriate to such a hot star gives the same conclusion: a 5.6-h,
+0.5-per-cent V-shaped eclipse on such a star is far more naturally explained
+by a stellar companion or a blend.
+
+A V-shape alone does not prove a false positive, but a 50~per~cent
+grazing fraction is far above the geometric expectation for transiting
+planets. For uniformly distributed $\cos i$, the probability that a transiting
+planet is grazing is of order $2k/(1+k)$, about 10--20~per~cent for $k\sim0.1$. The excess is
+the expected signature of eclipsing-binary and blend contamination in an APC
+sample, and it identifies these systems as the first targets for the vetting
+tests of Paper~II.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{figures/fig_phase_grazing.pdf}
+\caption{As Fig.~\ref{fig:phaseP} for the eight class-G (grazing / V-shaped)
+posteriors (orange).}
+\label{fig:phaseG}
+\end{figure*}
+
+\subsection{Stellar-density consistency}
+Fig.~\ref{fig:rho} compares posterior and catalogue densities. Among class-P
+candidates, $|z_\rho| \le 2.4$ for five of six, and TOI-1085.01 is the clear
+outlier, although its prior relies on a fallback mass ($\dagger$). Among class-G fits, TOI-1039.01 ($z_\rho=+8.1$) and TOI-1124.01
+($-3.5$) are in tension. The density test works without extra data or
+models, so it will be a standard output of the full-sample analysis.
+
+\begin{figure}
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_density.pdf}
+\caption{Transit-derived stellar density against the TIC~v8.2 value used as
+prior. The solid line is equality; dotted lines mark a factor of three.}
+\label{fig:rho}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_rp_period.pdf}
+\caption{Radius--period plane for class P (circles) and G (squares)
+candidates, with TOI-catalogue radii (crosses) and the hot-Neptune desert
+boundaries of \citet{mazeh2016} (shaded). The dotted line marks
+$25\,\Rearth$.}
+\label{fig:rpP}
+\end{figure}
+
+\subsection{Ephemerides}
+\label{sec:ephem}
+Our posterior periods agree with the TOI catalogue within $3\sigma$ for 10 of
+the 16 completed targets, and within $3.1\sigma$ for 12. The larger offsets are TOI-1115.01 ($+9.4\sigma$),
+TOI-1124.01 ($+6.0\sigma$, grazing) and TOI-1039.01 ($+3.5\sigma$). Because
+our fits use only one contiguous block of sectors, these offsets may reflect a
+stale catalogue ephemeris \citep[cf.][]{ivshina2022} as much as an error in our
+fits. An all-sector analysis will resolve this.
+
+\subsection{Non-converged runs}
+\label{sec:nonconv}
+\textit{TOI-1094.01}: the chains remained at their initial values (step size
+$\sim10^{-7}$) for 18~h. We traced this to a time-system inconsistency. When TLS
+refinement fails, the pipeline falls back to the catalogue epoch, which is in
+BJD, while the light curve is in BTJD ($\mathrm{BJD}-2\,457\,000$). This places
+$t_0$ some $4\times10^6$ orbits from the data and makes the posterior extremely
+ill-conditioned. \textit{TOI-1149.01}: the chains settled in different
+modes (three at $T_{14}\approx7.7$--7.9~h with $b=0.3$--0.8, one at
+$T_{14}\approx11.6$~h), on a host whose TIC and TOI
+effective temperatures disagree (13\,100 versus 8\,700~K). Both are fixed or
+flagged in v2.

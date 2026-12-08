@@ -1,11 +1,13 @@
 """
 catalogs/stellar.py — Stellar characterization from multi-catalog merging.
 
-Derives Teff, logg, R★, M★, ρ★ by merging three authoritative catalogs
-in strict priority order:
-    1. VizieR – TIC v8.2  (Paegert et al. 2021, IV/39/tic82)
-    2. Gaia DR3            (Gaia Collaboration 2022)
-    3. SIMBAD              (latest bibcode by year)
+Derives Teff, logg, R★, M★, ρ★ from an isochrone fit (isoclassify, when its
+grid is installed) or, otherwise, by merging catalogues parameter by parameter:
+    1. TIC v8.2  (Paegert et al. 2021, IV/39/tic82; VizieR, MAST fallback)
+    2. Gaia DR3  (FLAME radius/mass/luminosity, GSP-Phot Teff/logg/[M/H])
+    3. SIMBAD    (latest bibcode by year)
+Nothing is estimated from scaling relations; gaps are reported through
+``stellar_quality``.
 
 All parameters carry source, reference (bibcode/DOI), and unit metadata
 for full provenance tracking in downstream Bayesian transit modeling.
@@ -30,224 +32,160 @@ _L_SUN = 3.828e33    # erg/s
 def characterize_star(
     gaia_params: dict[str, Any] | None,
     *,
-    method: str = "gaia_only",
+    method: str = "auto",
+    tic_params: dict[str, Any] | None = None,
+    simbad_params: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """
-    Derive stellar parameters from Gaia DR3, VizieR (TIC v8.2), and SIMBAD.
+    Resolve stellar parameters with explicit provenance and a quality flag.
 
-    Gaia inputs are optional when catalogs are unavailable; the function still
-    falls back to VizieR and SIMBAD measurements as needed.
+    Priority
+    --------
+    1. Isochrone fit (isoclassify grid mode) when ``method`` is ``"isochrone"``
+       or ``"auto"`` and the grid is installed. It uses T_eff/log g/[Fe/H],
+       2MASS + Gaia photometry and the Gaia parallax.
+    2. Otherwise, parameter by parameter: TIC v8.2 → Gaia DR3 (FLAME/GSP-Phot)
+       → SIMBAD. [Fe/H] prefers SIMBAD spectroscopy.
+    3. A Stefan–Boltzmann radius is computed only from a *measured* luminosity
+       and T_eff, with propagated errors.
 
-    Priority order:
-        1. VizieR (TIC v8.2)
-        2. Gaia DR3
-        3. SIMBAD (latest value)
+    No mass or radius is ever guessed from scaling relations. Missing
+    quantities stay ``None`` and ``stellar_quality`` records what is available:
+
+    ``isochrone``  isochrone fit succeeded
+    ``catalog``    R★, M★ and their errors from catalogues
+    ``partial``    R★ known but M★ (hence ρ★) missing, or errors missing
+    ``missing``    no stellar radius
     """
     gaia_data = gaia_params or {}
-
-    # 1. Fetch parameters from all three sources
     tic_id = gaia_data.get("tic_id")
-    ra = gaia_data.get("ra")
-    dec = gaia_data.get("dec")
+    ra, dec = gaia_data.get("ra"), gaia_data.get("dec")
 
-    # Query VizieR
-    vizier_params = _query_vizier_tic(tic_id) if tic_id is not None else None
+    vizier_params = tic_params if tic_params is not None else (
+        _query_vizier_tic(tic_id) if tic_id is not None else None)
+    if simbad_params is None:
+        simbad_params = _query_simbad(tic_id=tic_id, ra=ra, dec=dec)
 
-    # Query SIMBAD
-    simbad_params = _query_simbad(tic_id=tic_id, ra=ra, dec=dec)
+    merged: dict[str, Any] = {"tic_id": tic_id, "ra": ra, "dec": dec}
+    sources: dict[str, str] = {}
 
-    # 2. Merge parameter-by-parameter based on priority
-    merged_params = {}
-    adopted_sources = {}
+    def adopt(k: str, src: dict[str, Any] | None, label: str, ref: str | None = None) -> bool:
+        if src is None or src.get(k) is None:
+            return False
+        merged[k] = src[k]
+        merged[f"{k}_err"] = src.get(f"{k}_err")
+        merged[f"{k}_ref"] = src.get(f"{k}_ref") or ref or label
+        merged[f"{k}_unit"] = src.get(f"{k}_unit") or _DEFAULT_UNITS.get(k)
+        sources[k] = label
+        return True
 
-    # Add non-parameter metadata
-    merged_params["tic_id"] = tic_id
-    merged_params["ra"] = ra
-    merged_params["dec"] = dec
+    for k in ("r_star", "m_star", "teff", "logg", "parallax", "lum"):
+        gaia_ref = {"r_star": "Gaia DR3 FLAME", "m_star": "Gaia DR3 FLAME", "lum": "Gaia DR3 FLAME",
+                    "teff": "Gaia DR3 GSP-Phot", "logg": "Gaia DR3 GSP-Phot", "parallax": "Gaia DR3"}[k]
+        adopt(k, vizier_params, "TIC v8.2") or adopt(k, gaia_data, "Gaia DR3", gaia_ref) or adopt(
+            k, simbad_params, "SIMBAD")
+    adopt("feh", simbad_params, "SIMBAD") or adopt("feh", vizier_params, "TIC v8.2") or adopt(
+        "feh", gaia_data, "Gaia DR3", "Gaia DR3 GSP-Phot")
 
-    # Generic merge for all parameters except feh: VizieR → Gaia → SIMBAD
-    parameters_to_merge = ["r_star", "m_star", "teff", "logg", "parallax", "lum"]
+    # A TIC/Gaia value with no uncertainty is not usable as a prior: try the next source.
+    for k in ("r_star", "m_star"):
+        if merged.get(k) is not None and not merged.get(f"{k}_err"):
+            if sources.get(k) == "TIC v8.2" and gaia_data.get(k) is not None and gaia_data.get(f"{k}_err"):
+                adopt(k, gaia_data, "Gaia DR3", "Gaia DR3 FLAME")
 
-    for k in parameters_to_merge:
-        # Priority 1: VizieR (TIC v8.2)
-        if vizier_params is not None and vizier_params.get(k) is not None:
-            merged_params[k] = vizier_params[k]
-            merged_params[f"{k}_err"] = vizier_params.get(f"{k}_err")
-            merged_params[f"{k}_ref"] = vizier_params.get(f"{k}_ref") or "TIC v8.2"
-            merged_params[f"{k}_unit"] = vizier_params.get(f"{k}_unit")
-            adopted_sources[k] = "VizieR (TIC8.2)"
+    # Stefan–Boltzmann radius only from a measured luminosity.
+    if merged.get("r_star") is None and merged.get("lum") and merged.get("teff"):
+        lum, teff = merged["lum"], merged["teff"]
+        r = math.sqrt(lum) * (5772.0 / teff) ** 2
+        lum_err, teff_err = merged.get("lum_err"), merged.get("teff_err")
+        r_err = (r * math.hypot(0.5 * lum_err / lum, 2.0 * teff_err / teff)
+                 if lum_err and teff_err else None)
+        merged.update(r_star=r, r_star_err=r_err, r_star_unit="R_sun",
+                      r_star_ref=f"Stefan-Boltzmann from L ({sources.get('lum')}) and Teff ({sources.get('teff')})")
+        sources["r_star"] = "Derived (Stefan-Boltzmann)"
 
-        # Priority 2: Gaia DR3
-        elif gaia_data.get(k) is not None:
-            merged_params[k] = gaia_data[k]
-            merged_params[f"{k}_err"] = gaia_data.get(f"{k}_err")
-            merged_params[f"{k}_ref"] = "Gaia DR3"
-            # Set default units
-            if k == "teff":
-                merged_params["teff_unit"] = "K"
-            elif k == "logg":
-                merged_params["logg_unit"] = "dex"
-            elif k == "parallax":
-                merged_params["parallax_unit"] = "mas"
-            elif k == "r_star":
-                merged_params["r_star_unit"] = "R_sun"
-            elif k == "m_star":
-                merged_params["m_star_unit"] = "M_sun"
-            elif k == "lum":
-                merged_params["lum_unit"] = "L_sun"
-            adopted_sources[k] = "Gaia"
+    result = _assemble(merged)
 
-        # Priority 3: SIMBAD (latest value)
-        elif simbad_params is not None and simbad_params.get(k) is not None:
-            merged_params[k] = simbad_params[k]
-            merged_params[f"{k}_err"] = simbad_params.get(f"{k}_err")
-            merged_params[f"{k}_ref"] = simbad_params.get(f"{k}_ref")
-            merged_params[f"{k}_unit"] = simbad_params.get(f"{k}_unit")
-            adopted_sources[k] = "SIMBAD"
+    # Photometry and contamination from the TIC (used by isochrones and vetting).
+    if vizier_params:
+        for k in ("tmag", "tmag_err", "jmag", "jmag_err", "hmag", "hmag_err", "kmag", "kmag_err",
+                  "contratio", "gaia_dr2_id", "dist", "dist_err"):
+            if vizier_params.get(k) is not None:
+                result[k] = vizier_params[k]
 
-    # [Fe/H] — special priority: SIMBAD (spectroscopic) → VizieR → Gaia
-    # SIMBAD aggregates peer-reviewed spectroscopic surveys and selects the
-    # most recent measurement by bibcode year, which is more reliable than
-    # Gaia's photometric [M/H] (mh_gspphot).
-    if simbad_params is not None and simbad_params.get("feh") is not None:
-        merged_params["feh"] = simbad_params["feh"]
-        merged_params["feh_err"] = simbad_params.get("feh_err")
-        merged_params["feh_ref"] = simbad_params.get("feh_ref")
-        merged_params["feh_unit"] = simbad_params.get("feh_unit") or "dex"
-        adopted_sources["feh"] = "SIMBAD"
-    elif vizier_params is not None and vizier_params.get("feh") is not None:
-        merged_params["feh"] = vizier_params["feh"]
-        merged_params["feh_err"] = vizier_params.get("feh_err")
-        merged_params["feh_ref"] = vizier_params.get("feh_ref") or "TIC v8.2"
-        merged_params["feh_unit"] = vizier_params.get("feh_unit") or "dex"
-        adopted_sources["feh"] = "VizieR (TIC8.2)"
-    elif gaia_data.get("feh") is not None:
-        merged_params["feh"] = gaia_data["feh"]
-        merged_params["feh_err"] = gaia_data.get("feh_err")
-        merged_params["feh_ref"] = "Gaia DR3"
-        merged_params["feh_unit"] = "dex"
-        adopted_sources["feh"] = "Gaia"
+    # Isochrone fit takes precedence for R, M, rho, logg, L, age.
+    if method in ("auto", "isochrone"):
+        from tess_pipeline.catalogs.isochrone import fit_isochrone
 
-    # If radius is missing, estimate it from luminosity and Teff using
-    # L/Lsun = (R/Rsun)^2 * (T/Tsun)^4  ->  R/Rsun = sqrt(L/Lsun) * (Tsun/T)^2.
-    if merged_params.get("r_star") is None:
-        teff_val = merged_params.get("teff")
-        lum_val = merged_params.get("lum")
-        if teff_val is not None and lum_val is not None and teff_val > 0 and lum_val > 0:
-            t_sun = 5772.0
-            r_est = math.sqrt(lum_val) * (t_sun / teff_val) ** 2
-            if math.isfinite(r_est) and r_est > 0:
-                merged_params["r_star"] = r_est
-                merged_params["r_star_err"] = None
-                merged_params["r_star_ref"] = "Stefan-Boltzmann from luminosity+Teff"
-                merged_params["r_star_unit"] = "R_sun"
-                adopted_sources["r_star"] = "Derived (Stefan-Boltzmann)"
-                log.info(
-                    "Estimated missing r_star from luminosity and Teff: R_star=%.4f R_sun",
-                    r_est,
-                )
+        iso = fit_isochrone(result, gaia_data, vizier_params or {})
+        if iso is not None:
+            for k in ("r_star", "m_star", "rho_star", "logg", "lum", "age"):
+                result[k] = iso[k]
+                result[f"{k}_err"] = iso.get(f"{k}_err")
+                sources[k] = "Isochrone (isoclassify)"
+            for k in ("r_star_ep", "r_star_em", "m_star_ep", "m_star_em", "rho_star_ep", "rho_star_em"):
+                result[k] = iso[k]
+            result["isochrone_teff"] = iso["teff"]
+            result["isochrone_dust"] = iso["isochrone_dust"]
+            result["method"] = "isochrone"
+            result["stellar_quality"] = "isochrone"
+        elif method == "isochrone":
+            log.warning("Isochrone fit requested but unavailable; using catalogue parameters (flagged)")
 
-    # Last-resort fallback: estimate radius from Teff-only scaling for
-    # approximately main-sequence stars. This keeps the pipeline runnable
-    # when catalogs omit radius and luminosity.
-    if merged_params.get("r_star") is None:
-        teff_val = merged_params.get("teff")
-        if teff_val is not None and teff_val > 0:
-            t_sun = 5772.0
-            r_est = (teff_val / t_sun) ** 2
-            if math.isfinite(r_est) and r_est > 0:
-                merged_params["r_star"] = r_est
-                merged_params["r_star_err"] = 0.3 * r_est
-                merged_params["r_star_ref"] = "Main-sequence Teff scaling"
-                merged_params["r_star_unit"] = "R_sun"
-                adopted_sources["r_star"] = "Derived (Teff scaling)"
-                log.warning(
-                    "Estimated missing r_star from Teff-only scaling: "
-                    "R_star=%.4f +/- %.4f R_sun",
-                    r_est,
-                    0.3 * r_est,
-                )
+    if result.get("stellar_quality") != "isochrone":
+        result["method"] = "catalog"
+        if result.get("r_star") is None:
+            result["stellar_quality"] = "missing"
+        elif (result.get("rho_star") is not None and result.get("rho_star_err")
+              and result.get("r_star_err")):
+            result["stellar_quality"] = "catalog"
+        else:
+            result["stellar_quality"] = "partial"
 
-    # If m_star is missing, estimate it using Torres et al. 2010
-    if merged_params.get("m_star") is None:
-        teff_val = merged_params.get("teff")
-        r_val = merged_params.get("r_star")
-        if teff_val is not None and r_val is not None:
-            merged_params["m_star"] = (teff_val / 5777.0)**1.5 * r_val**0.1
-            merged_params["m_star_err"] = None
-            merged_params["m_star_ref"] = "Torres et al. (2010)"
-            merged_params["m_star_unit"] = "M_sun"
-            adopted_sources["m_star"] = "Torres et al. 2010"
-
-    # Adopt catalog parameters directly (VizieR > Gaia > SIMBAD priority already merged above)
-    result = _gaia_only(merged_params)
-
-    # Set provenance reference
-    ref_list = []
-    for k in ("r_star", "teff", "logg", "feh", "parallax"):
-        ref = merged_params.get(f"{k}_ref")
-        if ref and ref not in ref_list:
-            ref_list.append(ref)
-    result["reference"] = "+".join(ref_list) if ref_list else "Catalog"
-
-    # Add source and reference metadata for each adopted parameter
-    for k, src in adopted_sources.items():
+    refs = []
+    for k in ("r_star", "m_star", "teff", "logg", "feh", "parallax"):
+        ref = merged.get(f"{k}_ref")
+        if sources.get(k) == "Isochrone (isoclassify)":
+            ref = "isoclassify (MIST)"
+        if ref and ref not in refs:
+            refs.append(ref)
+    result["reference"] = "+".join(refs) if refs else "none"
+    for k, src in sources.items():
         result[f"{k}_source"] = src
-        ref = merged_params.get(f"{k}_ref")
-        if ref:
-            result[f"{k}_ref"] = ref
-        unit = merged_params.get(f"{k}_unit")
-        if unit:
-            result[f"{k}_unit"] = unit
+        if merged.get(f"{k}_ref"):
+            result[f"{k}_ref"] = merged[f"{k}_ref"]
+        if merged.get(f"{k}_unit"):
+            result[f"{k}_unit"] = merged[f"{k}_unit"]
 
-    if result.get("r_star") is None or result.get("m_star") is None:
-        raise ValueError("Stellar radius and mass could not be resolved from VizieR, Gaia, or SIMBAD. Physical transit modeling requires these parameters.")
-
+    if result["stellar_quality"] in ("partial", "missing"):
+        log.warning("Stellar parameters incomplete for TIC %s (quality=%s)", tic_id,
+                    result["stellar_quality"])
     return result
 
 
+_DEFAULT_UNITS = {"teff": "K", "logg": "dex", "parallax": "mas", "r_star": "R_sun",
+                  "m_star": "M_sun", "lum": "L_sun", "feh": "dex"}
 
 
-
-def _gaia_only(params: dict[str, Any]) -> dict[str, Any]:
-    """Return stellar parameters directly from merged parameters."""
-    r_star = params.get("r_star")
-    teff = params.get("teff")
-
-    if r_star is None:
-        raise ValueError("Stellar radius (R★) is unavailable; cannot proceed with transit modeling.")
-    if teff is None:
-        raise ValueError("Stellar effective temperature (Teff) is unavailable; cannot proceed with transit modeling.")
-
-    m_star = params.get("m_star")
-    m_star_err = params.get("m_star_err")
-    r_star_err = params.get("r_star_err")
-
+def _assemble(params: dict[str, Any]) -> dict[str, Any]:
+    """Collect merged parameters into the stellar result dict (no fabrication)."""
+    r_star, m_star = params.get("r_star"), params.get("m_star")
     result: dict[str, Any] = {
-        "r_star": r_star,
-        "r_star_err": r_star_err,
-        "m_star": m_star,
-        "m_star_err": m_star_err,
-        "teff": teff,
-        "teff_err": params.get("teff_err"),
-        "logg": params.get("logg"),
-        "logg_err": params.get("logg_err"),
-        "feh": params.get("feh"),
-        "feh_err": params.get("feh_err"),
-        "lum": params.get("lum"),
-        "lum_err": params.get("lum_err"),
-        "parallax": params.get("parallax"),
-        "parallax_err": params.get("parallax_err"),
-        "age": None,
-        "age_err": None,
-        "method": "gaia_only",
-        "r_star_unit": params.get("r_star_unit") or "R_sun",
-        "m_star_unit": params.get("m_star_unit") or "M_sun",
-        "rho_star_unit": params.get("rho_star_unit") or "g/cm^3",
+        "tic_id": params.get("tic_id"),
+        "ra": params.get("ra"),
+        "dec": params.get("dec"),
+        "r_star": r_star, "r_star_err": params.get("r_star_err"),
+        "m_star": m_star, "m_star_err": params.get("m_star_err"),
+        "teff": params.get("teff"), "teff_err": params.get("teff_err"),
+        "logg": params.get("logg"), "logg_err": params.get("logg_err"),
+        "feh": params.get("feh"), "feh_err": params.get("feh_err"),
+        "lum": params.get("lum"), "lum_err": params.get("lum_err"),
+        "parallax": params.get("parallax"), "parallax_err": params.get("parallax_err"),
+        "age": None, "age_err": None,
+        "r_star_unit": "R_sun", "m_star_unit": "M_sun", "rho_star_unit": "g/cm^3",
     }
     result["rho_star"], result["rho_star_err"] = _compute_rho(
-        m_star, r_star, m_star_err, r_star_err
-    )
+        m_star, r_star, params.get("m_star_err"), params.get("r_star_err"))
     return result
 
 
@@ -256,10 +194,11 @@ def _gaia_only(params: dict[str, Any]) -> dict[str, Any]:
 # If the primary CDS server is unreachable or slow, the query is
 # automatically retried on the next available mirror.
 _VIZIER_MIRRORS = [
-    "vizier.cds.unistra.fr",    # primary (Strasbourg, France)
-    "vizier.iucaa.in",          # India (IUCAA, Pune)
-    "vizier.nao.ac.jp",         # Japan (NAOJ, Tokyo)
-    "vizier.hia.nrc.ca",        # Canada (HIA)
+    "vizier.cds.unistra.fr",     # primary (Strasbourg, France)
+    "vizier.iucaa.ernet.in",     # India (IUCAA, Pune)
+    "vizier.cfa.harvard.edu",    # USA (CfA)
+    "vizier.nao.ac.jp",          # Japan (NAOJ)
+    "vizier.hia.nrc.ca",         # Canada (HIA)
 ]
 
 
@@ -280,9 +219,8 @@ def _query_vizier_tic(tic_id: int) -> dict[str, Any] | None:
         for server in _VIZIER_MIRRORS:
             try:
                 log.debug("Querying VizieR TIC v8.2 via %s", server)
-                with vizier_conf.set_temp("server", server):
-                    v = Vizier(catalog="IV/39/tic82", columns=["*"])
-                    result_list = v.query_constraints(TIC=str(tic_id))
+                v = Vizier(catalog="IV/39/tic82", columns=["**"], vizier_server=server)
+                result_list = v.query_constraints(TIC=str(tic_id))
                 if result_list and len(result_list) > 0:
                     log.info("VizieR TIC v8.2 query succeeded via %s", server)
                     break
@@ -387,7 +325,18 @@ def _query_vizier_tic(tic_id: int) -> dict[str, Any] | None:
         parallax_ref = _str("plxsrc") or "TIC v8.2"
         parallax_unit = _unit("plx") or "mas"
 
+        phot = {
+            "tmag": _val("Tmag"), "tmag_err": _val("e_Tmag"),
+            "jmag": _val("Jmag"), "jmag_err": _val("e_Jmag"),
+            "hmag": _val("Hmag"), "hmag_err": _val("e_Hmag"),
+            "kmag": _val("Kmag"), "kmag_err": _val("e_Kmag"),
+            "contratio": _val("contratio"),
+            "gaia_dr2_id": _str("GAIA"),
+            "dist": _val("Dist"), "dist_err": _val("e_Dist"),
+        }
+
         viz_params = {
+            **phot,
             "teff": teff,
             "teff_err": teff_err,
             "teff_ref": teff_ref,
@@ -422,6 +371,47 @@ def _query_vizier_tic(tic_id: int) -> dict[str, Any] | None:
         return None
     except Exception as exc:
         log.warning("VizieR TIC query failed: %s", exc)
+        return None
+
+
+def query_tic_mast(tic_id: int) -> dict[str, Any] | None:
+    """TIC v8.2 parameters from MAST (fallback when every VizieR mirror fails)."""
+    try:
+        from astroquery.mast import Catalogs
+
+        t = Catalogs.query_object(f"TIC {tic_id}", catalog="TIC", radius=0.001)
+        if "ID" in t.colnames:
+            t = t[t["ID"] == str(tic_id)]
+        if len(t) == 0:
+            return None
+        row = t[0]
+
+        def g(col):
+            return _safe(row[col]) if col in t.colnames else None
+
+        out = {
+            "teff": g("Teff"), "teff_err": g("e_Teff"),
+            "logg": g("logg"), "logg_err": g("e_logg"),
+            "feh": g("MH"), "feh_err": g("e_MH"),
+            "r_star": g("rad"), "r_star_err": g("e_rad"),
+            "m_star": g("mass"), "m_star_err": g("e_mass"),
+            "parallax": g("plx"), "parallax_err": g("e_plx"),
+            "lum": g("lum"), "lum_err": g("e_lum"),
+            "tmag": g("Tmag"), "tmag_err": g("e_Tmag"),
+            "jmag": g("Jmag"), "jmag_err": g("e_Jmag"),
+            "hmag": g("Hmag"), "hmag_err": g("e_Hmag"),
+            "kmag": g("Kmag"), "kmag_err": g("e_Kmag"),
+            "contratio": g("contratio"),
+            "dist": g("d"), "dist_err": g("e_d"),
+            "gaia_dr2_id": str(row["GAIA"]) if "GAIA" in t.colnames else None,
+            "source": "MAST TIC v8.2",
+        }
+        for k in ("teff", "logg", "feh", "r_star", "m_star", "parallax", "lum"):
+            if out.get(k) is not None:
+                out[f"{k}_ref"] = "TIC v8.2 (MAST)"
+        return out
+    except Exception as exc:  # noqa: BLE001
+        log.warning("MAST TIC query failed: %s", exc)
         return None
 
 

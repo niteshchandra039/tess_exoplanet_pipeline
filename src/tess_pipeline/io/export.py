@@ -161,46 +161,19 @@ def _save_lightcurve_fits(results: "PipelineResults", prefix: Path) -> None:
 
 
 def _save_figures(results: "PipelineResults", output_dir: Path) -> None:
-    """Save all figures as PNG files."""
-    prefix_map = {
-        "raw": "01_raw",
-        "flat": "02_flat",
-        "tls_periodogram": "03_tls_periodogram",
-        "bls_periodogram": "03_bls_periodogram",
-        "phase": "04_phase",
-        "mcmc_phase": "04_mcmc_phase",
-        "residuals": "05_residuals",
-        "bayesian_fit": "06_bayesian_fit",
-        "corner": "07_corner",
-        "trace": "08_trace",
-        "posterior_predictive": "09_posterior_predictive",
-        "gp_acf": "10_gp_acf",
-        "transit_stack": "11_transit_stack",
-    }
+    """Save every figure as vector PDF (for papers) and PNG (for reports)."""
+    from tess_pipeline.analysis.stages.visualization import figure_filename
+
     for name, fig in results.figures.items():
         if fig is None:
             continue
-        try:
-            filename = prefix_map.get(name, name)
-            if filename.startswith("phase_p"):
-                filename = filename.replace("phase_p", "04_phase_p")
-            elif filename.startswith("mcmc_phase_p"):
-                filename = filename.replace("mcmc_phase_p", "04_mcmc_phase_p")
-            elif filename.startswith("transit_stack_p"):
-                filename = filename.replace("transit_stack_p", "11_transit_stack_p")
-            elif filename.startswith("tls_periodogram_coarse_p"):
-                filename = filename.replace("tls_periodogram_coarse_p", "03_tls_periodogram_coarse_p")
-            elif filename.startswith("tls_periodogram_fine_p"):
-                filename = filename.replace("tls_periodogram_fine_p", "03_tls_periodogram_fine_p")
-            elif filename.startswith("bls_periodogram_coarse_p"):
-                filename = filename.replace("bls_periodogram_coarse_p", "03_bls_periodogram_coarse_p")
-            elif filename.startswith("bls_periodogram_fine_p"):
-                filename = filename.replace("bls_periodogram_fine_p", "03_bls_periodogram_fine_p")
-            path = output_dir / f"{filename}.png"
-            fig.savefig(str(path), dpi=150, bbox_inches="tight")
-            log.debug("Saved figure: %s", path)
-        except Exception as exc:  # noqa: BLE001
-            log.warning("Could not save figure %r: %s", name, exc)
+        stem = figure_filename(name)
+        for ext, dpi in (("pdf", None), ("png", 200)):
+            try:
+                path = output_dir / f"{stem}.{ext}"
+                fig.savefig(str(path), dpi=dpi, bbox_inches="tight")
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Could not save figure %r (%s): %s", name, ext, exc)
 
 
 def _save_data_for_plots(results: "PipelineResults", target_dir: Path) -> None:
@@ -244,7 +217,18 @@ def _save_data_for_plots(results: "PipelineResults", target_dir: Path) -> None:
         if results.lightcurve.flux_err is not None:
             lc_kwargs["flux_err"] = np.asarray(results.lightcurve.flux_err.value)
             
-    if results.model:
+    v2 = bool(results.model) and "detrended_flux" in results.model
+    if v2:
+        # v2: windowed fit data and model curves have their own time axis ("fit_time").
+        for k, val in results.model.items():
+            if k == "map":
+                continue
+            arr = np.asarray(val) if not isinstance(val, (str, dict)) else None
+            if arr is None or arr.dtype == object:
+                continue
+            key = k if k.startswith(("pred_", "phase_grid_", "depth_model_")) else f"fit_{k}"
+            lc_kwargs[key] = arr
+    elif results.model:
         for k in ("gp_model", "transit_model", "flux_model", "residuals"):
             val = results.model.get(k)
             if val is not None:
@@ -261,7 +245,7 @@ def _save_data_for_plots(results: "PipelineResults", target_dir: Path) -> None:
         # Save individual planet model draws
         for idx in range(len(results.planets) if results.planets else 1):
             lc_pred_key = f"lc_pred_p{idx}"
-            if lc_pred_key in flat_samps.data_vars:
+            if not v2 and lc_pred_key in flat_samps.data_vars:
                 pred = np.percentile(flat_samps[lc_pred_key].values, [16, 50, 84], axis=-1)
                 lc_kwargs[f"pred_16_p{idx}"] = pred[0]
                 lc_kwargs[f"pred_50_p{idx}"] = pred[1]
@@ -1367,7 +1351,10 @@ def _save_html_report(results: "PipelineResults", target_dir: Path) -> None:
         elif "SIMBAD" in str(source):
             badge_class = "badge-fits"
             label = "SIMBAD"
-        elif "VizieR" in str(source) or "TIC8" in str(source):
+        elif "Isochrone" in str(source):
+            badge_class = "badge-literature"
+            label = "Isochrone (isoclassify)"
+        elif "VizieR" in str(source) or "TIC" in str(source):
             badge_class = "badge-literature"
             label = "VizieR (TIC v8.2)"
         elif "Gaia" in str(source):

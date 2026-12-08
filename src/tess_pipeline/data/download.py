@@ -34,6 +34,7 @@ def load_lightcurves_from_fits(
     *,
     flux_column: str = "pdcsap_flux",
     sectors: int | str | list[int] | None = None,
+    quality_bitmask: str = "default",
 ) -> Any:
     """
     Load one or more local FITS files into a LightCurveCollection.
@@ -141,7 +142,7 @@ def load_lightcurves_from_fits(
     for i, fits_file in enumerate(unique_files, start=1):
         log.info("[fits] Step 3/4: reading file %d/%d: %s", i, len(unique_files), fits_file)
         try:
-            obj = lk.read(str(fits_file), quality_bitmask="hardest")
+            obj = lk.read(str(fits_file), quality_bitmask=quality_bitmask)
             if hasattr(obj, "to_lightcurve"):
                 lc = obj.to_lightcurve(flux_column=flux_column)
             else:
@@ -160,6 +161,17 @@ def load_lightcurves_from_fits(
         elapsed,
     )
     return collection
+
+
+def fits_cache_dir() -> Path:
+    """Directory for downloaded SPOC FITS files.
+
+    ``$TESS_PIPELINE_FITS_DIR`` if set, else ``data/fits`` relative to the
+    working directory (the v1 location, kept for compatibility).
+    """
+    d = Path(os.environ.get("TESS_PIPELINE_FITS_DIR", "data/fits"))
+    d.mkdir(parents=True, exist_ok=True)
+    return d
 
 
 def _cache_dir() -> Path:
@@ -183,6 +195,7 @@ def download_lightcurves(
     all_sectors: bool | None = None,
     force_download: bool = False,
     request_timeout: int = 120,
+    quality_bitmask: str = "default",
 ) -> Any:
     """
     Download TESS SPOC PDCSAP light curves for *tic_id*.
@@ -237,7 +250,7 @@ def download_lightcurves(
         sectors = "all"
 
     # Scan local FITS files first
-    fits_dir = Path("data/fits")
+    fits_dir = fits_cache_dir()
     fits_dir.mkdir(parents=True, exist_ok=True)
     tic_str = f"{tic_id:016d}"
     existing_files = list(fits_dir.glob(f"*-{tic_id}-*.fits*")) + list(fits_dir.glob(f"*-{tic_str}-*.fits*"))
@@ -360,7 +373,7 @@ def download_lightcurves(
 
     if not force_download and have_all_local and local_files_to_load:
         log.info("[download] Found local cached files for all selected sectors, loading them.")
-        return load_lightcurves_from_fits(local_files_to_load)
+        return load_lightcurves_from_fits(local_files_to_load, quality_bitmask=quality_bitmask)
 
     # Otherwise download from MAST
     if not online or mast_search is None:
@@ -381,17 +394,28 @@ def download_lightcurves(
 
     import shutil
     try:
-        lc_collection = selected_search.download_all(
-            flux_column="pdcsap_flux",
-            download_dir="data/fits",
-            quality_bitmask="hardest",
-        )
+        # MAST occasionally drops connections mid-transfer: retry with back-off.
+        lc_collection, last_exc = None, None
+        for attempt in range(4):
+            try:
+                lc_collection = selected_search.download_all(
+                    flux_column="pdcsap_flux",
+                    download_dir=str(fits_dir),
+                    quality_bitmask=quality_bitmask,
+                )
+                break
+            except Exception as exc:  # noqa: BLE001
+                last_exc = exc
+                log.warning("[download] attempt %d failed (%s); retrying", attempt + 1, exc)
+                time.sleep(10 * (attempt + 1))
+        if lc_collection is None:
+            raise last_exc
         
         # Flatten downloaded files to data/fits/
-        mast_dir = Path("data/fits/mastDownload")
+        mast_dir = fits_dir / "mastDownload"
         if mast_dir.exists():
             for fits_file in mast_dir.glob("**/*.fits*"):
-                dest = Path("data/fits") / fits_file.name
+                dest = fits_dir / fits_file.name
                 shutil.move(str(fits_file), str(dest))
             shutil.rmtree(str(mast_dir))
     except Exception as exc:
@@ -416,7 +440,7 @@ def download_lightcurves(
         if sec in local_file_sectors_after:
             files_to_load.extend(local_file_sectors_after[sec])
 
-    lc_collection = load_lightcurves_from_fits(files_to_load)
+    lc_collection = load_lightcurves_from_fits(files_to_load, quality_bitmask=quality_bitmask)
     if lc_collection is None or len(lc_collection) == 0:
         raise DataDownloadError(
             f"Load returned empty collection for TIC {tic_id} after download."

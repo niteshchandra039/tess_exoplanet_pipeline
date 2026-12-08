@@ -21,5 +21,6 @@ def test_query_archive_uses_local_csv(monkeypatch, tmp_path) -> None:
 
     assert result["source"] == "toi-local"
     assert result["period"] == 3.14159
-    assert result["epoch"] == 2459000.5
+    # archive BJD epochs are converted to BTJD (BJD - 2457000) on ingestion
+    assert result["epoch"] == 2000.5
     assert result["rp_earth"] == 2.5

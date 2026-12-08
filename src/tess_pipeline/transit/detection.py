@@ -1,18 +1,32 @@
 """
 transit/detection.py — Period search orchestrator.
 
-Runs TLS (primary) and/or BLS (triage/cross-check) on a preprocessed
-light curve and returns the best-fit detection result.
+Two uses:
+
+* **Refinement** of a known (TOI) ephemeris: TLS in a narrow window. The
+  result refines P, T0, T14 and depth; its SDE is *not* a significance and no
+  FAP or "confidence" is attached (v1 labelled these "Confirmed").
+* **Blind search** for additional signals: iterative TLS on a 10-min *binned*
+  light curve (v1 decimated it, discarding 80 per cent of the photons), over TLS's
+  optimal frequency grid. A signal is accepted if its broad-search SDE meets
+  ``sde_threshold`` (default 9; FAP ≈ 1e-4 for white noise, Hippke & Heller 2019).
+  The best alias among P×{1/3, 1/2, 1, 2, 3} is chosen by TLS SNR on the
+  unbinned light curve, which is comparable between windows.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
+import numpy as np
+
 from tess_pipeline.exceptions import PeriodSearchError
 from tess_pipeline.utils.logging import get_logger
 
 log = get_logger(__name__)
+
+DEFAULT_SDE_THRESHOLD = 9.0
+BIN_MINUTES = 10.0
 
 
 def search_period(
@@ -23,95 +37,40 @@ def search_period(
     period_max: float = 100.0,
     stellar: dict[str, Any] | None = None,
     is_archive: bool = False,
-    coarse_search: bool = False,
+    **_ignored: Any,
 ) -> dict[str, Any]:
-    """
-    Run period search on a preprocessed light curve.
-
-    Parameters
-    ----------
-    lc : lightkurve.LightCurve
-        Preprocessed, stitched light curve.
-    method : str
-        "tls" (default), "bls", or "both".
-    period_min, period_max : float
-        Search range in days.
-    stellar : dict | None
-        Stellar parameters from ``catalogs.stellar``; used to inform
-        TLS priors (stellar radius, mass).
-    is_archive : bool
-        Whether this is a refinement of a known archive planet.
-    coarse_search : bool
-        If True, search exactly 500 periods (highly optimized broad pass).
-
-    Returns
-    -------
-    dict with keys:
-        period (float), epoch (float), duration_hr (float), depth (float),
-        method (str), sde or snr (float), fap (float), confidence (str),
-        existence_probability_search (float),
-        tls_result (if TLS run), bls_result (if BLS run)
-    """
-    tls_result: dict[str, Any] | None = None
-    bls_result: dict[str, Any] | None = None
-
+    """Run TLS and/or BLS once on *lc* and return the canonical detection dict."""
+    tls_result = bls_result = None
     if method in ("tls", "both"):
-        log.info("Running TLS (period %.1f-%.1f d)", period_min, period_max)
         from tess_pipeline.transit.tls import run_tls
 
-        tls_result = run_tls(
-            lc,
-            period_min=period_min,
-            period_max=period_max,
-            stellar=stellar,
-            coarse_search=coarse_search,
-        )
-
+        tls_result = run_tls(lc, period_min=period_min, period_max=period_max, stellar=stellar)
     if method in ("bls", "both"):
-        log.info("Running BLS (period %.1f-%.1f d)", period_min, period_max)
         from tess_pipeline.transit.bls import run_bls
 
         bls_result = run_bls(lc, period_min=period_min, period_max=period_max)
 
-    # ── Select best result ──────────────────────────────────────────────────
-    if method == "tls" and tls_result is not None:
-        best = _pack(tls_result, "tls", is_archive=is_archive)
-    elif method == "bls" and bls_result is not None:
-        best = _pack(bls_result, "bls", is_archive=is_archive)
-    elif method == "both":
-        if tls_result is None and bls_result is None:
-            raise PeriodSearchError("Both TLS and BLS failed to return a result.")
-        # Prefer TLS (higher sensitivity) when both succeed
-        best = _pack(tls_result if tls_result is not None else bls_result,
-                     "tls" if tls_result is not None else "bls",
-                     is_archive=is_archive)
-    else:
+    best_raw = tls_result if tls_result is not None else bls_result
+    if best_raw is None:
         raise PeriodSearchError(f"No period search result available (method={method!r}).")
+    det = _pack(best_raw, "tls" if tls_result is not None else "bls")
+    det["source"] = "toi-refined" if is_archive else "search"
 
-    # Attach raw result objects for downstream diagnostics / plotting
-    if tls_result is not None:
-        raw_tls = tls_result.get("_raw")
-        best["tls_result"] = raw_tls
-        if raw_tls is not None:
-            if hasattr(raw_tls, "periods"):
-                best["tls_periods"] = list(raw_tls.periods)
-            if hasattr(raw_tls, "power"):
-                best["tls_power"] = list(raw_tls.power)
-    if bls_result is not None:
-        raw_bls = bls_result.get("_raw")
-        best["bls_result"] = raw_bls
-        if raw_bls is not None:
-            if hasattr(raw_bls, "period"):
-                best["bls_periods"] = list(raw_bls.period)
-            if hasattr(raw_bls, "power"):
-                best["bls_power"] = list(raw_bls.power)
-
-    return best
+    if tls_result is not None and tls_result.get("_raw") is not None:
+        raw = tls_result["_raw"]
+        det["tls_result"] = raw
+        det["tls_periods"] = list(getattr(raw, "periods", []))
+        det["tls_power"] = list(getattr(raw, "power", []))
+    if bls_result is not None and bls_result.get("_raw") is not None:
+        raw = bls_result["_raw"]
+        det["bls_result"] = raw
+        det["bls_periods"] = list(getattr(raw, "period", []))
+        det["bls_power"] = list(getattr(raw, "power", []))
+    return det
 
 
-def _pack(result: dict[str, Any], method: str, is_archive: bool = False) -> dict[str, Any]:
-    """Map a TLS/BLS result dict to the canonical detection dict with FAP and confidence."""
-    d = {
+def _pack(result: dict[str, Any], method: str) -> dict[str, Any]:
+    return {
         "period": result["period"],
         "epoch": result.get("epoch"),
         "duration_hr": result.get("duration_hr"),
@@ -119,46 +78,32 @@ def _pack(result: dict[str, Any], method: str, is_archive: bool = False) -> dict
         "method": method,
         "sde": result.get("sde"),
         "snr": result.get("snr"),
+        "fap": result.get("fap"),
+        "odd_even_mismatch": result.get("odd_even_mismatch"),
+        "transit_count": result.get("transit_count"),
+        "search_window": result.get("search_window", "broad"),
     }
 
-    if is_archive:
-        d["fap"] = 0.0
-        d["confidence"] = "Confirmed"
-        d["existence_probability_search"] = 1.0
-        return d
 
-    # Calculate FAP and confidence label if it's TLS
-    if method == "tls" and result.get("sde") is not None:
-        import numpy as np
-        sde = float(result["sde"])
-        raw = result.get("_raw")
-        n_trials = len(raw.periods) if (raw is not None and hasattr(raw, "periods")) else 1000
+def bin_lightcurve(lc: Any, minutes: float = BIN_MINUTES) -> Any:
+    """Average *lc* into bins of *minutes* (keeps all photons; errors combine)."""
+    import astropy.units as u
 
-        # SDE-to-FAP conversion
-        if sde > 100:
-            fap = 0.0
-        else:
-            fap = float(1.0 - (1.0 - np.exp(-sde))**n_trials)
-            fap = max(0.0, min(1.0, fap))
+    try:
+        binned = lc.bin(time_bin_size=minutes * u.min)
+        return binned.remove_nans()
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Binning failed (%s); searching unbinned light curve", exc)
+        return lc
 
-        d["fap"] = fap
 
-        # Assign confidence category and existence probability consistently
-        d["existence_probability_search"] = float(1.0 - fap)
-
-        if fap > 0.50:
-            d["confidence"] = "Low"
-        elif fap > 0.05:
-            d["confidence"] = "Moderate"
-        else:
-            d["confidence"] = "High"
-    else:
-        d["fap"] = None
-        d["confidence"] = "Low"
-        d["existence_probability_search"] = 0.5
-
-    return d
-
+def mask_transits(lc: Any, period: float, epoch: float, duration_hr: float | None,
+                  *, width: float = 1.5) -> Any:
+    """Remove cadences within ±width·T14/2 of every transit of a signal."""
+    dur = (duration_hr or 3.0) / 24.0
+    t = lc.time.value
+    phase = (t - epoch + 0.5 * period) % period - 0.5 * period
+    return lc[np.abs(phase) > 0.5 * width * dur]
 
 
 def search_multiple_planets(
@@ -169,190 +114,73 @@ def search_multiple_planets(
     period_max: float = 100.0,
     stellar: dict[str, Any] | None = None,
     max_planets: int = 1,
+    sde_threshold: float = DEFAULT_SDE_THRESHOLD,
 ) -> list[dict[str, Any]]:
-    """
-    Iteratively search for multiple transiting planets by masking found signals.
-    """
-    import numpy as np
-
-    current_lc = lc.copy()
-    detections = []
+    """Iteratively search, refine and mask signals in a flattened light curve."""
+    current = lc.copy()
+    detections: list[dict[str, Any]] = []
 
     for i in range(max_planets):
-        if len(current_lc) < 100:
-            log.info("Too few data points remaining to search for Planet %d", i + 1)
+        if len(current) < 100:
+            log.info("Too few cadences left to search for signal %d", i + 1)
+            break
+        t = current.time.value
+        baseline = float(np.nanmax(t) - np.nanmin(t))
+        p_max = min(period_max, 0.5 * baseline)  # at least two transits
+        if p_max <= period_min:
+            log.info("Baseline %.1f d too short for P > %.2f d", baseline, period_min)
             break
 
-        is_broad = (period_max - period_min) >= 0.5
-        lc_for_search = current_lc
-
-        if is_broad and len(current_lc) > 50_000:
-            # Downsample to 10-min cadence for broad search (reduces points ~5x)
-            # This is extremely fast, preserves signal, and avoids NaN empty-bin bugs in gaps.
-            lc_for_search = current_lc[::5]
-            log.info(
-                "Downsampled LC from %d → %d points (10-min cadence) for broad TLS search",
-                len(current_lc), len(lc_for_search),
-            )
-
-
-        # Cap period_max: require at least 3 complete transits in the baseline
-        import numpy as np
-        time_arr = lc_for_search.time.value
-        t_baseline = float(np.max(time_arr) - np.min(time_arr))
-        effective_period_max = min(period_max, t_baseline / 3.0)
-        if effective_period_max < period_min:
-            effective_period_max = period_max  # fallback if baseline too short
-        if effective_period_max < period_max:
-            log.info(
-                "Capping period_max %.1f → %.1f d (3-transit requirement over %.0f d baseline)",
-                period_max, effective_period_max, t_baseline,
-            )
-
-        log.info("Searching for Planet %d candidate (coarse search)...", i + 1)
+        search_lc = bin_lightcurve(current) if len(current) > 20_000 else current
+        log.info("Blind TLS search %d: %d points, P = %.2f-%.1f d", i + 1, len(search_lc), period_min, p_max)
         try:
-            det = search_period(
-                lc_for_search,
-                method=method,
-                period_min=period_min,
-                period_max=effective_period_max,
-                stellar=stellar,
-                coarse_search=True,
-            )
-        except Exception as exc:
-            log.warning("Planet %d coarse search failed: %s", i + 1, exc)
+            broad = search_period(search_lc, method=method, period_min=period_min,
+                                  period_max=p_max, stellar=stellar)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Blind search %d failed: %s", i + 1, exc)
             break
 
-        coarse_sde = det.get("sde", 0.0)
-        coarse_snr = det.get("snr", 0.0)
-        coarse_sig = max(coarse_sde, coarse_snr)
-
-        # Stop early if coarse search finds nothing of interest (threshold of 4.0)
-        if coarse_sig < 4.0:
-            log.info("Planet %d coarse SDE/SNR (%.2f) below threshold of 4.0. Stopping search.", i + 1, coarse_sig)
+        sde = broad.get("sde") or 0.0
+        if sde < sde_threshold:
+            log.info("Search %d: best SDE %.1f below threshold %.1f; stopping", i + 1, sde, sde_threshold)
             break
 
-        # Zoom in and run high-resolution narrow search on full-resolution data
-        # while checking sub-harmonics / aliases to robustly avoid harmonics
-        coarse_period = det["period"]
-        
-        log.info(
-            "Significant peak found (coarse SDE/SNR = %.2f at %.4f d). Checking sub-harmonics for robustness...",
-            coarse_sig, coarse_period,
-        )
-
-        fractions = [1/3, 1/2, 1, 2, 3]
-        alias_results = []
-        
-        for f in fractions:
-            test_p = coarse_period * f
-            if test_p < period_min or test_p > effective_period_max:
-                continue
-                
-            delta_p = max(0.01, 0.02 * test_p)
-            narrow_min = max(period_min, test_p - delta_p)
-            narrow_max = min(effective_period_max, test_p + delta_p)
-            
-            try:
-                ref_det = search_period(
-                    current_lc,
-                    method=method,
-                    period_min=narrow_min,
-                    period_max=narrow_max,
-                    stellar=stellar,
-                    coarse_search=False,
-                )
-                sig = max(ref_det.get("sde", 0.0), ref_det.get("snr", 0.0))
-                if sig > 0:
-                    alias_results.append({
-                        "f": f,
-                        "det": ref_det,
-                        "sig": sig,
-                        "period": ref_det["period"]
-                    })
-            except Exception as exc:
-                log.warning("Planet %d harmonic check failed for f=%.2f: %s", i + 1, f, exc)
-                
-        if not alias_results:
-            log.warning("No valid refined results for Planet %d", i + 1)
-            break
-            
-        # Find the max signal across all tested fractions
-        # We heavily trust the SDE/SNR to tell the truth. TLS correctly penalizes 
-        # multiple/sub-harmonics. Instead of biasing towards shorter periods, we simply 
-        # select the one that yields the absolute highest signal, as that's mathematically
-        # the best fit for true physical transits without ghost epochs.
-        max_sig = max(res["sig"] for res in alias_results)
-        
-        chosen_res = None
-        for res in alias_results:
-             if res["sig"] == max_sig:
-                 chosen_res = res
-                 break
-                
-        refined_sig = chosen_res["sig"]
-        refined_det = chosen_res["det"]
-        f_chosen = chosen_res["f"]
-
-        log.info(
-            "Harmonic resolution: selected fraction %.2f (refined period=%.4f d, SDE/SNR=%.2f, max_sig was %.2f)",
-            f_chosen, chosen_res["period"], refined_sig, max_sig
-        )
-        print(
-            f"Planet {i+1} derived robust period: {chosen_res['period']:.5f} days "
-            f"(SNR: {refined_sig:.2f}, via fraction {f_chosen:.2f} of initial peak {coarse_period:.5f}d)"
-        )
-
-        # Save the broad/coarse search raw and list results so they can be plotted
-        broad_tls = det.get("tls_result")
-        broad_bls = det.get("bls_result")
-        broad_tls_periods = det.get("tls_periods")
-        broad_tls_power = det.get("tls_power")
-        broad_bls_periods = det.get("bls_periods")
-        broad_bls_power = det.get("bls_power")
-
-        det = refined_det
-
-        if broad_tls is not None:
-            det["tls_result_broad"] = broad_tls
-        if broad_bls is not None:
-            det["bls_result_broad"] = broad_bls
-        if broad_tls_periods is not None:
-            det["tls_periods_broad"] = broad_tls_periods
-        if broad_tls_power is not None:
-            det["tls_power_broad"] = broad_tls_power
-        if broad_bls_periods is not None:
-            det["bls_periods_broad"] = broad_bls_periods
-        if broad_bls_power is not None:
-            det["bls_power_broad"] = broad_bls_power
-
-        # For subsequent planets (Planet 2+), enforce SDE/SNR threshold of 6.0
-        if len(detections) > 0 and refined_sig < 6.0:
-            log.info("Planet %d refined SDE/SNR (%.2f) below threshold of 6.0. Stopping search.", i + 1, refined_sig)
-            break
-
-        detections.append(det)
-        log.info(
-            "Planet %d found: Period = %.6f d, epoch = %.4f, SDE/SNR = %.2f",
-            i + 1,
-            det["period"],
-            det["epoch"],
-            refined_sig,
-        )
-
-
-        if i == max_planets - 1:
-            break
-
-        # Mask the found transit in current_lc
-        period = det["period"]
-        t0 = det["epoch"]
-        duration_days = (det["duration_hr"] or 3.0) / 24.0
-
-        times = current_lc.time.value
-        phase = (times - t0 + 0.5 * period) % period - 0.5 * period
-        in_transit = np.abs(phase) < (0.75 * duration_days)
-
-        current_lc = current_lc[~in_transit]
+        refined = _resolve_alias(current, broad, method=method, period_min=period_min,
+                                 period_max=p_max, stellar=stellar)
+        refined["sde"] = sde                       # significance from the broad search
+        refined["fap"] = broad.get("fap")
+        refined["search_window"] = "broad"
+        refined["source"] = "search"
+        for key in ("tls_result", "tls_periods", "tls_power", "bls_result", "bls_periods", "bls_power"):
+            if key in broad:
+                refined[f"{key}_broad"] = broad[key]
+        detections.append(refined)
+        log.info("Signal %d: P=%.6f d, T0=%.4f, SDE=%.1f, SNR=%s", i + 1, refined["period"],
+                 refined["epoch"], sde, refined.get("snr"))
+        current = mask_transits(current, refined["period"], refined["epoch"], refined.get("duration_hr"))
 
     return detections
+
+
+def _resolve_alias(lc: Any, broad: dict[str, Any], **kw: Any) -> dict[str, Any]:
+    """Refine P×{1/3,1/2,1,2,3} on the unbinned light curve; keep the highest-SNR alias."""
+    p0 = broad["period"]
+    best, best_snr = None, -np.inf
+    for f in (1 / 3, 1 / 2, 1, 2, 3):
+        p = p0 * f
+        if p < kw["period_min"] or p > kw["period_max"]:
+            continue
+        half = max(0.01, 0.02 * p)
+        try:
+            det = search_period(lc, method=kw["method"], period_min=max(kw["period_min"], p - half),
+                                period_max=min(kw["period_max"], p + half), stellar=kw["stellar"])
+        except Exception as exc:  # noqa: BLE001
+            log.debug("Alias f=%.2f failed: %s", f, exc)
+            continue
+        snr = det.get("snr") or 0.0
+        if det.get("transit_count", 2) < 2:
+            continue
+        if snr > best_snr:
+            best, best_snr = det, snr
+            best["alias_factor"] = f
+    return best if best is not None else broad

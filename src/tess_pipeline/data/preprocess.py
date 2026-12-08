@@ -33,6 +33,7 @@ def preprocess(
     period: float | None = None,
     epoch: float | None = None,
     transit_mask_width: float | None = None,
+    ephemerides: list[dict[str, Any]] | None = None,
     sigma_clip_lower: float = 20.0,
     sigma_clip_upper: float = 5.0,
     flatten_window_length: int = 401,
@@ -95,19 +96,41 @@ def preprocess(
         os.makedirs(output_dir, exist_ok=True)
         log.info("Saving diagnostic plots to directory: %s", output_dir)
 
-    # Calculate dynamic mask width if not provided
-    if transit_mask_width is None:
-        if period is not None:
-            transit_mask_width = 0.12 * (period ** (1.0 / 3.0))
-            log.info("Dynamic mask width calculated: %.3f days for P = %.2f d", transit_mask_width, period)
+    # Ephemerides to protect from the detrending filter (all known signals).
+    from tess_pipeline.utils.timeconv import to_btjd
+
+    ephems: list[dict[str, Any]] = []
+    for e in (ephemerides or []):
+        if e.get("period") and e.get("epoch") is not None:
+            ephems.append({"period": float(e["period"]), "epoch": to_btjd(e["epoch"]),
+                           "duration_hr": e.get("duration_hr")})
+    if not ephems and period is not None:
+        if epoch is None:
+            log.warning("Period given without epoch: transits cannot be masked during flattening")
         else:
-            transit_mask_width = 0.15
-            log.info("No period or mask width provided; falling back to default 0.15 days.")
+            ephems.append({"period": float(period), "epoch": to_btjd(epoch),
+                           "duration_hr": None if transit_mask_width is None else 24 * transit_mask_width / 1.5})
+
+    def _transit_mask(t: np.ndarray) -> np.ndarray:
+        """True within ±1.5 T14 of any known transit (0.12 P^1/3 d if T14 unknown)."""
+        m = np.zeros(len(t), dtype=bool)
+        for e in ephems:
+            P, t0 = e["period"], e["epoch"]
+            half = 1.5 * e["duration_hr"] / 24.0 if e.get("duration_hr") else 0.12 * P ** (1 / 3)
+            ph = (t - t0 + 0.5 * P) % P - 0.5 * P
+            m |= np.abs(ph) < half
+        return m
+
+    # The filter window must be much longer than the longest transit.
+    longest_t14 = max((e["duration_hr"] or 0.0) for e in ephems) if ephems else 0.0
+    min_window = int(np.ceil(3.0 * longest_t14 * 60.0 / 2.0))  # in 2-min cadences
+    if min_window > flatten_window_length:
+        log.info("Widening flatten window %d -> %d cadences (3 x T14)", flatten_window_length, min_window)
+        flatten_window_length = min_window
 
     # Ensure odd window length for the Savitzky-Golay filter
     if flatten_window_length % 2 == 0:
         flatten_window_length += 1
-        log.debug("Adjusted flatten_window_length to %d (must be odd)", flatten_window_length)
 
     cleaned_and_flat = []
     trends_list = []
@@ -117,17 +140,8 @@ def preprocess(
         lc = lc.remove_nans()
         sector_name = getattr(lc, "sector", f"Index_{i}")
 
-        # Create transit mask for clipping and flattening
-        transit_mask = np.zeros(len(lc), dtype=bool)
-        if period is not None:
-            t0 = epoch
-            if t0 is None:
-                t0 = float(lc.time.value[np.argmin(lc.flux.value)])
-            if t0 > 2400000 and np.median(lc.time.value) < 100000:
-                t0 -= 2457000.0  
-            phase = ((lc.time.value - t0) / period) % 1.0
-            phase[phase > 0.5] -= 1.0
-            transit_mask = np.abs(phase) < (transit_mask_width / period)
+        # Transit mask for clipping and flattening
+        transit_mask = _transit_mask(lc.time.value)
             
         # Initial Outlier Clipping
         try:
@@ -175,11 +189,7 @@ def preprocess(
         # Final NaN pass and outlier removal after flattening
         lc = lc.remove_nans()
         
-        final_mask = np.zeros(len(lc), dtype=bool)
-        if period is not None:
-            phase = ((lc.time.value - t0) / period) % 1.0
-            phase[phase > 0.5] -= 1.0
-            final_mask = np.abs(phase) < (transit_mask_width / period)
+        final_mask = _transit_mask(lc.time.value)
 
         try:
             if np.any(final_mask):

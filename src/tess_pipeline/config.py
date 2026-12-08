@@ -209,6 +209,7 @@ class PipelineConfig:
     period_max: float = constants.DEFAULT_PERIOD_MAX
     period_override: float | None = None
     max_planets: int = constants.DEFAULT_MAX_PLANETS
+    sde_threshold: float = constants.DEFAULT_SDE_THRESHOLD
 
     # Stellar characterization
     stellar_method: str = constants.DEFAULT_STELLAR_METHOD
@@ -222,6 +223,11 @@ class PipelineConfig:
     tune: int = constants.DEFAULT_TUNE
     target_accept: float = constants.DEFAULT_TARGET_ACCEPT
     gp_kernel: str = constants.DEFAULT_GP_KERNEL
+    window_t14: float = constants.DEFAULT_WINDOW_T14
+    window_min_days: float = constants.DEFAULT_WINDOW_MIN_D
+    eccentric: bool = constants.DEFAULT_ECCENTRIC
+    ppc_draws: int = constants.DEFAULT_PPC_DRAWS
+    vetting: bool = True
 
     # Radial velocity data
     rv_times: tuple[float, ...] = field(default_factory=tuple)
@@ -319,6 +325,16 @@ class PipelineConfig:
             raise ConfigurationError(
                 "target is required when lightcurve_source='download'"
             )
+        if self.stellar_method not in ("auto", "isochrone", "catalog", "gaia_only"):
+            raise ConfigurationError(
+                f"stellar_method must be 'auto', 'isochrone' or 'catalog'; got {self.stellar_method!r}"
+            )
+        if self.stellar_method == "gaia_only":  # v1 name
+            self.stellar_method = "catalog"
+        if self.quality_bitmask not in ("none", "default", "hard", "hardest"):
+            raise ConfigurationError(f"quality_bitmask invalid: {self.quality_bitmask!r}")
+        if self.window_t14 <= 1.0:
+            raise ConfigurationError("window_t14 must exceed 1 (window must contain the transit)")
         if self.max_planets < 1:
             raise ConfigurationError(f"max_planets must be ≥ 1; got {self.max_planets}")
 
@@ -338,7 +354,14 @@ def build_config(
     period_max: float | None = None,
     period_override: float | None = None,
     max_planets: int | None = None,
+    sde_threshold: float | None = None,
     stellar_method: str | None = None,
+    quality_bitmask: str | None = None,
+    window_t14: float | None = None,
+    window_min_days: float | None = None,
+    eccentric: bool | None = None,
+    ppc_draws: int | None = None,
+    vetting: bool | None = None,
     inference: bool | None = None,
     inference_backend: str | None = None,
     fit_duration: bool | None = None,
@@ -433,6 +456,13 @@ def build_config(
         period_max=resolve("period_max", period_max, float, constants.DEFAULT_PERIOD_MAX),
         period_override=resolve("period_override", period_override, float, None),
         max_planets=resolve("max_planets", max_planets, int, constants.DEFAULT_MAX_PLANETS),
+        sde_threshold=resolve("sde_threshold", sde_threshold, float, constants.DEFAULT_SDE_THRESHOLD),
+        quality_bitmask=resolve("quality_bitmask", quality_bitmask, str, constants.DEFAULT_QUALITY_BITMASK),
+        window_t14=resolve("window_t14", window_t14, float, constants.DEFAULT_WINDOW_T14),
+        window_min_days=resolve("window_min_days", window_min_days, float, constants.DEFAULT_WINDOW_MIN_D),
+        eccentric=resolve("eccentric", eccentric, bool, constants.DEFAULT_ECCENTRIC),
+        ppc_draws=resolve("ppc_draws", ppc_draws, int, constants.DEFAULT_PPC_DRAWS),
+        vetting=resolve("vetting", vetting, bool, True),
         stellar_method=resolve(
             "stellar_method", stellar_method, str, constants.DEFAULT_STELLAR_METHOD
         ),

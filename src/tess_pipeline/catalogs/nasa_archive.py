@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from tess_pipeline.utils.logging import get_logger
+from tess_pipeline.utils.timeconv import to_btjd
 
 log = get_logger(__name__)
 
@@ -50,9 +51,18 @@ def query_archive_all(tic_id: int) -> list[dict[str, Any]]:
         if toi:
             seen_tois.add(toi)
             
+        epoch_bjd = _safe_float(row.get("pl_tranmid"))
         results.append({
             "period": period,
-            "epoch": _safe_float(row.get("pl_tranmid")),
+            "period_err": _safe_float(row.get("pl_orbpererr1")),
+            # Archive epochs are BJD_TDB; the light curves are BTJD.
+            "epoch_bjd": epoch_bjd,
+            "epoch": to_btjd(epoch_bjd),
+            "epoch_err": _safe_float(row.get("pl_tranmiderr1")),
+            "duration_hr": _safe_float(row.get("pl_trandurh")),
+            "depth_ppm": _safe_float(row.get("pl_trandep")),
+            "toi": toi,
+            "tfopwg_disp": (row.get("tfopwg_disp") or "").strip() or None,
             "planet_name": f"TOI-{toi}" if toi else None,
             "rp_earth": _safe_float(row.get("pl_rade")),
             "t_eq": _safe_float(row.get("pl_eqt")),
@@ -133,7 +143,7 @@ def _query_local_toi(tic_id: int) -> dict[str, Any]:
     planet_name = f"TOI-{toi}" if toi else None
     return {
         "period": period,
-        "epoch": _safe_float(row.get("pl_tranmid")),
+        "epoch": to_btjd(_safe_float(row.get("pl_tranmid"))),
         "planet_name": planet_name,
         "rp_earth": _safe_float(row.get("pl_rade")),
         "t_eq": _safe_float(row.get("pl_eqt")),

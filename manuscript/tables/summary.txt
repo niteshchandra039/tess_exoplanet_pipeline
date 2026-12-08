@@ -1,0 +1,11 @@
+targets attempted: 19
+completed: 16; failed: 3
+class counts: G=8, P=6, F=3, N=2
+strictly converged (Rhat<=1.01, ESS>=400, 0 div): 9
+with divergences: 5
+MCMC wall-clock h: median 1.65, min 0.62, max 18.34, total 50.2
+MCMC fraction of total runtime: 0.974 (median)
+TLS stage s: median 53.7, max 157.2
+cadences: median 31763, max 199366
+rho_z (class P): 148914726:-2.4, 207081058:+0.8, 287196418:-1.3, 379286801:+2.0, 381979901:-7.2, 409934330:-2.3
+period offset vs TOI in posterior sigma: 101230735:-0.8, 117789567:-0.4, 128790976:+6.0, 136274063:+109.6, 148914726:+0.5, 154840461:-1.6, 207081058:+3.0, 261369656:+2.1, 287196418:+3.0, 319259194:+0.4, 379286801:+9.4, 381979901:+0.8, 409934330:+1.1, 427508467:+0.6, 461867584:+3.5, 469782185:+1.9

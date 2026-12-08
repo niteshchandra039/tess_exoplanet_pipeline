@@ -121,10 +121,10 @@ def test_characterize_star_simbad_fallback(mock_query_vizier: MagicMock, mock_qu
     assert result["feh"] == -0.1
     assert result["r_star"] == 1.0
     assert result["parallax"] == 54.0  # Kept Gaia's parallax
-    assert result["reference"] == "Gaia DR3+2020A&A...642A..31P"
+    assert result["reference"] == "Gaia DR3 FLAME+2020A&A...642A..31P+Gaia DR3"
     assert result["teff_source"] == "SIMBAD"
     assert result["logg_source"] == "SIMBAD"
-    assert result["parallax_source"] == "Gaia"
+    assert result["parallax_source"] == "Gaia DR3"
     assert result["teff_ref"] == "2020A&A...642A..31P"
     assert result["logg_ref"] == "2020A&A...642A..31P"
     assert result["feh_ref"] == "2020A&A...642A..31P"
@@ -190,12 +190,12 @@ def test_characterize_star_priority(mock_query_vizier: MagicMock, mock_query_sim
     
     # teff should be from Vizier (6000.0)
     assert result["teff"] == 6000.0
-    assert result["teff_source"] == "VizieR (TIC8.2)"
+    assert result["teff_source"] == "TIC v8.2"
     assert result["teff_ref"] == "TIC8_Teff_Ref"
     
     # logg should be from Vizier (4.5)
     assert result["logg"] == 4.5
-    assert result["logg_source"] == "VizieR (TIC8.2)"
+    assert result["logg_source"] == "TIC v8.2"
     assert result["logg_ref"] == "TIC8_Logg_Ref"
     
     # feh should be from SIMBAD (-0.2)

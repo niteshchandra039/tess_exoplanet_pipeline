@@ -59,10 +59,20 @@ results/
 .env
 tess-pipeline.toml
 
-# Notes
-Notes/*
-!Notes/mnras_manuscript.tex
-!Notes/references.bib
+# Personal notes (not tracked)
+Notes/
+
+# Manuscript: track sources, generated tables and figure PDFs; ignore LaTeX build files
+!manuscript/figures/*.pdf
+manuscript/build/
+manuscript/*.aux
+manuscript/*.bbl
+manuscript/*.blg
+manuscript/*.fdb_latexmk
+manuscript/*.fls
+manuscript/*.out
+manuscript/*.synctex.gz
+manuscript/main.pdf
 
 # Sphinx build output
 docs/_build/
@@ -71,6 +81,9 @@ docs/_build/
 notebooks/logs/*
 logs/*
 *.log
+
+# Archived files keep their history; never add new build products there
+archive/**/*.aux
 
 # .fits files anywhere 
 *.fits

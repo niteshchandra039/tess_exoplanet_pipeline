@@ -1,0 +1,45 @@
+\section{Sample and data}
+\label{sec:sample}
+
+\subsection{The APC sample}
+We selected every TOI with \texttt{tfopwg\_disp = APC} from the NASA Exoplanet
+Archive TOI table retrieved on 2026 June 28. This gives 481 TOIs
+(Fig.~\ref{fig:sample}). They span $T_{\rm mag}\approx5$--$16$, periods of
+0.2 to more than 1000~d and catalogue depths from about 100~ppm to several per
+cent, with a distribution in the period--depth plane similar to that of the
+TOI catalogue as a whole. \todo{Quantify the comparison with all TOIs, e.g. two-sample KS tests in
+$P$, depth and $T_{\rm mag}$.}
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{figures/fig_sample.pdf}
+\caption{The APC sample. (a) Catalogue period and transit depth of all 481
+APCs (grey). Coloured symbols are the 19-target pilot (Appendix~\ref{app:pilot}),
+coded by the pilot morphological class; open circles mark pilot runs that did
+not finish. (b) Normalised $T_{\rm mag}$ distributions of the full sample and
+the pilot.}
+\label{fig:sample}
+\end{figure*}
+
+\subsection{Photometry}
+For each target we retrieved every available SPOC \citep{jenkins2016} 2-min
+Pre-search Data Conditioning Simple Aperture Photometry light curve
+\citep[PDCSAP;][]{smith2012,stumpe2012} from MAST with \textsc{lightkurve}
+\citep{lightkurve2018}, with the default quality bitmask. All sectors are used:
+the pilot, which kept only the longest contiguous run of sectors, used 2 of
+the 7, 6 and 5 sectors available for TOI-1179, TOI-121 and TOI-1060.
+\todo{Extend to 20-s data (binned) and to TESS-SPOC/QLP FFI light curves for
+APCs without 2-min data, with exposure-time supersampling (Section~\ref{sec:model}).}
+
+\subsection{Catalogue and Gaia data}
+For each host we query the TIC~v8.2 \citep{stassun2019,paegert2021}, which provides
+$T_{\rm eff}$, $\log g$, [Fe/H], $T_{\rm mag}$, 2MASS $JHK_s$ and the TIC
+contamination ratio. We also query Gaia DR3 \citep{gaiadr3}: from
+\texttt{gaia\_source} the astrometry, $G$, $G_{\rm BP}$ and $G_{\rm RP}$ photometry,
+GSP-Phot parameters and binarity indicators, and from
+\texttt{astrophysical\_parameters} the FLAME radius, mass and luminosity
+\citep{creevey2023}. The Gaia counterpart is the source within 5~arcsec whose
+TESS magnitude, predicted from $G$ and $G_{\rm BP}-G_{\rm RP}$
+\citep[][eq.~1]{stassun2019}, matches the TIC $T_{\rm mag}$ to within 1~mag. This
+prevents a brighter neighbour from being adopted as the target. All Gaia
+sources within three TESS pixels (63~arcsec) are kept for the blend test.

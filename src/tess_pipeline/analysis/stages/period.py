@@ -33,7 +33,7 @@ class PeriodStage:
             self.archive_periods = [{
                 "period": cfg.period_override,
                 "epoch": None,
-                "source": "override"
+                "source": "override",
             }]
             self.results.period = {"value": self.archive_period, "source": "override"}
             return self.archive_period
@@ -44,6 +44,11 @@ class PeriodStage:
         archive_results = query_archive_all(tic_id)
         if archive_results:
             self.archive_periods = archive_results
+            self.results.metadata["catalogue_ephemerides"] = [
+                {k: r.get(k) for k in ("toi", "tfopwg_disp", "period", "period_err", "epoch",
+                                       "epoch_err", "duration_hr", "depth_ppm", "rp_earth")}
+                for r in archive_results
+            ]
             self.archive_period = archive_results[0]["period"]
             self.results.period = {
                 "value": self.archive_period,
@@ -70,106 +75,76 @@ class PeriodStage:
         return self.archive_period
 
     def search(self) -> dict[str, Any]:
-        """Run TLS/BLS period search (support multiple planets)."""
+        """Refine catalogue ephemerides, then search the residual light curve for more signals."""
         cfg = self.config
         lc = self.results.lightcurve
         if lc is None:
             raise RuntimeError("Call load_lightcurves() and preprocess() before search_period()")
 
-        from tess_pipeline.transit.detection import search_multiple_planets, search_period
-        import numpy as np
+        from tess_pipeline.transit.detection import mask_transits, search_multiple_planets, search_period
+        from tess_pipeline.utils.timeconv import shift_epoch_near
 
-        detections = []
+        stellar = self.results.stellar or None
+        detections: list[dict[str, Any]] = []
+        masked = lc.copy()
+        t_mid = float(lc.time.value.mean())
+        is_override = self.results.period.get("source") == "override" if self.results.period else False
 
-        if self.archive_periods:
-            is_override = (self.results.period.get("source") == "override")
-            masked_lc = lc.copy()
-            
-            for i, arch in enumerate(self.archive_periods):
-                p_arch = arch["period"]
-                log.info("%s period found for Planet %d: %.6f d; refining...", 
-                         "Override" if is_override else "Archive", i + 1, p_arch)
-                try:
-                    half_width = min(0.01, p_arch * 0.002)
-                    search_min = max(cfg.period_min, p_arch - half_width)
-                    search_max = min(cfg.period_max, p_arch + half_width)
+        for i, arch in enumerate(self.archive_periods):
+            p_arch = arch["period"]
+            half = max(min(0.01, 0.002 * p_arch), 5 * (arch.get("period_err") or 0.0))
+            log.info("Refining %s ephemeris %d: P=%.6f d (±%.4f d window)",
+                     "override" if is_override else "TOI", i + 1, p_arch, half)
+            try:
+                det = search_period(masked, method=cfg.search_method,
+                                    period_min=max(cfg.period_min, p_arch - half),
+                                    period_max=min(cfg.period_max, p_arch + half),
+                                    stellar=stellar, is_archive=True)
+                if is_override:
+                    det["period"] = p_arch
+                det["source"] = "override" if is_override else "toi-refined"
+            except Exception as exc:  # noqa: BLE001
+                epoch = arch.get("epoch")
+                if epoch is None:
+                    log.error("TLS refinement failed and no catalogue epoch for signal %d: %s", i + 1, exc)
+                    continue
+                log.warning("TLS refinement failed (%s); using the catalogue ephemeris", exc)
+                det = {
+                    "period": p_arch,
+                    "epoch": shift_epoch_near(epoch, p_arch, t_mid),
+                    "duration_hr": arch.get("duration_hr"),
+                    "depth": (arch.get("depth_ppm") or 0.0) * 1e-6 or None,
+                    "method": "catalogue",
+                    "sde": None, "snr": None, "fap": None,
+                    "search_window": None,
+                    "source": "toi-ephemeris",
+                }
+            for key in ("toi", "tfopwg_disp", "duration_hr", "depth_ppm"):
+                if arch.get(key) is not None:
+                    det[f"catalogue_{key}"] = arch[key]
+            if det.get("duration_hr") is None and arch.get("duration_hr"):
+                det["duration_hr"] = arch["duration_hr"]
+            detections.append(det)
+            masked = mask_transits(masked, det["period"], det["epoch"], det.get("duration_hr"))
 
-                    det = search_period(
-                        masked_lc,
-                        method=cfg.search_method,
-                        period_min=search_min,
-                        period_max=search_max,
-                        stellar=None,
-                        is_archive=True,
-                    )
-                    if is_override:
-                        det["period"] = p_arch
-                        det["method"] = "override"
-                        det["note"] = "user override preserved"
-                    else:
-                        det["note"] = "refined archive period"
-                except Exception as exc:
-                    log.warning("Refinement of archive/override period failed: %s", exc)
-                    det = {
-                        "period": p_arch,
-                        "epoch": arch.get("epoch") or float(masked_lc.time.value[np.argmin(masked_lc.flux.value)]),
-                        "duration_hr": 3.0,
-                        "depth": float(1.0 - np.percentile(masked_lc.flux.value, 1)),
-                        "method": "override" if is_override else "archive",
-                        "sde": 10.0,
-                        "snr": 10.0,
-                        "note": "override fallback" if is_override else "archive fallback",
-                    }
-                detections.append(det)
-                
-                # Mask this planet specifically
-                period = det["period"]
-                t0 = det["epoch"]
-                duration_days = (det["duration_hr"] or 3.0) / 24.0
-                times = masked_lc.time.value
-                phase = (times - t0 + 0.5 * period) % period - 0.5 * period
-                in_transit = np.abs(phase) < (0.75 * duration_days)
-                
-                masked_lc = masked_lc[~in_transit]
-                
-            # Now search for any extra planets using the fully masked lightcurve
-            remaining_planets_to_find = cfg.max_planets - len(self.archive_periods)
-            if remaining_planets_to_find > 0:
-                log.info("Searching for %d additional planet(s) in residuals...", remaining_planets_to_find)
-                extra_dets = search_multiple_planets(
-                    masked_lc,
-                    method=cfg.search_method,
-                    period_min=cfg.period_min,
-                    period_max=cfg.period_max,
-                    stellar=None,
-                    max_planets=remaining_planets_to_find,
-                )
-                detections.extend(extra_dets)
-        else:
-            # No archive period, search all planets from scratch
-            detections = search_multiple_planets(
-                lc,
-                method=cfg.search_method,
-                period_min=cfg.period_min,
-                period_max=cfg.period_max,
-                stellar=None,
-                max_planets=cfg.max_planets,
-            )
+        n_extra = cfg.max_planets - len(detections)
+        if n_extra > 0:
+            log.info("Blind search for up to %d additional signal(s)", n_extra)
+            detections.extend(search_multiple_planets(
+                masked, method=cfg.search_method, period_min=cfg.period_min,
+                period_max=cfg.period_max, stellar=stellar, max_planets=n_extra,
+                sde_threshold=cfg.sde_threshold,
+            ))
 
-        # Store detections in results
         self.results.metadata["detections"] = detections
-        if detections:
-            self.results.detection = detections[0]
-            self.results.period = {
-                "value": detections[0]["period"],
-                "source": detections[0]["method"],
-            }
-            if self.archive_period is not None:
-                self.results.period["source"] = "override" if is_override else "archive"
-            log.info("Detections completed. Found %d planet candidate(s).", len(detections))
-        else:
-            raise RuntimeError("No period search detections were found.")
-
+        if not detections:
+            raise RuntimeError("No transit signal: no catalogue ephemeris and no blind detection.")
+        self.results.detection = detections[0]
+        self.results.period = {
+            "value": detections[0]["period"],
+            "source": "override" if is_override else detections[0].get("source", "search"),
+        }
+        log.info("Ephemerides ready for %d signal(s)", len(detections))
         return self.results.detection
 
     @property

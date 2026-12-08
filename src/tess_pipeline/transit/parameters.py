@@ -143,10 +143,11 @@ def derive_planet_parameters(
     planets_list = []
 
     # Get stellar parameters with uncertainties to propagate
-    r_star = stellar.get("r_star", 1.0)
-    r_star_err = stellar.get("r_star_err", 0.0) or 0.0
-    teff = stellar.get("teff", 5777.0)
-    teff_err = stellar.get("teff_err", 100.0) or 100.0
+    # No silent solar defaults: a missing R★/Teff gives NaN physical parameters.
+    r_star = stellar.get("r_star") or float("nan")
+    r_star_err = stellar.get("r_star_err") or 0.0
+    teff = stellar.get("teff") or float("nan")
+    teff_err = stellar.get("teff_err") or 0.0
 
     for i in range(n_planets):
         try:
@@ -190,22 +191,34 @@ def derive_planet_parameters(
         a_r_star_samples = (52.91572 * rho_star_samples * period_samples**2) ** (1.0 / 3.0)
         _pack_stats("a_r_star", a_r_star_samples)
 
-        # 2. Transit duration T14 (hours)
-        term_num = (1.0 + rp_r_star_samples) ** 2 - b_samples ** 2
-        term_den = a_r_star_samples ** 2 - b_samples ** 2
-        inside_arcsin = np.sqrt(np.maximum(term_num / np.maximum(term_den, 1e-5), 0.0))
-        inside_arcsin = np.clip(inside_arcsin, 0.0, 1.0)
-        t14_samples_hr = (period_samples / np.pi) * np.arcsin(inside_arcsin) * 24.0
+        # 2. Transit duration T14 (hours): sampled directly in the 1-planet
+        #    model; otherwise from the circular-orbit geometry.
+        if "t14" in post and (post["t14"].values.ndim == 2 or n_planets == 1):
+            t14_samples_hr = np.asarray(post["t14"].values).flatten() * 24.0
+        else:
+            term_num = (1.0 + rp_r_star_samples) ** 2 - b_samples ** 2
+            term_den = a_r_star_samples ** 2 - b_samples ** 2
+            inside_arcsin = np.sqrt(np.maximum(term_num / np.maximum(term_den, 1e-5), 0.0))
+            inside_arcsin = np.clip(inside_arcsin, 0.0, 1.0)
+            t14_samples_hr = (period_samples / np.pi) * np.arcsin(inside_arcsin) * 24.0
         _pack_stats("t14_hr", t14_samples_hr)
+        if "ecc" in post:
+            ecc = np.asarray(post["ecc"].values)
+            _pack_stats("ecc", ecc[..., i].flatten() if ecc.ndim == 3 else ecc.flatten())
 
-        # Draw normal samples for stellar parameters to perform Monte Carlo propagation
-        r_star_samples = np.random.normal(r_star, r_star_err, len(rp_r_star_samples))
-        r_star_samples = np.maximum(r_star_samples, 0.01)  # prevent non-physical negative radius
-        teff_samples = np.random.normal(teff, teff_err, len(rp_r_star_samples))
-        teff_samples = np.maximum(teff_samples, 100.0)
+        # Monte Carlo propagation of stellar R★ (split normal for asymmetric
+        # isochrone errors) and Teff. Missing errors propagate as zero and are
+        # flagged by ``stellar_quality``.
+        rng = np.random.default_rng(12345 + i)
+        n_s = len(rp_r_star_samples)
+        z = rng.standard_normal(n_s)
+        r_em = stellar.get("r_star_em") or r_star_err
+        r_ep = stellar.get("r_star_ep") or r_star_err
+        r_star_samples = np.maximum(np.where(z < 0, r_star + z * r_em, r_star + z * r_ep), 0.01)
+        teff_samples = np.maximum(rng.normal(teff, teff_err, n_s), 100.0)
 
         # 3. Planet Radius (Rp in Earth Radii)
-        rp_earth_samples = rp_r_star_samples * r_star_samples * 109.203
+        rp_earth_samples = rp_r_star_samples * r_star_samples * 109.20
         _pack_stats("rp_earth", rp_earth_samples)
 
         # 4. Semi-major axis in Astronomical Units (a in AU)
@@ -215,6 +228,13 @@ def derive_planet_parameters(
         # 5. Equilibrium Temperature (Teq in K)
         teq_samples = teff_samples * (0.25 / a_r_star_samples**2) ** 0.25
         _pack_stats("t_eq", teq_samples)
+
+        # 6. Insolation (Earth units)
+        s_samples = (r_star_samples ** 2) * (teff_samples / 5772.0) ** 4 / np.maximum(a_au_samples, 1e-6) ** 2
+        _pack_stats("insolation", s_samples)
+
+        # 7. Grazing probability (b > 1 - k)
+        result["p_grazing"] = float(np.mean(b_samples > 1.0 - rp_r_star_samples))
 
         planets_list.append(result)
 

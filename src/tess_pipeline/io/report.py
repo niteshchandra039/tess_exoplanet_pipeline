@@ -323,12 +323,12 @@ def _build_stellar_table(results: "PipelineResults") -> list[list[str]]:
         src = st.get(f"{param_key}_source")
         if not src:
             return "Catalog"
-        if "Torres" in str(src):
-            return "Torres 2010"
+        if "Isochrone" in str(src):
+            return "Isochrone"
         if "SIMBAD" in str(src):
             return "SIMBAD"
-        if "VizieR" in str(src) or "TIC8" in str(src):
-            return "VizieR TIC8"
+        if "VizieR" in str(src) or "TIC" in str(src):
+            return "TIC v8.2"
         if "Gaia" in str(src):
             return "Gaia DR3"
         return str(src)

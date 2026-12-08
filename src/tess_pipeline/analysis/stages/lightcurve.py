@@ -33,6 +33,7 @@ class LightCurveStage:
             self.raw_collection = load_lightcurves_from_fits(
                 cfg.lightcurve_fits,
                 sectors=cfg.sectors,
+                quality_bitmask=cfg.quality_bitmask,
             )
         else:
             log.info("Downloading TESS data for TIC %s", tic_id)
@@ -44,6 +45,7 @@ class LightCurveStage:
                 cadence=cfg.cadence,
                 sectors=cfg.sectors,
                 force_download=cfg.force_download,
+                quality_bitmask=cfg.quality_bitmask,
             )
 
         # Record the actual sector numbers loaded in results metadata!
@@ -70,6 +72,9 @@ class LightCurveStage:
         
         actual_sectors = sorted(list(set(actual_sectors)))
         self.results.metadata["sectors_used"] = actual_sectors
+        # Keep the per-sector PDCSAP light curves: the transit fit uses them
+        # directly (no pre-flattening); the flattened curve is only for TLS.
+        self.results.lightcurve_collection = self.raw_collection
         log.info("Loaded light curves for sector(s): %s", actual_sectors)
 
         return self.raw_collection
@@ -112,6 +117,7 @@ class LightCurveStage:
             self.raw_collection,
             period=period,
             epoch=epoch,
+            ephemerides=self.results.metadata.get("catalogue_ephemerides"),
             sigma_clip_lower=cfg.sigma_clip_lower,
             sigma_clip_upper=cfg.sigma_clip_upper,
             flatten_window_length=cfg.flatten_window_length,

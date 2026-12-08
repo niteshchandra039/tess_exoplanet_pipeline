@@ -43,6 +43,10 @@ dependencies = [
     "celerite2>=0.2.1",
     "arviz>=0.16",
     "netCDF4",
+    "corner>=2.2",
+    "h5py>=3.8",
+    # Isochrone stellar parameters (needs MIST grids in $ISOCLASSIFY)
+    "isoclassify>=1.4",
     # Advanced modeling (PHOEBE)
     "phoebe>=2.4",
     # Development tools

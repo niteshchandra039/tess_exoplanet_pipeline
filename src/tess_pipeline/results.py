@@ -25,7 +25,9 @@ class PipelineResults:
     lightcurve  : preprocessed lightkurve.LightCurve (or None)
     period      : {'value': float, 'source': 'archive'|'tls'|'bls'|'override'}
     detection   : TLS/BLS result dict (SDE/SNR, epoch, duration, depth, method)
-    stellar     : Catalog-resolved stellar parameters (VizieR/Gaia/SIMBAD); None values for unavailable fields
+    stellar     : stellar parameters (isochrone or catalogue) with provenance and ``stellar_quality``
+    gaia        : Gaia DR3 target astrometry/photometry/binarity and neighbours within 3 TESS pixels
+    vetting     : per-planet false-positive diagnostics and provisional disposition
     rv          : {'rv': float, 'rv_err': float} or None
     posterior   : arviz.InferenceData or None
     planet      : derived planetary parameters with credible intervals
@@ -38,9 +40,12 @@ class PipelineResults:
     target: dict[str, Any] = field(default_factory=dict)
     lightcurve: Any = None
     lightcurve_raw: Any = None
+    lightcurve_collection: Any = None   # per-sector PDCSAP (not serialised)
     period: dict[str, Any] = field(default_factory=dict)
     detection: dict[str, Any] = field(default_factory=dict)
     stellar: dict[str, Any] = field(default_factory=dict)
+    gaia: dict[str, Any] = field(default_factory=dict)      # Gaia DR3 target + neighbours
+    vetting: dict[str, Any] = field(default_factory=dict)   # false-positive diagnostics
     rv: dict[str, Any] | None = None
     posterior: Any = None
     planet: dict[str, Any] = field(default_factory=dict)
@@ -218,6 +223,8 @@ class PipelineResults:
                 for k, v in self.stellar.items()
                 if isinstance(v, (int, float, str, bool, type(None))) or hasattr(v, "item")
             },
+            "gaia": _clean_val(self.gaia),
+            "vetting": _clean_val(self.vetting),
             "planet": self.planet,
             "planets": self.planets,
             "diagnostics": diag_clean,

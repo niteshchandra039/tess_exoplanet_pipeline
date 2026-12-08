@@ -8,15 +8,16 @@ Use in notebooks by calling each stage method in order::
     analysis = TESSAnalysis("TIC 307210830")
     analysis.resolve_target()
     analysis.lookup_archive_period()
+    analysis.query_tic()
+    analysis.query_gaia()
+    analysis.characterize_star()
     analysis.load_lightcurves()
     analysis.preprocess()
     analysis.search_period()
-    analysis.query_gaia()
-    analysis.characterize_star()
-    analysis.query_sdss()
     analysis.fit_transit()
     analysis.derive_planet_parameters()
     analysis.check_convergence()
+    analysis.vet()
     analysis.generate_figures()
 
     analysis.results.summary()
@@ -45,7 +46,7 @@ log = get_logger(__name__)
 try:
     _PACKAGE_VERSION = version("tess-pipeline")
 except PackageNotFoundError:
-    _PACKAGE_VERSION = "2.0.0"
+    _PACKAGE_VERSION = "2.0.0.dev0"
 
 
 class TESSAnalysis:
@@ -208,6 +209,11 @@ class TESSAnalysis:
 
     # ── Stellar ──────────────────────────────────────────────────────────────
 
+    def query_tic(self) -> TESSAnalysis:
+        """Query the TESS Input Catalog (v8.2) for the target."""
+        self._stellar.query_tic()
+        return self
+
     def query_gaia(self) -> TESSAnalysis:
         """Query Gaia DR3 for the target star."""
         self._stellar.query_gaia()
@@ -229,48 +235,6 @@ class TESSAnalysis:
         """Run Bayesian MCMC or batman analytic transit fit."""
         period = self._period.best_period
         self._inference.fit_transit(period=period)
-        if self.config.plots and self.results.posterior is not None:
-            from tess_pipeline.visualization import transit as vtr
-            from tess_pipeline.visualization import posterior as vpost
-            from tess_pipeline.visualization import diagnostics as vdiag
-
-            tic_id = self.results.target.get("tic_id", "")
-            secs = self.results.metadata.get("sectors_used", [])
-            sectors_str = ", ".join(map(str, secs)) if secs else "all"
-
-            fig_fit = vtr.plot_bayesian_fit(
-                self.results.lightcurve, self.results.posterior, self.results.model,
-                tic_id=tic_id, sectors_str=sectors_str
-            )
-            self.results.figures["bayesian_fit"] = fig_fit
-            self._save_step_plot("bayesian_fit", fig_fit)
-
-            fig_corner = vpost.plot_corner(self.results.posterior, tic_id=tic_id, sectors_str=sectors_str)
-            self.results.figures["corner"] = fig_corner
-            self._save_step_plot("corner", fig_corner)
-
-            fig_trace = vpost.plot_trace(self.results.posterior, tic_id=tic_id, sectors_str=sectors_str)
-            self.results.figures["trace"] = fig_trace
-            self._save_step_plot("trace", fig_trace)
-
-            fig_pred = vpost.plot_posterior_predictive(
-                self.results.lightcurve, self.results.posterior, self.results.model,
-                tic_id=tic_id, sectors_str=sectors_str
-            )
-            self.results.figures["posterior_predictive"] = fig_pred
-            self._save_step_plot("posterior_predictive", fig_pred)
-
-            if self.results.period:
-                fig_res = vdiag.plot_residuals(
-                    self.results.lightcurve,
-                    self.results.model or {},
-                    period=self.results.period["value"],
-                    epoch=self.results.detection.get("epoch"),
-                    tic_id=tic_id,
-                    sectors_str=sectors_str
-                )
-                self.results.figures["residuals"] = fig_res
-                self._save_step_plot("residuals", fig_res)
         return self
 
     def derive_planet_parameters(self) -> TESSAnalysis:
@@ -281,6 +245,15 @@ class TESSAnalysis:
     def check_convergence(self) -> TESSAnalysis:
         """Check MCMC convergence (R-hat, ESS, divergences)."""
         self._inference.check_convergence()
+        return self
+
+    def vet(self) -> TESSAnalysis:
+        """False-positive diagnostics: odd/even, secondary, shape, Gaia binarity and blends."""
+        from tess_pipeline.vetting import run_vetting
+
+        if not self.results.planets:
+            raise RuntimeError("Call derive_planet_parameters() before vet()")
+        run_vetting(self.results)
         return self
 
     # ── Visualization & export ───────────────────────────────────────────────
@@ -350,23 +323,21 @@ class TESSAnalysis:
 
         self.resolve_target()
         self.lookup_archive_period()
+        self.query_tic()
+        self.query_gaia()
+        self.characterize_star()
         self.load_lightcurves()
         self.preprocess()
         self.search_period()
-
-        self.query_gaia()
-        self.characterize_star()
-        self.query_sdss()
-
         if cfg.inference:
             self.fit_transit()
             if cfg.inference_backend == "exoplanet":
                 self.derive_planet_parameters()
                 self.check_convergence()
-
+                if cfg.vetting:
+                    self.vet()
         if cfg.plots:
             self.generate_figures()
-
         self.results.metadata["run_end"] = datetime.datetime.utcnow().isoformat()
         tic_id = self.results.target.get("tic_id", "?")
         log.info("Analysis complete for TIC %s", tic_id)

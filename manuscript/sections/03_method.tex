@@ -1,0 +1,200 @@
+\section{Method}
+\label{sec:method}
+
+The analysis is carried out by an open-source Python pipeline whose stages
+are summarised in Fig.~\ref{fig:flow}. Every adopted input carries its
+source, reference and unit, and every target ends with a machine-readable
+record of its stellar parameters, posterior summaries, sampler diagnostics,
+vetting statistics and disposition.
+
+\begin{figure}
+\centering
+\input{figures/fig_flowchart}
+\caption{Pipeline stages. Each stage is a method of the \texttt{TESSAnalysis}
+session object and can be re-run on its own.}
+\label{fig:flow}
+\end{figure}
+
+% -----------------------------------------------------------------------------
+\subsection{Stellar parameters}
+\label{sec:stellar}
+Stellar radius, mass, density, surface gravity, luminosity and age come from
+isochrone fits with \textsc{isoclassify} in grid mode \citep{huber2017,berger2020}
+over MIST models \citep{choi2016,dotter2016}. The constraints are the TIC
+$T_{\rm eff}$, $\log g$ and [Fe/H] (or the Gaia GSP-Phot values when the TIC
+has none), 2MASS $JHK_s$, Gaia $G$, $G_{\rm BP}$ and $G_{\rm RP}$, and the Gaia
+DR3 parallax. Extinction comes from the 3-D dust maps of \textsc{mwdust}
+when available and is otherwise fitted from the colours. Because the
+stellar density $\rho_\star$ is fitted directly, its uncertainty retains
+the correlation between $R_\star$ and $M_\star$.
+
+When an isochrone fit is not possible, parameters are merged
+from TIC~v8.2, Gaia DR3 (FLAME, GSP-Phot) and SIMBAD \citep{wenger2000}, in
+that order, parameter by parameter. A radius may be derived from a measured
+luminosity and $T_{\rm eff}$ through the Stefan--Boltzmann law with propagated
+errors, but no radius or mass is ever estimated from scaling relations.
+Every host receives a quality flag: \texttt{isochrone}; \texttt{catalog} ($R_\star$,
+$M_\star$ and errors from catalogues); \texttt{partial} (no mass, or no
+uncertainties); or \texttt{missing}. \todo{Report the number of hosts in each
+class.}
+
+% -----------------------------------------------------------------------------
+\subsection{Ephemerides and additional signals}
+Each catalogue epoch (BJD$_{\rm TDB}$) is converted to BTJD
+($=\mathrm{BJD_{TDB}}-2\,457\,000$) on ingestion. A Savitzky--Golay-flattened
+copy of the light curve, with every known transit masked over $\pm1.5\,T_{14}$
+and a filter window of at least $3\,T_{14}$, is used only for transit least
+squares \citep[TLS;][]{hipke2019} and for the secondary-eclipse test. TLS refines
+the catalogue period within $\pm\max(0.002P,\,5\sigma_P)$; the SDE of such a
+narrow window is not a significance and is not used. The refined transits are
+then masked and the light curve, binned to 10~min, is searched over TLS's
+optimal frequency grid \citep{ofir2014} with an oversampling factor of 3 for
+periods up to half the baseline. Further signals are accepted when their
+broad-search SDE is at least 9, which corresponds to a false-alarm probability
+of about $10^{-4}$ for white noise \citep{hipke2019}. The best alias among
+$P\times\{\tfrac13,\tfrac12,1,2,3\}$ is chosen by TLS SNR on the unbinned data.
+
+% -----------------------------------------------------------------------------
+\subsection{Light-curve model}
+\label{sec:model}
+\paragraph*{Data.} The fit uses the un-flattened PDCSAP flux. Each sector is
+normalised by its out-of-transit median, upward outliers are clipped at
+$5\sigma$ (downward points never), and only cadences within
+$\max(3\,T_{14},\,0.3\,{\rm d})$ of a predicted transit of any signal are kept.
+Typically 10--30~per~cent of the cadences remain. \todo{Report the
+distribution over the sample.}
+
+\paragraph*{Model.} In parts per thousand,
+\begin{equation}
+y_i = 10^3\sum_{p}\lambda_p(t_i) + \mu_{s(i)} + \epsilon_{\rm GP}(t_i) + \epsilon_i,\qquad
+\epsilon_i\sim\mathcal{N}\!\left(0,\ \sigma_i^2 + s_{s(i)}^2\right),
+\end{equation}
+where $\lambda_p$ is the quadratically limb-darkened transit of signal $p$
+\citep{agol2020,foremanmackey2021}, supersampled for exposures longer than
+200~s; $\mu_s$ and $s_s$ are a flux offset and a jitter for each sector $s$;
+and $\epsilon_{\rm GP}$ is a Gaussian process with a stochastically driven,
+critically damped harmonic-oscillator kernel ($Q=1/\sqrt2$) evaluated with
+\textsc{celerite2} \citep{foremanmackey2017,foremanmackey2018}. To keep the
+GP from absorbing the transit, its characteristic time-scale $\rho_{\rm GP}$
+is bounded below by $1.5$ times the longest $T_{14}$.
+
+\paragraph*{Parameters.} For each signal we sample $P$, a reference epoch $t_0$
+near the middle of the data, $\ln k$ with $k=R_p/R_\star$, and
+$b=b'(1+k)$ with $b'\sim\mathcal{U}(0,1)$. Limb darkening uses the $(q_1,q_2)$
+parameterisation of \citet{kipping2013}. For a single signal we sample the
+total duration $T_{14}$ and compute, for a circular orbit
+\citep{seager2003,kipping2010},
+\begin{equation}
+\frac{a}{R_\star} = \left[b^2 + \frac{(1+k)^2-b^2}{\sin^2(\pi\,T_{14}\,g/P)}\right]^{1/2},
+\qquad \rho_\star^{\rm tr} = \frac{3\pi}{GP^2}\left(\frac{a}{R_\star}\right)^3,
+\label{eq:aRs}
+\end{equation}
+where $g=(1+e\sin\omega)/\sqrt{1-e^2}$ equals 1 for circular orbits
+\citep{dawson2012}. The isochrone density enters as a split-normal prior term on
+$\rho_\star^{\rm tr}$. With several signals a single $\ln\rho_\star$ is
+sampled and shared, so the orbits are consistent with one star. In the
+eccentric option, $(\sqrt e\cos\omega,\sqrt e\sin\omega)$ is sampled on the
+unit disc with the Beta(0.867, 3.03) prior of \citet{kipping2013b}.
+Table~\ref{tab:priors} lists all priors.
+
+\begin{table}
+\centering
+\caption{Priors of the transit + GP model. $\mathcal{U}$: uniform; $\mathcal{N}$:
+normal; $\mathcal{TN}$: truncated normal; $\tau$ is the catalogue or TLS $T_{14}$
+and $n$ the number of orbits in the baseline.}
+\label{tab:priors}
+\begin{tabular}{ll}
+\hline
+Parameter & Prior \\
+\hline
+$P$ (d) & $\mathcal{N}(P_{\rm TLS},\ 0.25\,\tau/n)$ \\
+$t_0$ (BTJD) & $\mathcal{N}(t_{0,\rm TLS},\ 0.25\,\tau)$ \\
+$\ln k$ & $\mathcal{U}(\ln 0.005,\ \ln 0.5)$ \\
+$b/(1+k)$ & $\mathcal{U}(0,1)$ \\
+$\ln T_{14}$ & $\mathcal{U}(\ln 0.25\tau,\ \ln\min(4\tau, 0.45P))$ \\
+$q_1,\ q_2$ & $\mathcal{U}(0,1)$ \\
+$\rho_\star^{\rm tr}$ & split normal (isochrone/catalogue) \\
+$\mu_s$ (ppt) & $\mathcal{N}(0,10)$ \\
+$\ln s_s$ & $\mathcal{N}(\ln 0.1\,\tilde\sigma_s,\ 2)$ \\
+$\ln\sigma_{\rm GP}$ & $\mathcal{N}(\ln 0.5\,\sigma_y,\ 2)$ \\
+$\ln\rho_{\rm GP}$ (d) & $\mathcal{TN}(\ln\max(4.5\tau,1),\ 1.5;\ \ln\max(1.5\tau,0.05),\ \ln 50)$ \\
+$e$ (optional) & Beta(0.867, 3.03) \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph*{Sampling.} We find the maximum a posteriori solution in three
+stages (noise parameters; ephemeris and shape; all parameters) starting from
+the TLS solution. We then run four NUTS chains \citep{hoffman2014} in
+\textsc{PyMC} \citep{abrilpla2023} with a dense mass matrix, 1500 tuning and
+1500 retained draws each, and target acceptance 0.95. A fit counts as
+converged when all sampled parameters have rank-normalised $\hat R\le1.01$ and
+bulk ESS $\ge400$ \citep{vehtari2021}; divergences are reported. Per-cadence
+model curves are not stored for every draw. They are recomputed for 200
+thinned draws after sampling, which keeps memory independent of the chain
+length.
+
+\paragraph*{Derived quantities.} From the posterior we compute
+$R_p=kR_\star$, $a=(a/R_\star)R_\star$, the insolation, and
+$T_{\rm eq}=T_{\rm eff}(2a/R_\star)^{-1/2}$ (zero albedo, full
+redistribution). $R_\star$ is propagated as a split normal.
+
+% -----------------------------------------------------------------------------
+\subsection{Vetting tests}
+\label{sec:vetting}
+\paragraph*{Odd/even depths.} The posterior-median transit shape is fitted, by
+linear least squares in amplitude only, separately to the odd- and
+even-numbered transits of the detrended light curve, with the other signals
+removed. The statistic is the amplitude difference in units of its
+uncertainty.
+
+\paragraph*{Secondary eclipse.} A box of width $T_{14}$ is scanned in orbital
+phase over the flattened light curve, with all transits masked. We report the
+depth at phase 0.5 and the most significant dip between phases 0.2 and 0.8.
+The phase-0.5 depth is compared with the largest occultation a planet could
+produce: the thermal emission of a zero-albedo dayside without heat
+redistribution plus reflection with geometric albedo 0.5, evaluated at
+0.8~$\mu$m.
+
+\paragraph*{Shape and stellar density.} The grazing probability is
+$\Pr(b>1-k)$ under the posterior. Above 0.5, $k$ and hence $R_p$ are
+degenerate with $b$, and we also report the radius conditioned on a full
+transit. Because the stellar density enters the fit as a prior,
+the light-curve-only density is recovered by importance reweighting, i.e. by
+dividing that prior out. The density test is then
+\begin{equation}
+z_\rho = \frac{\rho_\star^{\rm LC} - \rho_\star^{\rm iso}}{\sqrt{\sigma_{\rm LC}^2+\sigma_{\rm iso}^2}}.
+\label{eq:zrho}
+\end{equation}
+When the reweighted sample is too small (effective size $<100$) the prior
+dominates; we then quote the posterior value, which gives a lower bound on the
+tension. A large $|z_\rho|$ indicates an eccentric orbit \citep{dawson2012}, a
+misclassified host, or a transit on another star.
+
+\paragraph*{Gaia host binarity.} We flag hosts with RUWE~$>1.4$
+\citep{lindegren2021,belokurov2020}, a DR3 non-single-star solution, or
+\texttt{ipd\_frac\_multi\_peak}~$>2$~per~cent (a resolved second peak in the
+image windows).
+
+\paragraph*{Gaia blends.} For each Gaia neighbour within two TESS pixels
+(42~arcsec), the eclipse depth it would need to produce the observed
+signal is $\delta_n=\delta_{\rm obs}F_\star/F_n$, where the fluxes are in the
+TESS band, derived from Gaia photometry. Neighbours with $\delta_n\le1$
+cannot be excluded on photometric grounds; those with $\delta_n\le0.5$ are
+counted as plausible blends.
+
+\subsection{Provisional disposition}
+\label{sec:class}
+The tests are combined into a transparent, rule-based disposition. The first
+matching rule applies:
+\textbf{undetermined} if the sampler did not converge;
+\textbf{EB-like} if the odd/even difference exceeds $3\sigma$, the occultation
+exceeds the planetary maximum by more than $3\sigma$, or a full transit implies
+$R_p>25\,R_\oplus$;
+\textbf{V-shaped} if $\Pr({\rm grazing})>0.5$;
+\textbf{blend-possible} if at least one Gaia neighbour is a plausible blend;
+\textbf{planet-like} otherwise.
+Host binarity, $|z_\rho|>3$ and provisional stellar parameters are recorded as
+separate flags. These rules are not calibrated. Section~\ref{sec:validation}
+describes how they will be calibrated against TFOPWG dispositions of
+confirmed planets and false positives.

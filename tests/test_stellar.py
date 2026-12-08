@@ -25,10 +25,13 @@ def test_characterize_star_without_gaia_data(mock_query_vizier, mock_query_simba
     assert stellar["teff"] == 5900.0
     assert stellar["logg"] == 4.4
     assert stellar["feh"] == 0.1
-    assert stellar["m_star"] is not None
+    # v2: no mass is invented when the catalogues have none
+    assert stellar["m_star"] is None
+    assert stellar["rho_star"] is None
+    assert stellar["stellar_quality"] == "partial"
 
 
 def test_characterize_star_gaia_only_fallback() -> None:
     stellar = characterize_star({"r_star": 1.0, "teff": 5800, "feh": 0.0}, method="gaia_only")
-    assert stellar["method"] == "gaia_only"
+    assert stellar["method"] == "catalog"
     assert stellar["r_star"] == 1.0

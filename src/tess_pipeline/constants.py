@@ -13,7 +13,7 @@ from __future__ import annotations
 DEFAULT_AUTHOR: str = "SPOC"
 DEFAULT_CADENCE: int = 120          # seconds (2-minute short cadence)
 DEFAULT_ALL_SECTORS: bool = True
-DEFAULT_QUALITY_BITMASK: str = "default"
+DEFAULT_QUALITY_BITMASK: str = "default"   # lightkurve: default | hard | hardest
 
 # ─── Preprocessing ───────────────────────────────────────────────────────────
 
@@ -30,10 +30,11 @@ DEFAULT_PERIOD_MIN: float = 0.5     # days
 DEFAULT_PERIOD_MAX: float = 100.0   # days
 DEFAULT_DURATION_GRID_STEP: float = 1.05
 DEFAULT_MAX_PLANETS: int = 1
+DEFAULT_SDE_THRESHOLD: float = 9.0  # blind-search acceptance (Hippke & Heller 2019)
 
 # ─── Stellar characterization ────────────────────────────────────────────────
 
-DEFAULT_STELLAR_METHOD: str = "gaia_only"      # VizieR (TIC v8.2) > Gaia DR3 > SIMBAD
+DEFAULT_STELLAR_METHOD: str = "auto"   # isochrone if grid installed, else TIC v8.2 > Gaia DR3 > SIMBAD
 
 # ─── Inference ───────────────────────────────────────────────────────────────
 
@@ -43,6 +44,10 @@ DEFAULT_DRAWS: int = 1500
 DEFAULT_TUNE: int = 1000
 DEFAULT_TARGET_ACCEPT: float = 0.95
 DEFAULT_GP_KERNEL: str = "SHO"      # or "Matern32"
+DEFAULT_WINDOW_T14: float = 3.0     # fit window half-width in units of T14
+DEFAULT_WINDOW_MIN_D: float = 0.3   # ... but at least this many days
+DEFAULT_ECCENTRIC: bool = False     # fit (sqrt(e)cos w, sqrt(e)sin w)
+DEFAULT_PPC_DRAWS: int = 200        # posterior draws used for model curves
 
 # ─── Limb darkening ──────────────────────────────────────────────────────────
 

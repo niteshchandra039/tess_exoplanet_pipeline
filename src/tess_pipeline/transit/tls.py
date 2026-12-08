@@ -110,157 +110,122 @@ def run_tls(
     period_min: float = 0.5,
     period_max: float = 100.0,
     stellar: dict[str, Any] | None = None,
-    oversampling_factor: int | None = None,
+    oversampling_factor: int = 3,
     duration_grid_step: float = 1.1,
-    coarse_search: bool = False,
+    n_transits_min: int = 2,
+    use_threads: int | None = None,
 ) -> dict[str, Any]:
     """
     Run Transit Least Squares on *lc*.
 
-    Parameters
-    ----------
-    lc : lightkurve.LightCurve
-        Preprocessed light curve (normalised flux ≈ 1).
-    period_min, period_max : float
-        Search range in days.
-    stellar : dict | None
-        Stellar parameters; provides R★ and M★ priors for TLS templates.
-    coarse_search : bool
-        If True, search exactly 500 periods (highly optimized broad pass).
+    The period grid is TLS's own optimal-frequency grid (Ofir 2014) with the
+    given oversampling factor. A narrow range (< 0.5 d) is a *refinement*:
+    the grid is made dense enough to resolve the peak, and the SDE/FAP of a
+    narrow window are not significance measures (``search_window="narrow"``).
 
     Returns
     -------
-    dict with keys:
-        period (float), epoch (float), duration_hr (float),
-        depth (float), sde (float), snr (float), _raw (TLS result object)
+    dict with period, epoch (BTJD), duration_hr, depth (fractional), sde, snr,
+    fap (TLS bootstrap calibration; broad search only), odd_even_mismatch,
+    transit_count, search_window and _raw (the TLS result object).
     """
     try:
-        from transitleastsquares import transitleastsquares, catalog_info
+        from transitleastsquares import transitleastsquares
     except ImportError as exc:
         raise PeriodSearchError(
             "transitleastsquares is required for TLS search. "
             "Install with: pip install transitleastsquares"
         ) from exc
 
+    import os
+
     import numpy as np
 
     time = np.asarray(lc.time.value, dtype=float)
     flux = np.asarray(lc.flux.value, dtype=float)
     flux_err = np.asarray(lc.flux_err.value, dtype=float) if lc.flux_err is not None else None
+    good = np.isfinite(time) & np.isfinite(flux)
+    if flux_err is not None:
+        good &= np.isfinite(flux_err) & (flux_err > 0)
+        flux_err = flux_err[good]
+    time, flux = time[good], flux[good]
 
-    # ── Build kwargs for TLS ──────────────────────────────────────────────────
-    tls_kwargs: dict[str, Any] = {
+    narrow = (period_max - period_min) < 0.5
+    kwargs: dict[str, Any] = {
         "period_min": period_min,
         "period_max": period_max,
         "duration_grid_step": duration_grid_step,
+        "use_threads": use_threads or os.cpu_count() or 1,
+        "show_progress_bar": False,
     }
-
-    is_narrow = False
-    if coarse_search:
-        # Create a custom coarse search grid with exactly 500 log-spaced periods
-        tls_kwargs["period_grid"] = np.geomspace(period_min, period_max, num=500)
-        # Still enforce minimum transits
-        tls_kwargs["n_transits_min"] = 2
+    if narrow:
+        span = float(time.max() - time.min())
+        p_mid = 0.5 * (period_min + period_max)
+        half_w = 0.5 * (period_max - period_min)
+        kwargs["oversampling_factor"] = int(np.clip(1.5 * p_mid**2 / (half_w * max(1.0, span)), 3, 300))
     else:
-        is_narrow = (period_max - period_min) < 0.5
-        if is_narrow:
-            # Narrow search (archive period refinement): compute dense grid
-            time_span = float(np.max(time) - np.min(time))
-            p_mid = 0.5 * (period_min + period_max)
-            half_w = 0.5 * (period_max - period_min)
-            required_osf = int(1.5 * (p_mid ** 2) / (half_w * max(1.0, time_span)))
-            tls_kwargs["oversampling_factor"] = max(3, min(300, required_osf))
-        else:
-            # Broad search (fallback): osf=1 = minimum period resolution
-            tls_kwargs["oversampling_factor"] = oversampling_factor if oversampling_factor is not None else 1
-            tls_kwargs["n_transits_min"] = 2
-
-    log.debug("TLS search mode: %s (osf=%s, dur_step=%.2f)",
-              "narrow" if is_narrow else "broad",
-              tls_kwargs.get("oversampling_factor"), duration_grid_step)
+        kwargs["oversampling_factor"] = oversampling_factor
+        kwargs["n_transits_min"] = n_transits_min
 
     if stellar is not None:
-        r_star = stellar.get("r_star")
-        m_star = stellar.get("m_star")
-        r_star_err = stellar.get("r_star_err")
-        m_star_err = stellar.get("m_star_err")
-        if r_star is not None:
-            tls_kwargs["R_star"] = r_star
-            tls_kwargs["R_star_min"] = max(0.01, r_star - 3 * (r_star_err or 0.1))
-            tls_kwargs["R_star_max"] = r_star + 3 * (r_star_err or 0.1)
-        if m_star is not None:
-            tls_kwargs["M_star"] = m_star
-            tls_kwargs["M_star_min"] = max(0.01, m_star - 3 * (m_star_err or 0.1))
-            tls_kwargs["M_star_max"] = m_star + 3 * (m_star_err or 0.1)
-
-    log.debug("TLS kwargs: %s", {k: v for k, v in tls_kwargs.items() if "_raw" not in k})
-
-    original_period_grid = None
-    if coarse_search:
-        import transitleastsquares.main as tls_main
-        original_period_grid = tls_main.period_grid
-
-        def mock_period_grid(*args, **kwargs):
-            p_min = kwargs.get("period_min", period_min)
-            p_max = kwargs.get("period_max", period_max)
-            return np.geomspace(p_min, p_max, num=500)
-
-        tls_main.period_grid = mock_period_grid
+        for key, tls_key in (("r_star", "R_star"), ("m_star", "M_star")):
+            val, err = stellar.get(key), stellar.get(f"{key}_err")
+            if val:
+                width = 3 * (err if err else 0.3 * val)
+                kwargs[tls_key] = val
+                kwargs[f"{tls_key}_min"] = max(0.05, val - width)
+                kwargs[f"{tls_key}_max"] = val + width
 
     original_final_T0_fit = None
     try:
-        # Override the transitleastsquares default behavior which silently ignores 
-        # narrow period ranges and falls back to a full search grid when the number of 
-        # period points is small (< 100).
-        import transitleastsquares.tls_constants as tls_constants
-        tls_constants.MINIMUM_PERIOD_GRID_SIZE = 0
-
-        # Monkeypatch the extremely slow final_T0_fit with our optimized coarse-to-fine search
-        # We must patch both stats (where it is defined) and main (where it is imported/used)
-        import transitleastsquares.stats as tls_stats
+        # TLS ignores very narrow ranges (< MINIMUM_PERIOD_GRID_SIZE points) and
+        # silently searches the full range instead; allow narrow refinement.
         import transitleastsquares.main as tls_main
+        import transitleastsquares.stats as tls_stats
+        import transitleastsquares.tls_constants as tls_constants
+
+        tls_constants.MINIMUM_PERIOD_GRID_SIZE = 0
+        # Coarse-to-fine T0 fit: same estimator, far fewer evaluations on long baselines.
         original_final_T0_fit = tls_stats.final_T0_fit
         tls_stats.final_T0_fit = optimized_final_T0_fit
         tls_main.final_T0_fit = optimized_final_T0_fit
 
-        # Remove period_grid from kwargs if present to prevent TLS warning
-        power_kwargs = tls_kwargs.copy()
-        power_kwargs.pop("period_grid", None)
-
         model = transitleastsquares(time, flux, flux_err)
-        results = model.power(**power_kwargs)
-    except Exception as exc:
+        results = model.power(**kwargs)
+    except Exception as exc:  # noqa: BLE001
         raise PeriodSearchError(f"TLS failed: {exc}") from exc
     finally:
         if original_final_T0_fit is not None:
-            import transitleastsquares.stats as tls_stats
             import transitleastsquares.main as tls_main
+            import transitleastsquares.stats as tls_stats
+
             tls_stats.final_T0_fit = original_final_T0_fit
             tls_main.final_T0_fit = original_final_T0_fit
-        if original_period_grid is not None:
-            import transitleastsquares.main as tls_main
-            tls_main.period_grid = original_period_grid
 
-    period = float(results.period)
-    epoch = float(results.T0)
-    duration_hr = float(results.duration) * 24.0   # days → hours
-    depth = float(results.depth)
-    if depth > 0.5:
-        depth = 1.0 - depth
-    sde = float(results.SDE)
-    snr = float(results.snr)
+    def _f(x):
+        try:
+            v = float(x)
+            return v if np.isfinite(v) else None
+        except (TypeError, ValueError):
+            return None
 
-    log.info(
-        "TLS: period=%.6f d, epoch=%.4f, duration=%.2f h, depth=%.6f, SDE=%.2f",
-        period, epoch, duration_hr, depth, sde,
-    )
-
-    return {
-        "period": period,
-        "epoch": epoch,
-        "duration_hr": duration_hr,
+    depth = _f(results.depth)
+    if depth is not None:
+        depth = 1.0 - depth  # TLS reports the in-transit flux level
+    out = {
+        "period": float(results.period),
+        "epoch": float(results.T0),
+        "duration_hr": float(results.duration) * 24.0,
         "depth": depth,
-        "sde": sde,
-        "snr": snr,
+        "sde": _f(results.SDE),
+        "snr": _f(results.snr),
+        "fap": None if narrow else _f(getattr(results, "FAP", None)),
+        "odd_even_mismatch": _f(getattr(results, "odd_even_mismatch", None)),
+        "transit_count": int(getattr(results, "distinct_transit_count", 0) or 0),
+        "search_window": "narrow" if narrow else "broad",
         "_raw": results,
     }
+    log.info("TLS (%s): P=%.6f d, T0=%.4f, T14=%.2f h, depth=%s, SDE=%s, SNR=%s",
+             out["search_window"], out["period"], out["epoch"], out["duration_hr"],
+             depth, out["sde"], out["snr"])
+    return out

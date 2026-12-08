@@ -12,10 +12,6 @@ if TYPE_CHECKING:
 
 log = get_logger(__name__)
 
-# Minimum Bayesian existence probability required for a secondary planet candidate
-# before launching a multi-planet MCMC fit.  Candidates below this threshold are
-# skipped to avoid wasting compute on low-confidence detections.
-MULTI_PLANET_PROBABILITY_THRESHOLD: float = 0.75
 
 
 class InferenceStage:
@@ -37,140 +33,46 @@ class InferenceStage:
             from tess_pipeline.inference.deps import check_inference_installed
 
             check_inference_installed()
+            from tess_pipeline.data.windows import build_fit_data
+            from tess_pipeline.inference.transit_model import run_transit_fit
 
-            log.info("Running Bayesian transit fit (exoplanet + PyMC)")
-            from tess_pipeline.inference.bayesian import run_bayesian_fit
+            detections = self.results.metadata.get("detections", []) or [self.results.detection]
+            fit_dets = [d for d in detections
+                        if d.get("source") in ("toi-refined", "toi-ephemeris", "override")
+                        or (d.get("sde") or 0.0) >= cfg.sde_threshold]
+            skipped = len(detections) - len(fit_dets)
+            if skipped:
+                log.info("Not fitting %d blind detection(s) below SDE %.1f", skipped, cfg.sde_threshold)
+            ephems = [{"period": d["period"], "epoch": d["epoch"], "duration_hr": d.get("duration_hr"),
+                       "depth": d.get("depth")} for d in fit_dets]
 
-            detections = self.results.metadata.get("detections", [])
-
-            # ── Multi-planet probability gate ──────────────────────────────
-            # Before committing to an expensive multi-planet MCMC run, estimate
-            # the existence probability for the second candidate using its SDE/SNR.
-            # A sigmoid calibration (consistent with the BIC comparison block below)
-            # gives a rough probability: p ≈ 1 / (1 + exp(-0.5 * (SDE - 7))).
-            run_multi = False
-            if len(detections) >= 2:
-                import math as _math
-                second_det = detections[1]
-                sde2 = second_det.get("sde") or second_det.get("snr") or 0.0
-                # Sigmoid calibration: SDE=7 → ~50%, SDE=9 → ~73%, SDE=11 → ~88%
-                p2 = 1.0 / (1.0 + _math.exp(-0.5 * (float(sde2) - 7.0)))
-                if p2 > MULTI_PLANET_PROBABILITY_THRESHOLD:
-                    run_multi = True
-                    log.info(
-                        "Second candidate probability (%.1f%%) exceeds %.0f%% threshold. "
-                        "Proceeding with multi-planet MCMC fit.",
-                        p2 * 100.0, MULTI_PLANET_PROBABILITY_THRESHOLD * 100.0,
-                    )
-                else:
-                    log.info(
-                        "Second candidate probability (%.1f%%) is below %.0f%% threshold. "
-                        "Skipping multi-planet MCMC fit and proceeding with 1-planet model.",
-                        p2 * 100.0, MULTI_PLANET_PROBABILITY_THRESHOLD * 100.0,
-                    )
-                    # Record the skipped candidates' probabilities and verdicts in metadata
-                    for d_idx in range(1, len(self.results.metadata["detections"])):
-                        det_skip = self.results.metadata["detections"][d_idx]
-                        sde_skip = det_skip.get("sde") or det_skip.get("snr") or 0.0
-                        p_skip = 1.0 / (1.0 + _math.exp(-0.5 * (float(sde_skip) - 7.0)))
-                        det_skip["existence_probability_bayesian"] = p_skip
-                        det_skip["bayesian_confidence"] = "Not Justified"
-
-                    # Trim detections to only the first planet for the rest of this run
-                    detections = detections[:1]
-
-            # If we have multiple planets, first fit the 1-planet model to compute BIC comparison
-            bic1 = None
-            if run_multi:
-                log.info("Multiple planets detected (%d). Running 1-planet model fit for comparison...", len(detections))
-                try:
-                    trace1, _ = run_bayesian_fit(
-                        lc,
-                        period=period,
-                        epoch=self.results.detection.get("epoch"),
-                        stellar=stellar,
-                        chains=cfg.chains,
-                        draws=cfg.draws,
-                        tune=cfg.tune,
-                        target_accept=cfg.target_accept,
-                        gp_kernel=cfg.gp_kernel,
-                        detections=self.results.metadata["detections"][:1],  # fit only first planet
-                        fit_duration=cfg.fit_duration,
-                    )
-                    from tess_pipeline.inference.bayesian import calculate_bic
-                    bic1 = calculate_bic(trace1, n_planets=1)
-                    log.info("1-planet model BIC: %.2f", bic1)
-                except Exception as exc:
-                    log.warning("Could not fit 1-planet model for BIC comparison: %s", exc)
-                    bic1 = None
-
-            # Fit the final model (multi-planet if threshold passed, else 1-planet)
-            posterior, model_outputs = run_bayesian_fit(
-                lc,
-                period=period,
-                epoch=self.results.detection.get("epoch"),
-                stellar=stellar,
-                chains=cfg.chains,
-                draws=cfg.draws,
-                tune=cfg.tune,
-                target_accept=cfg.target_accept,
-                gp_kernel=cfg.gp_kernel,
-                detections=detections,
-                fit_duration=cfg.fit_duration,
+            collection = self.results.lightcurve_collection
+            if collection is None:
+                log.warning("Per-sector PDCSAP light curves unavailable; fitting the flattened light curve")
+                collection = [lc]
+            data = build_fit_data(collection, ephems, window_t14=cfg.window_t14,
+                                  window_min_days=cfg.window_min_days)
+            posterior, model_outputs = run_transit_fit(
+                data, ephems, stellar,
+                chains=cfg.chains, draws=cfg.draws, tune=cfg.tune,
+                target_accept=cfg.target_accept, eccentric=cfg.eccentric,
+                gp_kernel=cfg.gp_kernel, ppc_draws=cfg.ppc_draws,
+                window_half=max(max(cfg.window_t14 * (e.get("duration_hr") or 3.0) / 24.0,
+                                    cfg.window_min_days) for e in ephems),
             )
             self.results.posterior = posterior
             self.results.model = model_outputs
-
-            # Compute model comparison statistics if we ran a true multi-planet fit
-            all_detections = self.results.metadata.get("detections", [])
-            if run_multi and len(all_detections) >= 2:
-                if bic1 is not None:
-                    try:
-                        from tess_pipeline.inference.bayesian import calculate_bic
-                        import numpy as np
-
-                        bic_multi = calculate_bic(posterior, n_planets=len(detections))
-                        delta_bic = bic_multi - bic1
-                        prob_multi = float(1.0 / (1.0 + np.exp(delta_bic / 2.0)))
-                        
-                        bic_comp = {
-                            "bic_1planet": bic1,
-                            "bic_multiplanet": bic_multi,
-                            "delta_bic": delta_bic,
-                            "probability_multiplanet": prob_multi,
-                        }
-                        self.results.metadata["model_comparison"] = bic_comp
-                        log.info(
-                            "Model comparison: BIC(1p)=%.2f, BIC(%dp)=%.2f, delta=%.2f, prob=%.2f%%",
-                            bic1, len(detections), bic_multi, delta_bic, prob_multi * 100.0
-                        )
-                        
-                        # Update detections metadata with probabilities
-                        for idx, det in enumerate(self.results.metadata["detections"]):
-                            if idx == 0:
-                                det["existence_probability_bayesian"] = 1.0
-                                det["bayesian_confidence"] = "Confirmed"
-                            else:
-                                det["existence_probability_bayesian"] = prob_multi
-                                if delta_bic < -10:
-                                    det["bayesian_confidence"] = "Very Strong"
-                                elif delta_bic < -6:
-                                    det["bayesian_confidence"] = "Strong"
-                                elif delta_bic < -2:
-                                    det["bayesian_confidence"] = "Positive"
-                                elif delta_bic < 0:
-                                    det["bayesian_confidence"] = "Weak"
-                                else:
-                                    det["bayesian_confidence"] = "Not Justified"
-                    except Exception as exc:
-                        log.warning("Could not calculate model comparison: %s", exc)
-            else:
-                # 1-planet defaults (either single detection or threshold not met)
-                if len(all_detections) >= 1:
-                    det = all_detections[0]
-                    det["existence_probability_bayesian"] = 1.0
-                    det["bayesian_confidence"] = "Confirmed"
-
+            self.results.metadata["fit"] = {
+                "model": "v2 transit+GP on PDCSAP transit windows",
+                "n_planets": len(ephems),
+                "n_cadences_fit": int(len(data)),
+                "n_cadences_total": int(data.n_total),
+                "sectors": list(data.sectors),
+                "eccentric": cfg.eccentric,
+                "density_prior": bool(stellar and stellar.get("rho_star") and stellar.get("rho_star_err")),
+                "window_t14": cfg.window_t14,
+                "window_min_days": cfg.window_min_days,
+            }
             return posterior
 
         if cfg.inference and cfg.inference_backend == "batman_only":
