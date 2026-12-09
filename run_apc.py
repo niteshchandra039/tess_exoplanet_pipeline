@@ -8,7 +8,8 @@ All APCs, one after another (resumable)::
 
     python run_apc.py --out output_v2
 
-One target per PBS array element (``qsub -J 0-480 pbs_query/run_apc_array.pbs``)::
+One target per PBS array element (``qsub -J 0-479 pbs_query/run_apc_array.pbs``;
+--index counts unique TIC IDs, not rows of the APC list)::
 
     python run_apc.py --out output_v2 --index $PBS_ARRAY_INDEX
 
@@ -86,7 +87,8 @@ def main() -> int:
     ap.add_argument("--mode", choices=MODES, default="science")
     ap.add_argument("--sectors", default="all")
     ap.add_argument("--eccentric", action="store_true")
-    ap.add_argument("--index", type=int, help="run only this row of the APC list (job arrays)")
+    ap.add_argument("--index", type=int,
+                    help="run only the N-th unique TIC of the APC list, 0-based (job arrays)")
     ap.add_argument("--tic", type=int, nargs="*", help="run only these TIC IDs")
     ap.add_argument("--force", action="store_true", help="re-run targets that already have DONE.json")
     args = ap.parse_args()
@@ -96,6 +98,9 @@ def main() -> int:
     if args.tic:
         tics = args.tic
     elif args.index is not None:
+        if not 0 <= args.index < len(tics):
+            print(f"--index {args.index} out of range: {len(tics)} unique TICs (valid 0..{len(tics) - 1})")
+            return 2
         tics = [tics[args.index]]
 
     n_ok = 0

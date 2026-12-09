@@ -68,6 +68,34 @@ def parse_logs(paths: list[str]) -> dict[int, dict[str, float]]:
     return out
 
 
+def _toi_str(x) -> str | None:
+    try:
+        return f"{float(x):.2f}"
+    except (TypeError, ValueError):
+        return None
+
+
+def match_planet(m: dict, toi: str | None, period: float | None) -> tuple[int | None, str]:
+    """Index of the fitted signal that is APC *toi* (audit SCI-002: never assume index 0).
+
+    Order of evidence: TOI recorded by the vetting stage, TOI recorded on the detection,
+    then (v1 outputs, which store no TOI) the unique fitted period within 1 per cent of the
+    catalogue period. Returns (index, method); index is None if nothing matches.
+    """
+    planets = m.get("planets") or []
+    for key, items in (("vetting", (m.get("vetting") or {}).get("planets") or []),
+                       ("detection", (m.get("metadata") or {}).get("detections") or [])):
+        field = "toi" if key == "vetting" else "catalogue_toi"
+        hits = [i for i, it in enumerate(items) if isinstance(it, dict) and _toi_str(it.get(field)) == toi]
+        if toi and len(hits) == 1 and hits[0] < len(planets):
+            return hits[0], key
+    if period and planets:
+        hits = [i for i, p in enumerate(planets) if p.get("period") and abs(p["period"] / period - 1) < 0.01]
+        if len(hits) == 1:
+            return hits[0], "period"
+    return None, "no_match"
+
+
 def collect(run_dir: Path, apc_csv: Path, log_paths: list[str]) -> pd.DataFrame:
     apc = pd.read_csv(apc_csv)
     timings = parse_logs(log_paths)
@@ -75,83 +103,97 @@ def collect(run_dir: Path, apc_csv: Path, log_paths: list[str]) -> pd.DataFrame:
     for d in sorted(run_dir.glob("TIC *")):
         tic = int(d.name.split()[-1])
         a = apc[apc.tid == tic]
-        r: dict = {"tic": tic}
-        if len(a):
-            a0 = a.iloc[0]
-            r.update(
-                toi=f"{a0.toi:.2f}",
-                tmag=a0.st_tmag,
-                P_toi=a0.pl_orbper,
-                depth_toi_ppm=a0.pl_trandep,
-                dur_toi_hr=a0.pl_trandurh,
-                rp_toi=a0.pl_rade,
-            )
-        r.update(timings.get(tic, {}))
-        meta = list(d.glob("*_metadata.json"))
-        if not meta:
-            r["status"] = "failed"
-            rows.append(r)
-            continue
-        m = json.loads(meta[0].read_text())
-        r["status"] = "ok"
-        sectors = m["metadata"].get("sectors_used") or []
-        r["sectors"] = f"{min(sectors)}-{max(sectors)}" if len(sectors) > 1 else str(sectors[0])
-        r["n_sectors"] = len(sectors)
-        det = _strip_det(m.get("detection") or {})
-        r["tls_depth_ppm"] = 1e6 * det.get("depth", float("nan"))
-        r["tls_dur_hr"] = det.get("duration_hr")
-        r["tls_snr"] = det.get("snr")
-        r["det_note"] = det.get("note")
-        p = (m.get("planets") or [{}])[0]
-        for k in ("rp_r_star", "b", "period", "t0", "rho_star", "a_r_star",
-                  "t14_hr", "rp_earth", "a_au", "t_eq"):
-            r[k] = p.get(k)
-            r[k + "_lo"] = p.get(k) - p.get(k + "_16") if p.get(k) is not None else None
-            r[k + "_hi"] = p.get(k + "_84") - p.get(k) if p.get(k) is not None else None
-        s = m["stellar"]
-        for k in ("teff", "r_star", "r_star_err", "m_star", "m_star_err",
-                  "rho_star", "rho_star_err", "logg"):
-            r["st_" + k] = s.get(k)
-        # v2 products: vetting, Gaia, stellar quality, fit bookkeeping
-        vet = (m.get("vetting") or {}).get("planets") or []
-        if vet:
-            v0 = vet[0]
-            r["disposition"] = v0.get("disposition")
-            r["disposition_reasons"] = "; ".join(v0.get("disposition_reasons") or [])
-            r["vet_flags"] = ",".join(v0.get("flags") or [])
-            r["p_grazing"] = v0.get("p_grazing")
-            r["z_rho_v2"] = v0.get("z_rho")
-            r["rho_test"] = v0.get("rho_test")
-            r["odd_even_sigma"] = v0.get("odd_even_sigma")
-            sec = v0.get("secondary") or {}
-            r["sec_depth_ppm"] = sec.get("depth_ppm_phase05")
-            r["sec_err_ppm"] = sec.get("depth_err_ppm")
-            r["sec_max_planet_ppm"] = v0.get("max_planet_occultation_ppm")
-            r["n_viable_blends"] = (v0.get("blend") or {}).get("n_viable_blends")
-            r["depth_model_ppm"] = v0.get("depth_ppm")
-            r["rp_earth_full"] = v0.get("rp_earth_full")
-        g = m.get("gaia") or {}
-        r["ruwe"] = g.get("ruwe")
-        r["gaia_source_id"] = g.get("source_id")
-        r["stellar_quality"] = (m.get("stellar") or {}).get("stellar_quality")
-        fit = (m.get("metadata") or {}).get("fit") or {}
-        r["pipeline"] = "v2" if fit else "v1"
-        if fit:
-            r["n_cadences_total"] = fit.get("n_cadences_total")
-
-        dg = m.get("diagnostics") or {}
-        rh = {k: v for k, v in (dg.get("rhat_dict") or {}).items() if not k.startswith("lc_pred")}
-        es = {k: v for k, v in (dg.get("ess_dict") or {}).items() if not k.startswith("lc_pred")}
-        r["rhat_max"] = max(rh.values()) if rh else None
-        r["ess_min"] = min(es.values()) if es else None
-        r["divergences"] = dg.get("divergences")
-        try:
-            z = np.load(d / "data_for_plots" / "lightcurve_model_data.npz")
-            r["n_cadences"] = len(z[z.files[0]])
-        except Exception:  # noqa: BLE001
-            r["n_cadences"] = None
-        rows.append(r)
+        # one row per APC TOI on this host (TOI-2227.01 and .02 share a TIC)
+        for _, a0 in (a.iterrows() if len(a) else [(None, None)]):
+            rows.append(_collect_one(d, tic, a0, timings))
     return pd.DataFrame(rows)
+
+
+def _collect_one(d: Path, tic: int, a0, timings: dict) -> dict:
+    r: dict = {"tic": tic}
+    if a0 is not None:
+        r.update(
+            toi=f"{a0.toi:.2f}",
+            tmag=a0.st_tmag,
+            P_toi=a0.pl_orbper,
+            depth_toi_ppm=a0.pl_trandep,
+            dur_toi_hr=a0.pl_trandurh,
+            rp_toi=a0.pl_rade,
+        )
+    r.update(timings.get(tic, {}))
+    meta = list(d.glob("*_metadata.json"))
+    if not meta:
+        r["status"] = "failed"
+        return r
+    m = json.loads(meta[0].read_text())
+    planets = m.get("planets") or []
+    ip, how = match_planet(m, r.get("toi"), None if a0 is None or pd.isna(a0.pl_orbper) else float(a0.pl_orbper))
+    if ip is None and len(planets) == 1 and a0 is not None and pd.isna(a0.pl_orbper):
+        ip, how = 0, "single_signal"  # APC without a catalogue period: the only signal fitted
+    r["planet_index"], r["toi_match"], r["n_planets_fitted"] = ip, how, len(planets)
+    if ip is None:
+        r["status"] = "apc_not_matched"
+        return r
+    r["status"] = "ok"
+    sectors = m["metadata"].get("sectors_used") or []
+    r["sectors"] = f"{min(sectors)}-{max(sectors)}" if len(sectors) > 1 else str(sectors[0])
+    r["n_sectors"] = len(sectors)
+    dets = (m.get("metadata") or {}).get("detections") or []
+    det_ip = dets[ip] if ip < len(dets) and isinstance(dets[ip], dict) else (m.get("detection") if ip == 0 else None)
+    det = _strip_det(det_ip or {})
+    r["tls_depth_ppm"] = 1e6 * det.get("depth", float("nan"))
+    r["tls_dur_hr"] = det.get("duration_hr")
+    r["tls_snr"] = det.get("snr")
+    r["det_note"] = det.get("note")
+    p = planets[ip]
+    for k in ("rp_r_star", "b", "period", "t0", "rho_star", "a_r_star",
+              "t14_hr", "rp_earth", "a_au", "t_eq"):
+        r[k] = p.get(k)
+        r[k + "_lo"] = p.get(k) - p.get(k + "_16") if p.get(k) is not None else None
+        r[k + "_hi"] = p.get(k + "_84") - p.get(k) if p.get(k) is not None else None
+    s = m["stellar"]
+    for k in ("teff", "r_star", "r_star_err", "m_star", "m_star_err",
+              "rho_star", "rho_star_err", "logg"):
+        r["st_" + k] = s.get(k)
+    # v2 products: vetting, Gaia, stellar quality, fit bookkeeping
+    vet = (m.get("vetting") or {}).get("planets") or []
+    if ip < len(vet):
+        v0 = vet[ip]
+        r["disposition"] = v0.get("disposition")
+        r["disposition_reasons"] = "; ".join(v0.get("disposition_reasons") or [])
+        r["vet_flags"] = ",".join(v0.get("flags") or [])
+        r["p_grazing"] = v0.get("p_grazing")
+        r["z_rho_v2"] = v0.get("z_rho")
+        r["rho_test"] = v0.get("rho_test")
+        r["odd_even_sigma"] = v0.get("odd_even_sigma")
+        sec = v0.get("secondary") or {}
+        r["sec_depth_ppm"] = sec.get("depth_ppm_phase05")
+        r["sec_err_ppm"] = sec.get("depth_err_ppm")
+        r["sec_max_planet_ppm"] = v0.get("max_planet_occultation_ppm")
+        r["n_viable_blends"] = (v0.get("blend") or {}).get("n_viable_blends")
+        r["depth_model_ppm"] = v0.get("depth_ppm")
+        r["rp_earth_full"] = v0.get("rp_earth_full")
+    g = m.get("gaia") or {}
+    r["ruwe"] = g.get("ruwe")
+    r["gaia_source_id"] = g.get("source_id")
+    r["stellar_quality"] = (m.get("stellar") or {}).get("stellar_quality")
+    fit = (m.get("metadata") or {}).get("fit") or {}
+    r["pipeline"] = "v2" if fit else "v1"
+    if fit:
+        r["n_cadences_total"] = fit.get("n_cadences_total")
+
+    dg = m.get("diagnostics") or {}
+    rh = {k: v for k, v in (dg.get("rhat_dict") or {}).items() if not k.startswith("lc_pred")}
+    es = {k: v for k, v in (dg.get("ess_dict") or {}).items() if not k.startswith("lc_pred")}
+    r["rhat_max"] = max(rh.values()) if rh else None
+    r["ess_min"] = min(es.values()) if es else None
+    r["divergences"] = dg.get("divergences")
+    try:
+        z = np.load(d / "data_for_plots" / "lightcurve_model_data.npz")
+        r["n_cadences"] = len(z[z.files[0]])
+    except Exception:  # noqa: BLE001
+        r["n_cadences"] = None
+    return r
 
 
 def classify(df: pd.DataFrame) -> pd.DataFrame:
@@ -246,7 +288,7 @@ def write_tables(df: pd.DataFrame, outdir: Path) -> None:
         r"\caption{Data volume, sampler diagnostics and wall-clock cost for every pilot target "
         r"(4 chains $\times$ 3000 draws after 3000 tuning steps, 16 CPU cores). "
         r"$\hat{R}_{\max}$ and ESS$_{\min}$ exclude per-cadence deterministic nodes. "
-        r"Failed runs: OOM = out of memory while storing per-cadence deterministics; WT = 48-h wall-time limit; K = job terminated during sampling with no exit status logged.}",
+        r"Failed runs: OOM = out of memory while storing per-cadence deterministics; WT = 48-h wall-time limit; K = job terminated during sampling with no exit status logged; NM = run finished but no fitted signal matches this TOI.}",
         r"\label{tab:diag}",
         r"\begin{tabular}{llcrrrrrrl}",
         r"\hline",
@@ -259,7 +301,7 @@ def write_tables(df: pd.DataFrame, outdir: Path) -> None:
         tm_s = "--" if pd.isna(tm) else f"{tm / 3600:.1f}"
         if r.status != "ok":
             lines.append(
-                f"{r.toi} & {r.tic} & -- & -- & {r.tmag:.2f} & -- & -- & -- & -- & {fail_reason.get(r.tic, 'F')}\\\\"
+                f"{r.toi} & {r.tic} & -- & -- & {r.tmag:.2f} & -- & -- & -- & -- & {'NM' if r.status == 'apc_not_matched' else fail_reason.get(r.tic, 'F')}\\\\"
             )
             continue
         lines.append(

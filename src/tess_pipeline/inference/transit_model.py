@@ -89,6 +89,7 @@ def build_model(
     gp_kernel: str = "SHO",
     gp_prior: str = "window",
     window_half: float | None = None,
+    init_dispersion: float = 2.0,
 ) -> tuple[Any, dict[str, Any]]:
     """Construct the PyMC model. Returns (model, info)."""
     import celerite2.pymc as c2
@@ -257,6 +258,100 @@ def find_map(model: Any, info: dict[str, Any]) -> dict[str, Any]:
             return start
 
 
+def dispersed_inits(
+    model: Any,
+    map_point: dict[str, Any],
+    chains: int,
+    *,
+    random_seed: int | None = 42,
+    scale: float = 2.0,
+    max_step: float = 1.0,
+    max_tries: int = 20,
+) -> list[dict[str, np.ndarray]]:
+    """Over-dispersed chain starts around the MAP (audit SCI-005).
+
+    Chain 0 starts at the MAP. Chain c > 0 starts at MAP + N(0, step^2) in the unconstrained
+    space, with step_i = min(scale * sigma_i, max_step) and sigma_i = 1/sqrt(H_ii) the
+    conditional width from the diagonal of the negative log-posterior Hessian at the MAP,
+    estimated by central differences of the gradient (2 x 3 gradient calls per parameter).
+    Scaling by the local width matters: PyMC's ``jitter+`` adds U(-1, 1) to every unconstrained
+    value, which is days for the untransformed period and t0. Conditional widths underestimate
+    marginal widths of correlated parameters (P-t0, k-b), so ``scale`` > 1 over-disperses. A
+    draw with non-finite log-probability is redrawn; after ``max_tries`` the chain starts at the
+    MAP. If the curvature cannot be computed, every chain starts at the MAP (old behaviour) and a
+    warning is logged. A parameter with non-positive curvature is not perturbed. Returns one dict of constrained free-RV values per chain, for ``pm.sample(initvals=...)``.
+    """
+    rng = np.random.default_rng(random_seed)
+    value_vars = model.value_vars
+    names = [v.name for v in value_vars]
+    x0 = {n: np.asarray(map_point[n], dtype=float) for n in names}
+    rv_names = [rv.name for rv in model.free_RVs]
+    outs = model.unobserved_value_vars
+    to_constrained = model.compile_fn(outs, inputs=value_vars, on_unused_input="ignore", point_fn=True)
+    out_names = [o.name for o in outs]
+
+    def constrained(point: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+        vals = dict(zip(out_names, to_constrained(point)))
+        return {n: np.asarray(vals[n]) for n in rv_names}
+
+    inits = [constrained(x0)]
+    if chains <= 1:
+        return inits
+    sizes = [x0[n].size for n in names]
+
+    def unflat(v: np.ndarray) -> dict[str, np.ndarray]:
+        out, i = {}, 0
+        for n, sz in zip(names, sizes):
+            out[n] = v[i:i + sz].reshape(x0[n].shape)
+            i += sz
+        return out
+
+    flat0 = np.concatenate([x0[n].ravel() for n in names])
+    try:
+        # Diagonal of the -logp Hessian from central differences of the analytic gradient
+        # (celerite2's op has no second derivative, so pytensor cannot build the Hessian).
+        # The step is refined twice to 0.2 sigma so that it probes the local curvature.
+        dlogp = model.compile_dlogp(vars=model.free_RVs, jacobian=True)
+        h = 1e-6 * np.maximum(1.0, np.abs(flat0))
+        diag = np.full(flat0.size, np.nan)
+        for _ in range(3):
+            for j in range(flat0.size):
+                e = np.zeros_like(flat0)
+                e[j] = h[j]
+                gp_ = np.asarray(dlogp(unflat(flat0 + e))).ravel()[j]
+                gm_ = np.asarray(dlogp(unflat(flat0 - e))).ravel()[j]
+                diag[j] = -(gp_ - gm_) / (2.0 * h[j])
+            ok = np.isfinite(diag) & (diag > 0)
+            h = np.where(ok, 0.2 / np.sqrt(np.where(ok, diag, 1.0)), h)
+    except Exception as exc:  # noqa: BLE001
+        # never fall back to blind jitter: unscaled steps are days for period/t0
+        log.warning("Curvature at MAP unavailable (%s); all chains start at the MAP", exc)
+        return inits * chains
+    with np.errstate(divide="ignore", invalid="ignore"):
+        # non-positive curvature (not at a maximum along that axis): leave the parameter at the MAP
+        sigma = np.where(np.isfinite(diag) & (diag > 0), 1.0 / np.sqrt(diag), 0.0)
+    if not np.any(sigma > 0):
+        log.warning("No positive curvature at the MAP; all chains start at the MAP")
+    step_flat = np.minimum(scale * sigma, max_step)
+    steps, i = {}, 0
+    for n in names:
+        sz = x0[n].size
+        steps[n] = step_flat[i:i + sz].reshape(x0[n].shape)
+        i += sz
+
+    logp = model.compile_logp(jacobian=True)
+    for c in range(1, chains):
+        for _ in range(max_tries):
+            x = {n: x0[n] + steps[n] * rng.standard_normal(x0[n].shape) for n in names}
+            if np.isfinite(logp(x)):
+                inits.append(constrained(x))
+                break
+        else:
+            log.warning("No finite dispersed start for chain %d after %d tries; using the MAP", c, max_tries)
+            inits.append(constrained(x0))
+    return inits
+
+
 def run_transit_fit(
     data: FitData,
     planets: list[dict[str, Any]],
@@ -276,12 +371,17 @@ def run_transit_fit(
     nuts_init: str = "adapt_full",
     gp_prior: str = "window",
     window_half: float | None = None,
+    init_dispersion: float = 2.0,
 ) -> tuple[Any, dict[str, Any]]:
     """Fit the v2 model. Returns (posterior DataTree/InferenceData, model_outputs).
 
     ``nuts_init="adapt_full"`` adapts a dense mass matrix, which handles the
     strong P–t0 and k–b–T14 correlations with far fewer leapfrog steps than
     a diagonal one.
+
+    ``init_dispersion`` > 0 starts chains 1..n-1 at over-dispersed points around the MAP
+    (:func:`dispersed_inits`), so that R-hat can detect multimodality such as grazing versus
+    full transit; 0 restores identical starts at the MAP.
     """
     import pymc as pm
 
@@ -293,7 +393,11 @@ def run_transit_fit(
 
     map_point = find_map(model, info)
     free_names = [rv.name for rv in model.free_RVs]
-    initvals = {n: map_point[n] for n in free_names if n in map_point}
+    if init_dispersion and chains > 1:
+        initvals: Any = dispersed_inits(model, map_point, chains, random_seed=random_seed,
+                                        scale=init_dispersion)
+    else:
+        initvals = {n: map_point[n] for n in free_names if n in map_point}
     keep = [n for n in model.named_vars if n not in TRACE_EXCLUDE and not n.startswith("lc_pred")
             and n != "obs" and n in {v.name for v in model.free_RVs + model.deterministics}]
 

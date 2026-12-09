@@ -1,7 +1,8 @@
 #!/bin/bash
 #==============================================================================
 # PBS job array: one APC target per array element (pipeline v2).
-#   qsub -J 0-480 pbs_query/run_apc_array.pbs        # all 481 rows of apc_list
+#   qsub -J 0-479 pbs_query/run_apc_array.pbs        # all 480 unique TICs (481 APC rows;
+#                                                    # TOI-2227.01/.02 share one host)
 #   qsub -J 0-18  pbs_query/run_apc_array.pbs        # the 19-target pilot
 # Each element uses 4 cores (4 NUTS chains). Finished targets (DONE.json) are
 # skipped, so the array can simply be resubmitted after failures.

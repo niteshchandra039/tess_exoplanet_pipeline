@@ -72,8 +72,19 @@ def query_archive_all(tic_id: int) -> list[dict[str, Any]]:
         
     if not results:
         log.info("No valid periods found in local NASA archive entry for TIC %d", tic_id)
-        
+
+    # Fit order: this is the APC re-characterisation pipeline, so APC signals come first.
+    # Stages and tables treat planet 0 as the primary target; with the variant-ranking key
+    # above, a CP/PC sharing the host was planet 0 instead (audit SCI-002). Stable sort, so
+    # the order within each group is unchanged.
+    results.sort(key=_fit_order_key)
     return results
+
+
+def _fit_order_key(rec: dict[str, Any]) -> int:
+    """APC first, then CP/KP/PC/unknown, then FA/FP last."""
+    disp = (rec.get("tfopwg_disp") or "").upper()
+    return {"APC": 0, "FA": 2, "FP": 2}.get(disp, 1)
 
 def query_archive(tic_id: int) -> dict[str, Any]:
     """

@@ -96,12 +96,18 @@ def run_vetting(results: Any) -> dict[str, Any]:
             v["odd_even"] = oe
             v["odd_even_sigma"] = oe.get("odd_even_sigma")
 
-        # secondary eclipse on the flattened full light curve
-        lc = results.lightcurve
+        # secondary eclipse: local baseline + box per event on the UN-flattened stitched
+        # curve (SG flattening absorbs most of an eclipse, audit SCI-001). The flattened
+        # curve is used only if the raw one is unavailable, and the result is then marked.
+        lc_raw = getattr(results, "lightcurve_raw", None)
+        lc = lc_raw if lc_raw is not None else results.lightcurve
         if lc is not None:
             v["secondary"] = lightcurve_tests.secondary_eclipse_test(
                 lc.time.value, lc.flux.value, lc.flux_err.value if lc.flux_err is not None else None,
                 period=P, epoch=t0, t14=t14, mask_ephemerides=[e for j, e in enumerate(ephems) if j != i])
+            v["secondary"]["input"] = "pdcsap_unflattened" if lc_raw is not None else "flattened"
+            if lc_raw is None:
+                log.warning("Secondary-eclipse test on the flattened light curve: depth may be underestimated")
         v["max_planet_occultation_ppm"] = lightcurve_tests.max_planet_occultation_ppm(
             pl.get("rp_r_star"), pl.get("a_r_star"), stellar.get("teff"))
 

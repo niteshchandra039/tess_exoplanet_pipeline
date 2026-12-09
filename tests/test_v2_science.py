@@ -110,6 +110,54 @@ def test_secondary_eclipse_recovered():
     assert res["phase_max_snr"] == pytest.approx(0.5, abs=0.02)
 
 
+def _variable_eb_lc(sec_ppm, p_rot, amp, seed, P=3.7, t0=1501.3, t14_hr=3.0):
+    rng = np.random.default_rng(seed)
+    t = np.arange(1500.0, 1527.0, 2 / 1440)
+    ph = (t - t0 + 0.5 * P) % P - 0.5 * P
+    f = 1 + amp * np.sin(2 * np.pi * t / p_rot + seed) + rng.normal(0, 3e-4, t.size)
+    f[np.abs(ph) < t14_hr / 48] -= 0.01
+    f[np.abs(np.abs(ph) - 0.5 * P) < t14_hr / 48] -= sec_ppm * 1e-6
+    return t, f, np.full_like(t, 3e-4), P, t0, t14_hr / 24
+
+
+@pytest.mark.parametrize("p_rot, amp", [(5.0, 0.005), (1.2, 0.002)])
+def test_secondary_recovered_in_unflattened_variable_star(p_rot, amp):
+    """SCI-001 regression: the local fit recovers an eclipse that SG flattening removed 45-71 % of."""
+    t, f, e, P, t0, t14 = _variable_eb_lc(2000, p_rot, amp, seed=0)
+    res = lightcurve_tests.secondary_eclipse_test(t, f, e, period=P, epoch=t0, t14=t14)
+    assert res["method"] == "local"
+    assert res["depth_ppm_phase05"] == pytest.approx(2000, rel=0.05)
+    assert res["phase_max_snr"] == pytest.approx(0.5, abs=0.02)
+
+
+@pytest.mark.parametrize("p_rot, amp", [(1.2, 0.002), (0.6, 0.002), (3.7, 0.003)])
+def test_secondary_no_false_detection_under_variability(p_rot, amp):
+    """SCI-001 regression: no spurious occultation from stellar variability (incl. P_rot = P_orb)."""
+    for seed in range(3):
+        t, f, e, P, t0, t14 = _variable_eb_lc(0, p_rot, amp, seed=seed)
+        res = lightcurve_tests.secondary_eclipse_test(t, f, e, period=P, epoch=t0, t14=t14)
+        assert abs(res["snr_phase05"]) < 3
+
+
+def test_vetting_secondary_uses_unflattened_curve():
+    """SCI-001 regression: run_vetting feeds lightcurve_raw, not the flattened curve, to the test."""
+    from tess_pipeline.vetting import run_vetting
+
+    t, f, e, P, t0, t14 = _variable_eb_lc(2000, 1.2, 0.002, seed=1)
+    raw = SimpleNamespace(time=SimpleNamespace(value=t), flux=SimpleNamespace(value=f),
+                          flux_err=SimpleNamespace(value=e))
+    flat = SimpleNamespace(time=SimpleNamespace(value=t), flux=SimpleNamespace(value=np.ones_like(f)),
+                           flux_err=SimpleNamespace(value=e))
+    results = SimpleNamespace(
+        model={}, stellar={"teff": 5000.0}, gaia={}, metadata={"detections": []},
+        planets=[{"period": P, "t0": t0, "t14_hr": 24 * t14, "rp_r_star": 0.1, "a_r_star": 10.0}],
+        diagnostics={"converged": True}, posterior={"posterior": {}}, lightcurve=flat, lightcurve_raw=raw)
+    v = run_vetting(results)["planets"][0]
+    assert v["secondary"]["input"] == "pdcsap_unflattened"
+    assert v["secondary"]["depth_ppm_phase05"] == pytest.approx(2000, rel=0.05)
+    assert v["disposition"] == "EB-LIKE"
+
+
 def test_planet_occultation_bound_hot_jupiter():
     d = lightcurve_tests.max_planet_occultation_ppm(0.1, 5.0, 6000.0)
     assert 100 < d < 1000
