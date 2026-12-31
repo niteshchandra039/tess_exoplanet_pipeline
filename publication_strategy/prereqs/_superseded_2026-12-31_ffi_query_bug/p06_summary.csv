@@ -1,0 +1,5 @@
+disposition,n_toi,n_tic,toi_with_spoc2m,frac_spoc2m,toi_with_spoc2m_ge2sect,toi_ffi_only,toi_no_spoc_product,median_spoc2m_sectors_if_any
+APC,481,480,437,0.909,376,0,44,4.0
+CP,732,620,725,0.99,688,0,7,6.0
+KP,591,576,590,0.998,537,0,1,5.0
+FP,1244,1241,982,0.789,713,0,262,2.0
