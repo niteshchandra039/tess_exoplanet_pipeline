@@ -82,6 +82,7 @@ def test_stellar_stage_characterize(mock_query_gaia: MagicMock, mock_characteriz
     assert results.stellar == stellar
 
 
+@patch("tess_pipeline.catalogs.stellar.query_tic_mast", new=lambda tic_id: None)  # VizieR mock is the TIC source
 @patch("tess_pipeline.catalogs.stellar._query_simbad")
 @patch("tess_pipeline.catalogs.stellar._query_vizier_tic")
 def test_characterize_star_simbad_fallback(mock_query_vizier: MagicMock, mock_query_simbad: MagicMock) -> None:
@@ -138,6 +139,7 @@ def test_characterize_star_simbad_fallback(mock_query_vizier: MagicMock, mock_qu
     assert result["rho_star_unit"] == "g/cm^3"
 
 
+@patch("tess_pipeline.catalogs.stellar.query_tic_mast", new=lambda tic_id: None)  # VizieR mock is the TIC source
 @patch("tess_pipeline.catalogs.stellar._query_simbad")
 @patch("tess_pipeline.catalogs.stellar._query_vizier_tic")
 def test_characterize_star_priority(mock_query_vizier: MagicMock, mock_query_simbad: MagicMock) -> None:

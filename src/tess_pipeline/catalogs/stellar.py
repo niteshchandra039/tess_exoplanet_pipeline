@@ -62,7 +62,7 @@ def characterize_star(
     ra, dec = gaia_data.get("ra"), gaia_data.get("dec")
 
     vizier_params = tic_params if tic_params is not None else (
-        _query_vizier_tic(tic_id) if tic_id is not None else None)
+        query_tic(tic_id) if tic_id is not None else None)
     if simbad_params is None:
         simbad_params = _query_simbad(tic_id=tic_id, ra=ra, dec=dec)
 
@@ -200,6 +200,21 @@ _VIZIER_MIRRORS = [
     "vizier.nao.ac.jp",          # Japan (NAOJ)
     "vizier.hia.nrc.ca",         # Canada (HIA)
 ]
+# Per-mirror timeout (s). astroquery's default of 60 s made five unreachable mirrors cost
+# ~2.5 min per target (Dec 2026 CDS outage); a reachable mirror answers a one-row TIC
+# query in a few seconds.
+VIZIER_TIMEOUT = 15
+
+
+def query_tic(tic_id: int) -> dict[str, Any] | None:
+    """TIC v8.2 row for one star: MAST first, VizieR mirrors as fallback.
+
+    MAST serves the TIC itself and is the most reliable source; VizieR (IV/39/tic82) holds
+    the same catalogue. The values are identical; only the provenance labels differ
+    (``"MAST TIC v8.2"`` vs per-parameter VizieR source columns), and MAST also returns
+    the TIC luminosity.
+    """
+    return query_tic_mast(tic_id) or _query_vizier_tic(tic_id)
 
 
 def _query_vizier_tic(tic_id: int) -> dict[str, Any] | None:
@@ -219,7 +234,8 @@ def _query_vizier_tic(tic_id: int) -> dict[str, Any] | None:
         for server in _VIZIER_MIRRORS:
             try:
                 log.debug("Querying VizieR TIC v8.2 via %s", server)
-                v = Vizier(catalog="IV/39/tic82", columns=["**"], vizier_server=server)
+                v = Vizier(catalog="IV/39/tic82", columns=["**"], vizier_server=server,
+                           timeout=VIZIER_TIMEOUT)
                 result_list = v.query_constraints(TIC=str(tic_id))
                 if result_list and len(result_list) > 0:
                     log.info("VizieR TIC v8.2 query succeeded via %s", server)

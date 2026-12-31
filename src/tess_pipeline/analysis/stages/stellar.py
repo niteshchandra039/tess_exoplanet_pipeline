@@ -27,20 +27,22 @@ class StellarStage:
         self.results = results
         self.gaia_params: dict[str, Any] = {}
         self.tic_params: dict[str, Any] | None = None
+        self._tic_tried = False   # a failed TIC lookup is not repeated by later stages
 
     def query_tic(self) -> dict[str, Any] | None:
-        """TIC v8.2 row via VizieR mirrors, falling back to MAST."""
-        from tess_pipeline.catalogs.stellar import _query_vizier_tic, query_tic_mast
+        """TIC v8.2 row from MAST, falling back to the VizieR mirrors."""
+        from tess_pipeline.catalogs.stellar import query_tic
 
         tic_id = self.results.target["tic_id"]
-        self.tic_params = _query_vizier_tic(tic_id) or query_tic_mast(tic_id)
+        self.tic_params = query_tic(tic_id)
+        self._tic_tried = True
         if self.tic_params is None:
             log.warning("No TIC v8.2 parameters retrieved for TIC %s", tic_id)
         return self.tic_params
 
     def query_gaia(self) -> dict[str, Any]:
         """Gaia DR3 target and neighbours."""
-        if self.tic_params is None:
+        if not self._tic_tried:
             self.query_tic()
         target_info = self.results.target
         tic_id = target_info["tic_id"]
@@ -70,7 +72,9 @@ class StellarStage:
         from tess_pipeline.catalogs.stellar import characterize_star
 
         stellar = characterize_star(
-            self.gaia_params, method=self.config.stellar_method, tic_params=self.tic_params
+            self.gaia_params, method=self.config.stellar_method,
+            # {} (not None) when the TIC lookup already failed, so it is not repeated
+            tic_params=self.tic_params if (self.tic_params is not None or not self._tic_tried) else {},
         )
         self.results.stellar = stellar
         return stellar

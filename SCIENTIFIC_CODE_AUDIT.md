@@ -725,6 +725,22 @@ Requested as the prerequisites of the approved research direction
 * **Tests:** `tests/test_provenance.py` (5). Suite: 93 passed, 1 skipped; audit suite 9 passed,
   1 xfailed (SCI-004).
 
+### TIC lookup order — applied 31 Dec 2026 on request; uncommitted
+
+* **Problem.** During the Dec 2026 CDS outage all five VizieR mirrors failed, two by 60 s timeouts,
+  so each target lost ~2.5 min before the MAST fallback. A failed TIC lookup was also repeated
+  by `query_gaia` and by `characterize_star`.
+* **Change.** New `catalogs.stellar.query_tic`: MAST first (it serves the TIC itself), VizieR
+  IV/39/tic82 only as fallback, per-mirror timeout `VIZIER_TIMEOUT = 15` s. `StellarStage` records
+  that the lookup was tried and passes `{}` instead of `None` after a failure, so it is not
+  repeated.
+* **Effect on results.** Same TIC v8.2 values. Differences: the provenance label is "MAST TIC v8.2"
+  rather than VizieR's per-parameter source columns, and MAST also supplies the TIC luminosity.
+  Neither changes R★, M★, T_eff or log g. In practice MAST was already the source while CDS was
+  down.
+* **Check.** Live lookup for TIC 148914726: 3.7 s (was ~140 s). Tests: `tests/test_tic_source_order.py`
+  (4); three existing stellar tests now stub MAST so the VizieR mock stays their TIC source.
+
 ---
 
 ### References

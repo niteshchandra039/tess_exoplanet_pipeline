@@ -3,6 +3,7 @@ from unittest.mock import patch
 from tess_pipeline.catalogs.stellar import characterize_star
 
 
+@patch("tess_pipeline.catalogs.stellar.query_tic_mast", new=lambda tic_id: None)  # VizieR mock is the TIC source
 @patch("tess_pipeline.catalogs.stellar._query_simbad")
 @patch("tess_pipeline.catalogs.stellar._query_vizier_tic")
 def test_characterize_star_without_gaia_data(mock_query_vizier, mock_query_simbad) -> None:
