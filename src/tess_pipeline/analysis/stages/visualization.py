@@ -50,16 +50,21 @@ class VisualizationStage:
         secs = r.metadata.get("sectors_used", [])
         sectors_str = ", ".join(map(str, secs)) if secs else "all"
 
+        ranges = vlc.sector_ranges(r)
+        signals = vlc.signal_list(r)
         if r.lightcurve_raw is not None:
             self._try(figures, "raw", vlc.plot_raw_lightcurve, r.lightcurve_raw, tic_id=tic_id,
-                      sectors_str=sectors_str)
+                      sectors_str=sectors_str, flat=r.lightcurve, sector_ranges=ranges, signals=signals)
         if r.lightcurve is not None:
             self._try(figures, "flat", vlc.plot_flattened_lightcurve, r.lightcurve, tic_id=tic_id,
-                      sectors_str=sectors_str)
+                      sectors_str=sectors_str, sector_ranges=ranges, signals=signals)
         dets = r.metadata.get("detections", [])
-        if any(d.get("tls_periods_broad") for d in dets):
+        if any(d.get("tls_periods") or d.get("tls_periods_broad") for d in dets):
             self._try(figures, "tls_periodogram", vper.plot_tls_periodogram, dets, tic_id=tic_id,
-                      sectors_str=sectors_str, mode="auto")
+                      sectors_str=sectors_str, full_search=r.metadata.get("full_search"),
+                      residual_searches=r.metadata.get("residual_searches"),
+                      catalogue=r.metadata.get("catalogue_ephemerides"),
+                      sde_threshold=self.config.sde_threshold)
 
         if r.posterior is not None and r.model and "detrended_flux" in r.model:
             self._try(figures, "lightcurve_model", pub.plot_lightcurve_model, r)

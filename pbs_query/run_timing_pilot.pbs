@@ -24,6 +24,7 @@ conda activate exo_model
 
 export PYTHONNOUSERSITE=1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+export TESS_PIPELINE_THREADS="${NCPUS:-4}"   # cores PBS gave this job (TLS would otherwise use the whole node)
 export ISOCLASSIFY="${ISOCLASSIFY:-$HOME/.isoclassify}"
 export PYTENSOR_FLAGS="compiledir=${TMPDIR:-/tmp}/pytensor_${PBS_JOBID}"
 

@@ -210,6 +210,9 @@ class PipelineConfig:
     period_override: float | None = None
     max_planets: int = constants.DEFAULT_MAX_PLANETS
     sde_threshold: float = constants.DEFAULT_SDE_THRESHOLD
+    # Full-range TLS on the light curve before catalogue refinement: gives a real SDE for the
+    # catalogue signal and the detection periodogram (one extra broad TLS run per target).
+    full_periodogram: bool = True
 
     # Stellar characterization
     stellar_method: str = constants.DEFAULT_STELLAR_METHOD

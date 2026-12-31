@@ -151,12 +151,20 @@ class TESSAnalysis:
             from tess_pipeline.visualization import lightcurve as vlc
             if self.results.lightcurve is not None:
                 tic_id, sectors_str = self._get_plot_metadata()
-                lc_to_plot_raw = getattr(self.results, "lightcurve_raw", self.results.lightcurve)
-                fig_raw = vlc.plot_raw_lightcurve(lc_to_plot_raw, tic_id=tic_id, sectors_str=sectors_str)
+                ranges = vlc.sector_ranges(self.results)
+                signals = vlc.signal_list(self.results)
+                lc_to_plot_raw = getattr(self.results, "lightcurve_raw", None)
+                if lc_to_plot_raw is None:
+                    lc_to_plot_raw = self.results.lightcurve
+                fig_raw = vlc.plot_raw_lightcurve(lc_to_plot_raw, tic_id=tic_id, sectors_str=sectors_str,
+                                                  flat=self.results.lightcurve, sector_ranges=ranges,
+                                                  signals=signals)
                 self.results.figures["raw"] = fig_raw
                 self._save_step_plot("raw", fig_raw)
 
-                fig_flat = vlc.plot_flattened_lightcurve(self.results.lightcurve, tic_id=tic_id, sectors_str=sectors_str)
+                fig_flat = vlc.plot_flattened_lightcurve(self.results.lightcurve, tic_id=tic_id,
+                                                         sectors_str=sectors_str, sector_ranges=ranges,
+                                                         signals=signals)
                 self.results.figures["flat"] = fig_flat
                 self._save_step_plot("flat", fig_flat)
         return self
@@ -179,43 +187,28 @@ class TESSAnalysis:
             if det:
                 detections = self.results.metadata.get("detections", [det])
                 if "tls_result" in det or "tls_periods" in det:
-                    fig_per = vper.plot_tls_periodogram(detections, tic_id=tic_id, sectors_str=sectors_str, mode="auto")
+                    fig_per = vper.plot_tls_periodogram(
+                        detections, tic_id=tic_id, sectors_str=sectors_str,
+                        full_search=self.results.metadata.get("full_search"),
+                        residual_searches=self.results.metadata.get("residual_searches"),
+                        catalogue=self.results.metadata.get("catalogue_ephemerides"),
+                        sde_threshold=self.config.sde_threshold)
                     self.results.figures["tls_periodogram"] = fig_per
                     self._save_step_plot("tls_periodogram", fig_per)
-                    
-                    for idx, d in enumerate(detections):
-                        fig_coarse = vper.plot_tls_periodogram(d, tic_id=tic_id, sectors_str=sectors_str, mode="coarse")
-                        self.results.figures[f"tls_periodogram_coarse_p{idx}"] = fig_coarse
-                        self._save_step_plot(f"tls_periodogram_coarse_p{idx}", fig_coarse)
-                        
-                        fig_fine = vper.plot_tls_periodogram(d, tic_id=tic_id, sectors_str=sectors_str, mode="fine")
-                        self.results.figures[f"tls_periodogram_fine_p{idx}"] = fig_fine
-                        self._save_step_plot(f"tls_periodogram_fine_p{idx}", fig_fine)
-                        
                 if "bls_result" in det or "bls_periods" in det:
-                    fig_per = vper.plot_bls_periodogram(detections, tic_id=tic_id, sectors_str=sectors_str, mode="auto")
+                    fig_per = vper.plot_bls_periodogram(detections, tic_id=tic_id, sectors_str=sectors_str)
                     self.results.figures["bls_periodogram"] = fig_per
                     self._save_step_plot("bls_periodogram", fig_per)
-                    
-                    for idx, d in enumerate(detections):
-                        fig_coarse = vper.plot_bls_periodogram(d, tic_id=tic_id, sectors_str=sectors_str, mode="coarse")
-                        self.results.figures[f"bls_periodogram_coarse_p{idx}"] = fig_coarse
-                        self._save_step_plot(f"bls_periodogram_coarse_p{idx}", fig_coarse)
-                        
-                        fig_fine = vper.plot_bls_periodogram(d, tic_id=tic_id, sectors_str=sectors_str, mode="fine")
-                        self.results.figures[f"bls_periodogram_fine_p{idx}"] = fig_fine
-                        self._save_step_plot(f"bls_periodogram_fine_p{idx}", fig_fine)
-            
-            if self.results.lightcurve is not None and self.results.period:
-                fig_phase = vtr.plot_phase_curve(
-                    self.results.lightcurve,
-                    period=self.results.period["value"],
-                    epoch=self.results.detection.get("epoch"),
-                    tic_id=tic_id,
-                    sectors_str=sectors_str
-                )
-                self.results.figures["phase"] = fig_phase
-                self._save_step_plot("phase", fig_phase)
+
+                for idx, d in enumerate(detections):   # one discovery fold per signal
+                    toi = d.get("catalogue_toi")
+                    fig_phase = vtr.plot_phase_curve(
+                        self.results.lightcurve, period=d["period"], epoch=d.get("epoch"),
+                        tic_id=tic_id, sectors_str=sectors_str, duration_hr=d.get("duration_hr"),
+                        label=f"TOI-{toi}" if toi else f"signal {idx + 1}")
+                    key = "phase" if idx == 0 else f"phase_p{idx}"
+                    self.results.figures[key] = fig_phase
+                    self._save_step_plot(key, fig_phase)
         return self
 
     # ── Stellar ──────────────────────────────────────────────────────────────
@@ -294,9 +287,10 @@ class TESSAnalysis:
             filename = prefix_map.get(name, name)
             if filename.startswith("phase_p"):
                 filename = filename.replace("phase_p", "04_phase_p")
-            path = plots_dir / f"{filename}.png"
-            fig.savefig(str(path), dpi=150, bbox_inches="tight")
-            log.info("Saved step plot: %s", path)
+            for ext in ("pdf", "png"):   # vector for papers, 300-dpi raster for reports
+                path = plots_dir / f"{filename}.{ext}"
+                fig.savefig(str(path), dpi=300, bbox_inches="tight")
+            log.info("Saved step plot: %s", path.with_suffix(""))
         except Exception as exc:  # noqa: BLE001
             log.warning("Could not save step plot %r: %s", name, exc)
 

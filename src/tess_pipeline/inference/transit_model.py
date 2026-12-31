@@ -41,6 +41,7 @@ from typing import Any
 import numpy as np
 
 from tess_pipeline.data.windows import FitData
+from tess_pipeline.utils.cpus import available_cpus
 from tess_pipeline.utils.logging import get_logger
 from tess_pipeline.utils.timeconv import shift_epoch_near
 
@@ -465,7 +466,7 @@ def run_transit_fit(
     with model:
         idata = pm.sample(
             draws=draws, tune=tune, chains=chains,
-            cores=min(chains, cores or os.cpu_count() or 1),
+            cores=min(chains, cores or available_cpus()),
             target_accept=target_accept, init=nuts_init, initvals=initvals,
             var_names=keep, random_seed=random_seed, progressbar=progressbar,
             callback=SamplerProgress(chains, tune, draws, progress_log_every) if progress_log_every else None,

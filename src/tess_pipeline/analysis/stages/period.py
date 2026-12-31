@@ -111,6 +111,9 @@ class PeriodStage:
             masked = mask_transits(masked, ex["period"], shift_epoch_near(ex["epoch"], ex["period"], t_mid),
                                    ex.get("duration_hr"), width=EXCLUDED_MASK_WIDTH)
 
+        if self.archive_periods and getattr(cfg, "full_periodogram", False):
+            self.results.metadata["full_search"] = self._full_search(masked, stellar)
+
         for i, arch in enumerate(self.archive_periods):
             p_arch = arch["period"]
             half = max(min(0.01, 0.002 * p_arch), 5 * (arch.get("period_err") or 0.0))
@@ -160,12 +163,13 @@ class PeriodStage:
             masked = mask_transits(masked, det["period"], det["epoch"], mask_dur)
 
         n_extra = cfg.max_planets - len(detections)
+        residual: list[dict[str, Any]] = []
         if n_extra > 0:
             log.info("Blind search for up to %d additional signal(s)", n_extra)
             detections.extend(search_multiple_planets(
                 masked, method=cfg.search_method, period_min=cfg.period_min,
                 period_max=cfg.period_max, stellar=stellar, max_planets=n_extra,
-                sde_threshold=cfg.sde_threshold,
+                sde_threshold=cfg.sde_threshold, record=residual,
                 known=[{"period": d["period"], "epoch": d["epoch"], "duration_hr": d.get("duration_hr")}
                        for d in detections]
                 + [{"period": e["period"], "epoch": shift_epoch_near(e["epoch"], e["period"], t_mid),
@@ -173,6 +177,7 @@ class PeriodStage:
             ))
 
         self.results.metadata["detections"] = detections
+        self.results.metadata["residual_searches"] = residual
         if not detections:
             raise RuntimeError("No transit signal: no catalogue ephemeris and no blind detection.")
         self.results.detection = detections[0]
@@ -182,6 +187,29 @@ class PeriodStage:
         }
         log.info("Ephemerides ready for %d signal(s)", len(detections))
         return self.results.detection
+
+    def _full_search(self, lc: Any, stellar: dict[str, Any] | None) -> dict[str, Any] | None:
+        """Broad TLS on the (FP-masked) light curve, before any catalogue signal is masked.
+
+        Its SDE is a genuine detection significance for the strongest signal in our data;
+        the narrow refinement windows below give none.
+        """
+        from tess_pipeline.transit.detection import bin_lightcurve, search_period, spectrum_summary
+
+        cfg = self.config
+        t = lc.time.value
+        p_max = min(cfg.period_max, 0.5 * float(t.max() - t.min()))
+        if p_max <= cfg.period_min:
+            return None
+        search_lc = bin_lightcurve(lc) if len(lc) > 20_000 else lc
+        try:
+            det = search_period(search_lc, method=cfg.search_method, period_min=cfg.period_min,
+                                period_max=p_max, stellar=stellar)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Full-range TLS search failed: %s", exc)
+            return None
+        log.info("Full-range TLS: strongest peak P=%.6f d, SDE=%.1f", det["period"], det.get("sde") or 0.0)
+        return spectrum_summary(det, period_min=cfg.period_min, period_max=p_max)
 
     @property
     def best_period(self) -> float:

@@ -15,67 +15,78 @@ def plot_phase_curve(
     period: float,
     epoch: float | None = None,
     model: dict[str, Any] | None = None,
-    n_bins: int = 200,
+    n_bins: int | None = None,
     tic_id: str = "",
-    sectors_str: str = ""
+    sectors_str: str = "",
+    *,
+    duration_hr: float | None = None,
+    label: str | None = None,
 ) -> plt.Figure:
+    """Detrended light curve folded on (period, epoch), MNRAS style.
+
+    (a) around mid-transit and (b) around phase 0.5 (where an eclipsing binary's
+    secondary eclipse would be, for a circular orbit), on the same flux scale and the same
+    window width, in hours and ppt. Bins are T14/8 wide (2–60 min). An optional model
+    (dict with ``time`` and ``transit_model``/``flux_model``) is overplotted.
     """
-    Plot a phase-folded light curve with an optional analytic model overlay.
-    """
-    phase, flux, flux_err = phase_fold(lc, period, epoch)
-    bin_phase, bin_flux, bin_err = bin_phase_curve(phase, flux, flux_err, n_bins=n_bins)
+    from tess_pipeline.visualization.style import (
+        PAGE_IN, PALETTE, bin_series, mnras_context, panel_label, raw_points)
 
-    fig, ax = plt.subplots(figsize=(10, 5))
+    t = np.asarray(lc.time.value, dtype=float)
+    f = np.asarray(lc.flux.value, dtype=float)
+    good = np.isfinite(t) & np.isfinite(f)
+    t, f = t[good], f[good]
+    e0 = epoch if epoch is not None else t[0]
+    y = (f - 1.0) * 1e3
+    dur_h = float(duration_hr) if duration_hr else 2.0
+    half = float(np.clip(3.0 * dur_h, 2.0, 0.24 * period * 24.0))
+    bw = float(np.clip(dur_h / 8.0, 2.0 / 60.0, 1.0))
+    x_pri = ((t - e0 + 0.5 * period) % period - 0.5 * period) * 24.0
+    x_sec = ((t - e0) % period - 0.5 * period) * 24.0
 
-    # Raw scatter
-    ax.scatter(phase * period, flux, s=1.0, color="gray", alpha=0.2, rasterized=True, label="Data")
-
-    # Binned
-    valid = np.isfinite(bin_flux)
-    ax.errorbar(
-        bin_phase[valid] * period, bin_flux[valid], yerr=bin_err[valid],
-        fmt="o", ms=4, color="#16a34a", elinewidth=0.8, capsize=2, label="Binned",
-    )
-
-    # Model overlay
-    depth = 0.005
-    if model is not None and model.get("time") is not None:
-        model_flux = model.get("transit_model") if model.get("transit_model") is not None else model.get("flux_model")
-        if model_flux is not None:
-            import lightkurve as lk
-            m_lc = lk.LightCurve(time=model["time"], flux=model_flux)
-            _, t_fold, _ = phase_fold(m_lc, period, epoch)
-            sort_idx = np.argsort(phase)
-            x_sorted = phase[sort_idx] * period
-            y_sorted = t_fold[sort_idx]
-            
-            # Interpolate onto a dense uniform grid to avoid gap-induced line segment artifacts
-            grid_x = np.linspace(-0.3, 0.3, 1000)
-            grid_y = np.interp(grid_x, x_sorted, y_sorted, left=1.0, right=1.0)
-            
-            ax.plot(
-                grid_x, grid_y,
-                color="#dc2626", linewidth=2.0, zorder=5, label="Model",
-            )
-            depth = max(1.0 - np.min(grid_y), 1e-4)
-    else:
-        # Estimate depth from the binned data around the center phase ([-0.1, 0.1] days)
-        near_center = (bin_phase * period >= -0.1) & (bin_phase * period <= 0.1)
-        if np.any(near_center) and np.any(valid):
-            bin_min = np.nanmin(bin_flux[near_center & valid])
-            depth = max(1.0 - bin_min, 1e-4)
-            if depth > 0.05 or depth < 1e-5:
-                depth = 0.005
-
-    # Zoom y limits to focus on transit
-    ax.set_ylim(1.0 - 2.5 * depth, 1.0 + 1.5 * depth)
-    ax.set_xlim(-0.3, 0.3)
-    ax.set_xlabel("Time since transit (days)")
-    ax.set_ylabel("Normalized Flux")
-    ax.set_title(f"TIC {tic_id} | Sectors: {sectors_str} | Phase-Folded Transit (P = {period:.5f} d)", fontsize=10, fontweight="bold")
-    ax.legend(fontsize=9, loc="upper right")
-    fig.tight_layout()
-    return fig
+    with mnras_context():
+        fig, (a, b) = plt.subplots(1, 2, figsize=(PAGE_IN, 2.3), sharey=True,
+                                   gridspec_kw={"wspace": 0.06, "width_ratios": [1, 1]})
+        binned = []
+        for ax, x in ((a, x_pri), (b, x_sec)):
+            m = np.abs(x) < half
+            raw_points(ax, x[m], y[m], ms=0.8)
+            xb, yb, eb = bin_series(x[m], y[m], bw)
+            ax.errorbar(xb, yb, eb, fmt="o", ms=1.8, color=PALETTE["ink"], mew=0,
+                        elinewidth=0.5, zorder=4)
+            ax.axhline(0.0, color=PALETTE["neutral"], lw=0.5, zorder=0)
+            ax.set_xlim(-half, half)
+            binned.append((xb, yb, eb))
+        if model is not None and model.get("time") is not None:
+            mf = model.get("transit_model") if model.get("transit_model") is not None else model.get("flux_model")
+            if mf is not None:
+                tm = np.asarray(model["time"], float)
+                xm = ((tm - e0 + 0.5 * period) % period - 0.5 * period) * 24.0
+                o = np.argsort(xm)
+                mm = np.abs(xm[o]) < half
+                a.plot(xm[o][mm], (np.asarray(mf, float)[o][mm] - 1.0) * 1e3,
+                       color=PALETTE["blue"], lw=1.0, zorder=5, label="Model")
+        xb, yb, eb = binned[0]
+        if yb.size:
+            out = np.abs(xb) > 0.75 * dur_h
+            noise = np.nanmedian(eb) if eb.size else 0.0
+            lo = np.nanmin(yb) - max(3 * noise, 0.15 * abs(np.nanmin(yb)))
+            hi_vals = np.concatenate([yb[out] if out.any() else yb, binned[1][1]])
+            hi = np.nanmax(hi_vals) + max(3 * noise, 0.15 * abs(np.nanmin(yb)))
+            a.set_ylim(lo, hi)
+        a.set_xlabel("Hours from mid-transit")
+        b.set_xlabel("Hours from phase 0.5")
+        a.set_ylabel("Detrended flux [ppt]")
+        panel_label(a, "(a) transit", loc="lower left")
+        panel_label(b, "(b) phase 0.5 (secondary eclipse?)", loc="lower left")
+        head = f"TIC {tic_id}" + (f"  ·  {label}" if label else "") + f"  ·  $P$ = {period:.6f} d"
+        if sectors_str:
+            head += f"  ·  sectors {sectors_str}"
+        a.text(0.0, 1.03, head, transform=a.transAxes, fontsize=7, ha="left", va="bottom",
+               color=PALETTE["neutral"])
+        b.text(1.0, 1.03, f"bins {bw * 60:.0f} min", transform=b.transAxes, fontsize=6.5,
+               ha="right", va="bottom", color=PALETTE["neutral"])
+        return fig
 
 
 def plot_batman_overlay(

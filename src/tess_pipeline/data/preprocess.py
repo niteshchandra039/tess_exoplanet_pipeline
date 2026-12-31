@@ -213,38 +213,23 @@ def preprocess(
 
         cleaned_and_flat.append(lc)
 
-        # Plot Sector Results
+        # Per-sector detrending check (MNRAS style; PDF + PNG)
         if visualize or save_plots:
-            fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
-            
-            # Top Panel: Raw + Trend + Mask
-            ax1.plot(lc_pre_flat.time.value, lc_pre_flat.flux.value, "k.", alpha=0.4, label="Pre-trend Data")
-            if np.any(transit_mask):
-                masked_lc = lc_pre_flat[transit_mask]
-                ax1.plot(masked_lc.time.value, masked_lc.flux.value, "r.", alpha=0.8, label="Transit Mask")
-            ax1.plot(trend.time.value, trend.flux.value, "C0-", lw=2, label="Savitzky-Golay Trend")
-            
-            ax1.set_ylabel("Flux")
-            ax1.set_title(f"Sector {sector_name} Detrending")
-            ax1.legend(loc="upper right")
-            
-            # Bottom Panel: Flattened Data
-            ax2.plot(lc.time.value, lc.flux.value, "C1.", alpha=0.8, label="Flattened Data")
-            ax2.axhline(1.0, color="k", ls="--", lw=1)
-            ax2.set_xlabel("Time")
-            ax2.set_ylabel("Normalized Flux")
-            ax2.legend(loc="upper right")
-            
-            plt.tight_layout()
-            
-            if save_plots:
-                sector_plot_path = os.path.join(output_dir, f"sector_{sector_name}_processing.png")
-                plt.savefig(sector_plot_path, dpi=300, bbox_inches="tight")
-                
-            if visualize:
-                plt.show()
-            else:
+            try:
+                from tess_pipeline.visualization.lightcurve import plot_sector_detrending
+
+                fig = plot_sector_detrending(lc_pre_flat, trend, lc, sector=sector_name,
+                                             protected=np.asarray(transit_mask, bool)
+                                             if np.size(transit_mask) == len(lc_pre_flat) else None)
+                if save_plots:
+                    for ext in ("pdf", "png"):
+                        fig.savefig(os.path.join(output_dir, f"sector_{sector_name}_processing.{ext}"),
+                                    dpi=300, bbox_inches="tight")
+                if visualize:
+                    plt.show()
                 plt.close(fig)
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Sector %s detrending plot failed: %s", sector_name, exc)
 
     if not cleaned_and_flat:
         raise PreprocessingError("All sectors removed after NaN/outlier cleaning.")
@@ -259,51 +244,7 @@ def preprocess(
 
     log.info("Preprocessing complete: %d cadences remain", len(stitched))
 
-    # Step 4: Final 4:1 Visualization
-    if visualize or save_plots:
-        # Reconstruct a raw stitched curve for comparison
-        raw_list = [raw_lc.remove_nans().normalize() for raw_lc in lc_collection]
-        raw_stitched = lk.LightCurveCollection(raw_list).stitch()
-        
-        # Stitch the trendlines generated during the loop
-        trend_stitched = lk.LightCurveCollection(trends_list).stitch()
-
-        fig = plt.figure(figsize=(12, 8))
-        gs = fig.add_gridspec(2, 1, height_ratios=[4, 1], hspace=0.05)
-        
-        ax1 = fig.add_subplot(gs[0])
-        ax2 = fig.add_subplot(gs[1], sharex=ax1)
-
-        # Top Panel: Raw vs Processed Overlay with Trend
-        ax1.plot(raw_stitched.time.value, raw_stitched.flux.value, "k.", alpha=0.3, markersize=3, label="Raw (Normalized)")
-        ax1.plot(trend_stitched.time.value, trend_stitched.flux.value, "C0-", lw=1.5, label="Savitzky-Golay Trend", zorder=5)
-        ax1.plot(stitched.time.value, stitched.flux.value, "C1.", alpha=0.8, markersize=3, label="Processed (Flattened)")
-        
-        ax1.set_ylabel("Normalized Flux")
-        ax1.legend(loc="upper right")
-        ax1.set_title("Light Curve Preprocessing: Final Stitched Overview")
-        
-        # Hide top x-axis labels to avoid clutter
-        plt.setp(ax1.get_xticklabels(), visible=False)
-
-        # Bottom Panel: Difference / Residual
-        processed_interp = np.interp(raw_stitched.time.value, stitched.time.value, stitched.flux.value)
-        residual = raw_stitched.flux.value - processed_interp
-        
-        ax2.plot(raw_stitched.time.value, residual, "k.", alpha=0.3, markersize=3)
-        ax2.axhline(0, color="C1", ls="--", lw=1.5)
-        ax2.set_xlabel("Time")
-        ax2.set_ylabel("Difference")
-
-        
-        if save_plots:
-            final_plot_path = os.path.join(output_dir, "final_stitched_preprocessing.png")
-            plt.savefig(final_plot_path, dpi=300, bbox_inches="tight")
-            log.info("Saved final stitched visualization to %s", final_plot_path)
-            
-        if visualize:
-            plt.show()
-        else:
-            plt.close(fig)
+    # The stitched overview (raw + trend, detrended) is drawn by visualization/lightcurve.py
+    # as 01_raw / 02_flat, one panel per sector; it is not repeated here.
 
     return stitched

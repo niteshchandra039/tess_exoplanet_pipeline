@@ -42,6 +42,8 @@ echo "Job ${PBS_JOBID} on $(hostname) at $(date): targets ${IDXS}"
 
 for i in ${IDXS}; do
     # separate PyTensor compile cache per process avoids lock contention
+    # TESS_PIPELINE_THREADS: this target's share of the job (TLS otherwise uses the job's whole cpuset)
+    TESS_PIPELINE_THREADS=4 \
     PYTENSOR_FLAGS="compiledir=${TMPDIR:-/tmp}/pytensor_${JOBTAG}_${i}" \
     python -u run_apc.py --apc apc_list/timing_pilot_APC_list.csv --out output_v2_timing_pilot \
         --mode science --index "$i" > "pbs_query/logs/timing_${JOBTAG}_idx${i}.log" 2>&1 &

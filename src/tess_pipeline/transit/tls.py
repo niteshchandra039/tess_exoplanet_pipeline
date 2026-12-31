@@ -137,9 +137,9 @@ def run_tls(
             "Install with: pip install transitleastsquares"
         ) from exc
 
-    import os
-
     import numpy as np
+
+    from tess_pipeline.utils.cpus import available_cpus
 
     time = np.asarray(lc.time.value, dtype=float)
     flux = np.asarray(lc.flux.value, dtype=float)
@@ -155,7 +155,7 @@ def run_tls(
         "period_min": period_min,
         "period_max": period_max,
         "duration_grid_step": duration_grid_step,
-        "use_threads": use_threads or os.cpu_count() or 1,
+        "use_threads": use_threads or available_cpus(),
         "show_progress_bar": False,
     }
     if narrow:

@@ -116,8 +116,12 @@ def search_multiple_planets(
     max_planets: int = 1,
     sde_threshold: float = DEFAULT_SDE_THRESHOLD,
     known: list[dict[str, Any]] | None = None,
+    record: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Iteratively search, refine and mask signals in a flattened light curve.
+
+    If *record* is a list, every broad-search spectrum is appended to it (including the last
+    one, whose peak fell below the threshold), so the residual search can be plotted.
 
     A detection that duplicates a ``known`` signal or an earlier detection (same transits, or
     a period alias with coinciding transits; see :func:`is_duplicate_signal`) is not accepted:
@@ -148,6 +152,8 @@ def search_multiple_planets(
             break
 
         sde = broad.get("sde") or 0.0
+        if record is not None:
+            record.append(spectrum_summary(broad, search=i + 1, accepted=sde >= sde_threshold))
         if sde < sde_threshold:
             log.info("Search %d: best SDE %.1f below threshold %.1f; stopping", i + 1, sde, sde_threshold)
             break
@@ -174,6 +180,17 @@ def search_multiple_planets(
         current = mask_transits(current, refined["period"], refined["epoch"], refined.get("duration_hr"))
 
     return detections
+
+
+def spectrum_summary(det: dict[str, Any], **extra: Any) -> dict[str, Any]:
+    """Plain-data record of one broad TLS search (periods, SDE spectrum, best peak)."""
+    out = {"periods": [float(x) for x in det.get("tls_periods") or det.get("bls_periods") or []],
+           "power": [float(x) for x in det.get("tls_power") or det.get("bls_power") or []],
+           "period": det.get("period"), "epoch": det.get("epoch"), "sde": det.get("sde"),
+           "snr": det.get("snr"), "fap": det.get("fap"), "duration_hr": det.get("duration_hr"),
+           "method": det.get("method")}
+    out.update(extra)
+    return out
 
 
 def is_duplicate_signal(new: dict[str, Any], old: dict[str, Any], *, max_ratio: int = 5,

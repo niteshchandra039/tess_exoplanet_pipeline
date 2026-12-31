@@ -24,6 +24,7 @@ conda activate exo_model
 # give each chain one thread.
 export PYTHONNOUSERSITE=1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+export TESS_PIPELINE_THREADS="${NCPUS:-4}"   # cores PBS gave this job (TLS would otherwise use the whole node)
 # Isochrone grids (mesa.h5, bcgrid.h5) for isoclassify
 export ISOCLASSIFY="${ISOCLASSIFY:-$HOME/.isoclassify}"
 # Per-job compile cache avoids clashes between array elements
