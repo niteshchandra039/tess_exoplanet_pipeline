@@ -30,7 +30,9 @@ $[0,1+k]$, so the expected fraction of grazing geometries is
 $2k/(1+k)$, about 10--20~per~cent for $k\simeq0.05$--0.1. \todo{Observed
 fraction with $\Pr(\mathrm{grazing})>0.5$, with a binomial interval, as a
 function of $k$; compare with the confirmed-planet control sample.}
-In the pilot, 8 of 16 completed fits were grazing (Appendix~\ref{app:pilot}).
+In the pilot, 8 of 16 completed fits were grazing, but that fraction was shaped
+by a truncated $k$ prior, identical chain starts and a flattened likelihood
+(Appendix~\ref{app:pilot}) and is not a measurement.
 
 \subsection{Stellar-density tension}
 \todo{Distribution of $z_\rho$ (light-curve-only densities) for planet-like
@@ -42,10 +44,11 @@ posteriors for those with isochrone densities.}
 depth--separation diagram of viable neighbours.}
 
 \subsection{Notable candidates}
-\textit{TOI-1179.01} (TIC~148914726): in the pilot, a
-$5.1^{+0.4}_{-0.3}\,R_\oplus$ candidate with $P=1.2615$~d around a K dwarf
-($T_{\rm eq}\approx1570$~K), inside the hot-Neptune desert
-\citep{mazeh2016}. The v2 analysis uses all seven sectors. \todo{v2 result,
+\textit{TOI-1179.01} (TIC~148914726): the v1 pilot gave
+$5.1^{+0.4}_{-0.3}\,R_\oplus$ with $P=1.2615$~d around a K dwarf
+($T_{\rm eq}\approx1570$~K), which would place it inside the hot-Neptune desert
+\citep{mazeh2016}. That value is not secure: $b=0.89$, the transit density is
+$2.4\sigma$ below the stellar prior, and the TOI radius is $8.7\,R_\oplus$. The v2 analysis uses all seven sectors. \todo{v2 result,
 vetting outcome, and the expected RV semi-amplitude ($\approx14$~m\,s$^{-1}$ for
 $20\,M_\oplus$).}
 \todo{Further notable candidates from the full sample.}

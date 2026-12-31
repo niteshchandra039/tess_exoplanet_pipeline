@@ -3,6 +3,9 @@ vetting/shape.py — Posterior-based shape and stellar-density diagnostics.
 
 * ``p_grazing`` = Pr(b > 1 − k): probability that the planet disc is not
   fully on the star at mid-transit. Above 0.5 the radius is degenerate with b.
+* ``frac_k_near_bound``: posterior fraction within 10 per cent (in k) of either edge of the
+  k prior support [K_MIN, K_MAX]. Above 5 per cent the radius is shaped by the prior
+  (audit SCI-006) and the disposition carries the ``k_at_prior_bound`` flag.
 * Full-transit-conditioned radius: R_p from the posterior samples with
   b < 1 − k (reported if ≥ 200 such samples).
 * Stellar-density test z_ρ. The fit includes the catalogue density as a
@@ -33,8 +36,11 @@ def _q(x: np.ndarray, w: np.ndarray | None = None, qs=(16, 50, 84)) -> list[floa
 
 
 def grazing_stats(k: np.ndarray, b: np.ndarray, r_star_samples: np.ndarray | None = None) -> dict[str, Any]:
+    from tess_pipeline.inference.transit_model import K_MAX, K_MIN
+
     graz = b > 1.0 - k
-    out: dict[str, Any] = {"p_grazing": float(np.mean(graz)), "n_full_samples": int((~graz).sum())}
+    out: dict[str, Any] = {"p_grazing": float(np.mean(graz)), "n_full_samples": int((~graz).sum()),
+                           "frac_k_near_bound": float(np.mean((k > 0.9 * K_MAX) | (k < 1.1 * K_MIN)))}
     if r_star_samples is not None and (~graz).sum() >= MIN_FULL_SAMPLES:
         rp = k[~graz] * r_star_samples[~graz] * 109.20
         lo, med, hi = _q(rp)

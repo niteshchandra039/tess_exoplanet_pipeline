@@ -1,0 +1,25 @@
+7ef6b4f
+ M SCIENTIFIC_CODE_AUDIT.md
+ M audit/README.md
+ M manuscript/sections/00_abstract.tex
+ M manuscript/sections/03_method.tex
+ M manuscript/sections/04_results.tex
+ M manuscript/sections/05_discussion.tex
+ M manuscript/sections/A1_pilot_v1.tex
+ M scripts/collect_results.py
+ M src/tess_pipeline/analysis/stages/inference.py
+ M src/tess_pipeline/analysis/stages/period.py
+ M src/tess_pipeline/data/windows.py
+ M src/tess_pipeline/inference/transit_model.py
+ M src/tess_pipeline/transit/detection.py
+ M src/tess_pipeline/vetting/__init__.py
+ M src/tess_pipeline/vetting/disposition.py
+ M src/tess_pipeline/vetting/shape.py
+ M tests/test_apc_attribution.py
+?? audit/scripts/06_sci005_chain_starts.py
+?? audit/scripts/07_sci006_large_k_lightcurve.py
+?? audit/scripts/08_sci006_grazing_map.py
+?? runs/v2_check/
+?? tests/test_duplicate_signals.py
+?? tests/test_fp_exclusion.py
+?? tests/test_k_bound.py

@@ -5,8 +5,9 @@
 *Scope: the v2 pipeline in `src/tess_pipeline/`, the batch driver `run_apc.py`, the paper scripts
 `scripts/`, the v1 pilot outputs in `runs/pilot_v1/` and the manuscript claims built on them.*
 *No production code, data or outputs were changed during the audit. All diagnostics are in `audit/` (see `audit/README.md`).*
-*Update 9 Dec 2026 (after approval): P1 fixes SCI-001, -002, -005 and -009 applied in the working
-tree (uncommitted); see Section 12 "Fix log". SCI-006 and SCI-003 await your decisions.*
+*Update 9 Dec 2026 (after approval): P1 fixes SCI-001, -002, -005, -006 and -009 applied; see
+Section 12 "Fix log". FP/FA signals are now masked, not fitted, and Appendix A is kept as a v1
+post-mortem (your decisions). All P1 items are done.*
 
 **What was executed (all offline; no downloads, no MCMC runs):**
 
@@ -159,7 +160,7 @@ Option (a) also allows free-phase scans for eccentric EBs.
 8 h variants.
 
 ### SCI-002 — APC signal is not always planet 0; tables attribute another TOI's results to the APC
-**Severity:** High · **Status:** Confirmed → **Fixed** except the FP/FA policy decision (Section 12) · **Scope:** 5 of 480 hosts
+**Severity:** High · **Status:** Confirmed → **Fixed**, including the FP/FA policy (Section 12) · **Scope:** 5 of 480 hosts
 
 **File and line:**
 * `catalogs/nasa_archive.py:88-89,247-260`: ordering by disposition rank.
@@ -194,7 +195,7 @@ index 0 = APC.
 one fitted planet with the same `toi`.
 
 ### SCI-003 — Pilot (v1) results quoted in the manuscript rest on invented inputs, a frozen chain and divergent fits
-**Severity:** High (for the manuscript) · **Status:** Confirmed · **Scope:** `runs/pilot_v1`,
+**Severity:** High (for the manuscript) · **Status:** Confirmed → **Addressed** (Appendix A kept as a post-mortem; Section 12) · **Scope:** `runs/pilot_v1`,
 Appendix A, abstract, `manuscript/tables/*`
 
 **File and line:**
@@ -251,7 +252,7 @@ places.
 **Test:** the xfail test.
 
 ### SCI-005 — All NUTS chains start from the identical MAP point
-**Severity:** Medium · **Status:** Confirmed (by source) · **Scope:** systematic
+**Severity:** Medium · **Status:** Confirmed (by source) → **Fixed, local dispersion only** (Section 12) · **Scope:** systematic
 
 **File and line:** `inference/transit_model.py:301-306` (`init="adapt_full"`, `initvals=MAP`).
 In PyMC 6.0.1, `pymc/sampling/mcmc.py:1712,1970-1977`, jitter is applied only for the
@@ -269,7 +270,7 @@ posterior and underestimate Pr(grazing). Seed 42 is fixed, which keeps runs repr
 **Test:** a two-mode toy model in which chains started apart must give R̂ > 1.01.
 
 ### SCI-006 — Hard upper bound k ≤ 0.5 on the radius ratio
-**Severity:** Medium · **Status:** Confirmed
+**Severity:** Medium · **Status:** Confirmed → **Fixed** (bound raised to k ≤ 1; Section 12)
 
 **File and line:** `inference/transit_model.py:123` (v1: `priors.py:122-125`, same bound).
 
@@ -564,6 +565,165 @@ ask first.
 | v2 vetting / dispositions | **Unreliable as implemented** | SCI-001 (systematic EB false negatives), SCI-002 (wrong-TOI attribution) |
 | v2 stellar characterisation | **Conditionally reliable** | Reliable when TIC R★ and M★ with errors come from one source; mixed-source and isochrone paths unverified (SCI-008, SCI-004) |
 | Pipeline as a whole | **Not yet validated** | The existing tests pass, but that does not validate the science outputs |
+
+---
+
+## 12. Fix log (P1, applied 9 Dec 2026 after approval; uncommitted)
+
+Test suites after the fixes:
+* `pytest -q`: 81 passed, 1 skipped (it was 62 + 1). The 19 new tests are regression tests for
+  the fixes below.
+* `audit/tests`: 9 passed, 1 xfail. The xfail is SCI-004 (P2, not yet fixed).
+
+No result files, data or manuscript files were changed.
+
+**SCI-001 (fixed).** `secondary_eclipse_test` now fits a quadratic baseline and a box together
+to each predicted event, within ±2 T14 and on normalised, un-flattened flux. Event depths are
+combined by inverse variance, and the error is inflated by the event-to-event scatter.
+`run_vetting` passes `results.lightcurve_raw` (stitched PDCSAP, per-sector normalised). It falls
+back to the flattened curve, with a warning, only if the raw curve is missing, and records which
+input was used in `secondary["input"]`.
+* **Recovery:** a 2000-ppm eclipse is recovered at 99–100 per cent for T14 = 1.5–8 h. Before the
+  fix it was 29–55 per cent.
+* **Variability:** with no eclipse injected, the phase-0.5 |SNR| stays below 1 under sinusoidal
+  variability with P_rot = 0.6–5 d, including P_rot = P_orb.
+* **Rejected alternative:** I first tried also masking phase 0.5 during flattening. Under the same
+  variability it produced spurious secondaries at SNR 11–30 (`audit/scripts/05_sci001_false_secondary.py`),
+  so I reverted it. `preprocess.py` is unchanged.
+* **Cost:** up to 40 s for 30–60 sectors.
+* **Limitation:** only circular-orbit phase 0.5 enters the EB rule. `max_snr` / `phase_max_snr`
+  scan phases 0.2–0.8 but are reported only.
+* **Files:** `vetting/lightcurve_tests.py`, `vetting/__init__.py`.
+* **Tests:** `tests/test_v2_science.py::test_secondary_*`, `::test_vetting_secondary_uses_unflattened_curve`.
+
+**SCI-002 (fixed, except the FP/FA policy).**
+* `query_archive_all` now orders signals APC → CP/KP/PC → FA/FP (a stable sort after the
+  per-TOI variant ranking). Planet 0 is the APC on all 480 hosts.
+* `collect_results.py` writes one row per APC TOI, so TOI-2227.02 is now tabulated. It matches
+  each row to its fitted signal by the TOI recorded in vetting, then by the one in detections,
+  then (v1 outputs) by a unique period within 1 per cent. Rows with no match get status
+  `apc_not_matched`, shown as "NM" in Table 3. The table records `planet_index` and `toi_match`.
+* On `runs/pilot_v1` the output tables are identical to before, apart from the Table 3 caption.
+  No completed pilot fit has a second signal.
+* **FP/FA policy (your decision: drop them).** TFOPWG FP and FA signals on an APC host are no
+  longer fitted, so they cannot constrain the shared ρ★. Their transits are masked instead:
+  * from the TLS refinement and the blind search, at ±T14 (wider than the usual ±0.75 T14, to
+    absorb ephemeris drift), so the search cannot pick them up again;
+  * from the fit windows, at ±T14 (`build_fit_data(exclude_ephemerides=...)`);
+  * from the occultation test, at ±T14.
+
+  They stay in the flattening mask. They are recorded in `metadata.excluded_catalogue_signals` and
+  `metadata.fit.excluded_signals_masked`.
+  * **Affected:** 1 of 480 hosts, TIC 95122849 (TOI-5478.02, FP).
+  * **Files:** `analysis/stages/period.py`, `analysis/stages/inference.py`, `data/windows.py`,
+    `vetting/__init__.py`.
+  * **Tests:** `tests/test_fp_exclusion.py`.
+* **Files:** `catalogs/nasa_archive.py`, `scripts/collect_results.py`.
+* **Tests:** `tests/test_apc_attribution.py`, `audit/tests::test_apc_signal_is_planet_zero`.
+
+**SCI-005 (fixed: local over-dispersion).**
+* `run_transit_fit(init_dispersion=2.0)` calls `dispersed_inits`. Chain 0 starts at the MAP.
+  Every other chain starts at MAP + N(0, (2 σ_i)²) in unconstrained space.
+* σ_i = 1/√H_ii comes from central differences of the analytic gradient. celerite2's op has no
+  second derivative, so the analytic Hessian failed on the real model. The full-model check
+  caught that, after the toy test had passed.
+* Draws with non-finite logp are redrawn. A parameter with no positive curvature is not
+  perturbed. If the curvature cannot be computed at all, every chain starts at the MAP, never
+  with blind jitter.
+* On the synthetic exoplanet + GP model (`audit/scripts/06_sci005_chain_starts.py`):
+  * The 4 starts are distinct, about 2σ apart (period ±1e-4 d, b_frac 0.02–0.10).
+  * Preparing the starts took 54 s.
+  * A 200/200 NUTS run recovered the injected values within 1σ, except b (1σ).
+* **Limitation:** this is a local dispersion. It makes R̂ sensitive to poor mixing near the mode,
+  but it will not find a distant grazing mode. A multi-start MAP at b_frac ≈ 0.95 would be the
+  next step. `init_dispersion=0` restores the old behaviour.
+* **Files:** `inference/transit_model.py`.
+* **Tests:** `tests/test_chain_inits.py`.
+
+**SCI-009 (fixed).** The documented range is now `qsub -J 0-479`, and `--index` is documented as
+counting unique TICs. An out-of-range `--index` exits with code 2 and a message, not an
+`IndexError`.
+
+**SCI-006 (fixed; your choice: raise the bound).** The k prior is now log-uniform on
+[`K_MIN`, `K_MAX`] = [0.005, 1]; it was [0.005, 0.5].
+* **Initial value:** k now starts at √depth, clipped to ≤ 0.95 instead of 0.45. The input depth
+  is clipped to ≤ 0.9 instead of 0.2.
+* **Light-curve check:** exoplanet's light curve matches batman to within 0.01 ppm for k = 0.1–1
+  and b up to 0.99 (1 + k) (`audit/scripts/07_sci006_large_k_lightcurve.py`).
+* **Grazing check:** for an injected grazing eclipse with k = 0.6 and b = 1.2 (78 500 ppm), the
+  staged MAP gives k = 0.566, b = 1.16 (`audit/scripts/08_sci006_grazing_map.py`). That lies on
+  the grazing k–b degeneracy and away from both edges; the old bound would have capped k at 0.5.
+* **New diagnostic:** `grazing_stats` reports `frac_k_near_bound`, the posterior fraction within
+  10 per cent of either edge. The disposition adds the flag `k_at_prior_bound` when this exceeds
+  5 per cent. The flag does not change the class.
+* **Not covered:** a companion larger than the star (k > 1) is still excluded. The deepest APC
+  (TOI-7388.01, 77 per cent) needs k ≈ 0.9, which is inside the new support.
+* **Not run:** no MCMC on the grazing case. Whether the full posterior of the k–b degeneracy is
+  well sampled at k ~ 1 should be checked on real targets.
+* **Files:** `inference/transit_model.py`, `vetting/shape.py`, `vetting/disposition.py`.
+* **Tests:** `tests/test_k_bound.py`.
+
+**SCI-003 (addressed; your choice: keep Appendix A as a v1 post-mortem).** Manuscript sources were
+edited; `main.pdf` was not overwritten. A preview built in a scratch copy is at
+`audit/results/manuscript_preview_2026-12-09.pdf`. It builds cleanly, with no undefined references.
+* **Appendix A:**
+  * It is retitled "a post-mortem" and opens by saying that its numbers are not results.
+  * A new subsection, §"Why the v1 parameters are not results", covers:
+    * the invented stellar inputs: TOI-1039.01, 1085.01, 1114.01 and 1149.01, the hosts in the
+      appendix's 19-target set;
+    * the frozen chain of TOI-1094.01;
+    * divergent fits: 1124.01 (139), 1012.01 (13), 1123.01 (13), 1060.01 (5), 121.01 (1);
+    * k ≤ 0.5 truncation: 1012.01, 1123.01, 1124.01 (15–16 per cent of samples at k > 0.45);
+    * identical chain starts and the lack of vetting.
+  * The class-P/G text and density text are caveated:
+    * TOI-1085.01's z_ρ is "not interpretable";
+    * TOI-1114.01's radius is not meaningful;
+    * the 46–205 R⊕ radii and the 8/16 grazing fraction are not measurements;
+    * TOI-1179.01's desert placement is called "not secure" (b = 0.89, ρ★ 2.4σ below the prior,
+      TOI radius 8.7 R⊕).
+* **Abstract:** the TOI-1179.01 hot-Neptune-desert claim is replaced by a TODO conditional on
+  the v2 fit. The pilot is described as a post-mortem.
+* **§4 Results:** the pilot grazing fraction and TOI-1179.01 now carry the same caveats.
+* **§5 Discussion:** notes that the k bound was raised to 1.
+* **§3 Method**, brought into line with the fixed code:
+  * the k prior is now U(ln 0.005, ln 1);
+  * the flattened curve is no longer used for vetting;
+  * the local-baseline occultation test;
+  * dispersed chain starts;
+  * the masking of FP/FA signals;
+  * the `k_at_prior_bound` flag.
+* **`collect_results.py`:** new columns `st_invented`, `divergent` and `usable` (converged, no
+  divergences, measured stellar inputs). The summary lists them: 7 pilot fits are usable.
+  Morphological classes are unchanged, so the v1 post-mortem tables still reproduce. Test:
+  `test_apc_attribution.py::test_classify_marks_invented_and_divergent_fits_unusable`.
+* **Not changed:** `manuscript/tables/*` and figures. They still show v1 values, which is what
+  the post-mortem documents. The appendix's 19-target set differs from the 23 run directories in
+  `runs/pilot_v1`. Regenerating the tables for 23 targets (your original task 3) is still open.
+
+**Recompute needed:** every v2 disposition (SCI-001), and every v2 fit (SCI-005). No v2 outputs
+exist yet, so nothing already produced is invalidated.
+
+### SCI-013 (partial) and prerequisites P0.2–P0.5 — applied 31 Dec 2026; uncommitted
+
+Requested as the prerequisites of the approved research direction
+(`publication_strategy/07_computational_implementation_plan.md`, Section 1).
+
+* **P0.2 install.** `pip install -e . --no-deps` in the local `exo_model` env, so
+  `tess_pipeline` imports without `PYTHONPATH=src`. `pbs_query/run_apc_array.pbs` now stops with a
+  clear message if the package is not importable. **The cluster env is not yet installed.**
+* **P0.3 pinning.** `environment.lock.yml` (exact versions of the local env that passed the
+  suite). Lower bounds in `requirements.txt` and `pyproject.toml` corrected to match the code:
+  `pymc>=6.0,<7`, `arviz>=1.0,<2`, `exoplanet>=0.6`, `celerite2>=0.3`. No CI yet.
+* **P0.4 provenance.** New `utils/provenance.py`; every `*_metadata.json` gains
+  `"provenance"`: git commit, dirty flag, branch, Python, host, 17 package versions, and the TOI
+  table (path, size, mtime, SHA-256). `build_model` records every prior as set for the target
+  (`info["priors"]`), written to `metadata["fit"]["priors"]` with the sampler settings
+  (`metadata["fit"]["sampler"]`). No scientific assumption changed.
+* **P0.5 progress.** `SamplerProgress`, a `pm.sample` callback, logs each chain every 10 per cent of
+  tune + draws with post-tuning divergences and elapsed time. Checked with parallel NUTS (2 cores).
+  Passing a callback disables only nutpie, which the pipeline never used (`init="adapt_full"`).
+* **Tests:** `tests/test_provenance.py` (5). Suite: 93 passed, 1 skipped; audit suite 9 passed,
+  1 xfailed (SCI-004).
 
 ---
 

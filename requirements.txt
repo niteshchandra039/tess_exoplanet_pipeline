@@ -12,11 +12,11 @@ transitleastsquares>=1.0.31
 tqdm>=4.66
 
 # Bayesian inference
-exoplanet>=0.5.4
+exoplanet>=0.6
 exoplanet-core>=0.3.0
-pymc>=5.0
-celerite2>=0.2.1
-arviz>=0.16
+pymc>=6.0,<7
+celerite2>=0.3
+arviz>=1.0,<2
 netCDF4
 corner>=2.2
 h5py>=3.8

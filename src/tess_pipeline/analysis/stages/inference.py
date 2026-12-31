@@ -50,8 +50,12 @@ class InferenceStage:
             if collection is None:
                 log.warning("Per-sector PDCSAP light curves unavailable; fitting the flattened light curve")
                 collection = [lc]
+            from tess_pipeline.analysis.stages.period import EXCLUDED_MASK_WIDTH
+
+            excluded = self.results.metadata.get("excluded_catalogue_signals") or []
             data = build_fit_data(collection, ephems, window_t14=cfg.window_t14,
-                                  window_min_days=cfg.window_min_days)
+                                  window_min_days=cfg.window_min_days,
+                                  exclude_ephemerides=excluded, exclude_scale=EXCLUDED_MASK_WIDTH)
             posterior, model_outputs = run_transit_fit(
                 data, ephems, stellar,
                 chains=cfg.chains, draws=cfg.draws, tune=cfg.tune,
@@ -72,6 +76,9 @@ class InferenceStage:
                 "density_prior": bool(stellar and stellar.get("rho_star") and stellar.get("rho_star_err")),
                 "window_t14": cfg.window_t14,
                 "window_min_days": cfg.window_min_days,
+                "excluded_signals_masked": [e.get("toi") for e in excluded],
+                "priors": model_outputs.get("priors"),
+                "sampler": model_outputs.get("sampler"),
             }
             return posterior
 

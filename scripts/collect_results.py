@@ -36,6 +36,8 @@ import pandas as pd
 RHAT_MAX = 1.01
 ESS_MIN = 400
 RP_MAX_PLANET = 25.0  # R_earth; ~2.2 R_Jup, above any known inflated hot Jupiter
+# stellar-parameter sources that mean "filled by a scaling relation", not measured (v1)
+INVENTED_SOURCE_PATTERN = r"torres|scaling|fallback|derived \(teff"
 
 
 def _strip_det(d: dict) -> dict:
@@ -153,7 +155,7 @@ def _collect_one(d: Path, tic: int, a0, timings: dict) -> dict:
         r[k + "_hi"] = p.get(k + "_84") - p.get(k) if p.get(k) is not None else None
     s = m["stellar"]
     for k in ("teff", "r_star", "r_star_err", "m_star", "m_star_err",
-              "rho_star", "rho_star_err", "logg"):
+              "rho_star", "rho_star_err", "logg", "r_star_source", "m_star_source"):
         r["st_" + k] = s.get(k)
     # v2 products: vetting, Gaia, stellar quality, fit bookkeeping
     vet = (m.get("vetting") or {}).get("planets") or []
@@ -223,6 +225,14 @@ def classify(df: pd.DataFrame) -> pd.DataFrame:
         df["disposition"] = None
     df["label"] = [d if isinstance(d, str) else v1_map.get(c) for d, c in zip(df["disposition"], df["class"])]
     df["rho_flag"] = (df["class"] == "P") & (df.rho_z.abs() > 3)
+    # Audit SCI-003: v1 filled missing stellar masses/radii with scaling relations, and some
+    # fits have divergent transitions. Such fits keep their morphological class (the v1
+    # post-mortem tables stay reproducible) but are never "usable" as measurements.
+    src = (df.get("st_r_star_source", pd.Series("", index=df.index)).fillna("").astype(str) + " "
+           + df.get("st_m_star_source", pd.Series("", index=df.index)).fillna("").astype(str))
+    df["st_invented"] = src.str.contains(INVENTED_SOURCE_PATTERN, case=False, regex=True)
+    df["divergent"] = df.divergences.fillna(0) > 0
+    df["usable"] = df["class"].isin(["P", "G", "L"]) & ~df.st_invented & ~df.divergent
     return df
 
 
@@ -320,6 +330,10 @@ def write_tables(df: pd.DataFrame, outdir: Path) -> None:
         f"targets attempted: {len(df)}",
         f"completed: {len(ok)}; failed: {(df.status != 'ok').sum()}",
         "class counts: " + ", ".join(f"{k}={v}" for k, v in df["class"].value_counts().items()),
+        f"usable as measurements (converged, no divergences, measured stellar inputs): "
+        f"{int(df['usable'].sum())}; invented stellar inputs: "
+        + ", ".join(df.loc[df.st_invented, "toi"].astype(str)) + "; divergent: "
+        + ", ".join(df.loc[df.divergent & (df.status == 'ok'), "toi"].astype(str)),
         f"strictly converged (Rhat<={RHAT_MAX}, ESS>={ESS_MIN}, 0 div): {len(conv_strict)}",
         f"with divergences: {(ok.divergences > 0).sum()}",
         f"MCMC wall-clock h: median {t8.median():.2f}, min {t8.min():.2f}, max {t8.max():.2f}, total {t8.sum():.1f}",

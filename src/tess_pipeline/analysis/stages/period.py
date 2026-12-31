@@ -10,6 +10,14 @@ if TYPE_CHECKING:
     from tess_pipeline.config import PipelineConfig
     from tess_pipeline.results import PipelineResults
 
+# TFOPWG dispositions whose signals are masked rather than fitted
+EXCLUDED_DISPOSITIONS = ("FP", "FA")
+# masked half-width in units of T14/2 (2.0 = ±T14), wider than the usual 1.5 to absorb
+# catalogue-ephemeris drift
+EXCLUDED_MASK_WIDTH = 2.0
+# TLS and catalogue T14 may differ by at most this factor before the catalogue value is used
+DURATION_RATIO_MAX = 2.0
+
 log = get_logger(__name__)
 
 
@@ -21,6 +29,7 @@ class PeriodStage:
         self.results = results
         self.archive_period: float | None = None
         self.archive_periods: list[dict[str, Any]] = []
+        self.excluded_signals: list[dict[str, Any]] = []
 
     def lookup_archive(self) -> float | None:
         """Query NASA Exoplanet Archive or use a configured period override."""
@@ -41,14 +50,22 @@ class PeriodStage:
         log.info("Querying NASA Exoplanet Archive for TIC %s", tic_id)
         from tess_pipeline.catalogs.nasa_archive import query_archive_all
 
-        archive_results = query_archive_all(tic_id)
+        archive_all = query_archive_all(tic_id)
+        cols = ("toi", "tfopwg_disp", "period", "period_err", "epoch", "epoch_err", "duration_hr",
+                "depth_ppm", "rp_earth")
+        # All catalogue signals stay protected from the flattening filter.
+        self.results.metadata["catalogue_ephemerides"] = [{k: r.get(k) for k in cols} for r in archive_all]
+        # TFOPWG false positives / false alarms are not fitted (decision 9 Dec 2026, audit SCI-002):
+        # a joint fit would let them constrain the shared stellar density. Their transits are
+        # masked from the search, the fit windows and the occultation test instead.
+        excluded = [r for r in archive_all if (r.get("tfopwg_disp") or "").upper() in EXCLUDED_DISPOSITIONS]
+        archive_results = [r for r in archive_all if r not in excluded]
+        self.excluded_signals = [{k: r.get(k) for k in cols} for r in excluded if r.get("epoch") is not None]
+        self.results.metadata["excluded_catalogue_signals"] = self.excluded_signals
+        for r in excluded:
+            log.info("Not fitting TOI-%s (%s); masking its transits", r.get("toi"), r.get("tfopwg_disp"))
         if archive_results:
             self.archive_periods = archive_results
-            self.results.metadata["catalogue_ephemerides"] = [
-                {k: r.get(k) for k in ("toi", "tfopwg_disp", "period", "period_err", "epoch",
-                                       "epoch_err", "duration_hr", "depth_ppm", "rp_earth")}
-                for r in archive_results
-            ]
             self.archive_period = archive_results[0]["period"]
             self.results.period = {
                 "value": self.archive_period,
@@ -90,6 +107,10 @@ class PeriodStage:
         t_mid = float(lc.time.value.mean())
         is_override = self.results.period.get("source") == "override" if self.results.period else False
 
+        for ex in self.excluded_signals:  # FP/FA transits must not steer refinement or the blind search
+            masked = mask_transits(masked, ex["period"], shift_epoch_near(ex["epoch"], ex["period"], t_mid),
+                                   ex.get("duration_hr"), width=EXCLUDED_MASK_WIDTH)
+
         for i, arch in enumerate(self.archive_periods):
             p_arch = arch["period"]
             half = max(min(0.01, 0.002 * p_arch), 5 * (arch.get("period_err") or 0.0))
@@ -124,8 +145,19 @@ class PeriodStage:
                     det[f"catalogue_{key}"] = arch[key]
             if det.get("duration_hr") is None and arch.get("duration_hr"):
                 det["duration_hr"] = arch["duration_hr"]
+            mask_dur = det.get("duration_hr")
+            cat_dur = arch.get("duration_hr")
+            if cat_dur and det.get("duration_hr") and not (
+                    1.0 / DURATION_RATIO_MAX <= det["duration_hr"] / cat_dur <= DURATION_RATIO_MAX):
+                # TLS's duration grid can miss badly (TOI-1179.01: 0.17 h against 1.04 h). A too-short
+                # T14 leaves the transit unmasked for the blind search and mis-sizes the fit windows.
+                log.warning("TLS T14 %.2f h disagrees with catalogue %.2f h; using the catalogue value",
+                            det["duration_hr"], cat_dur)
+                det["duration_hr_tls"] = det["duration_hr"]
+                det["duration_hr"] = cat_dur
+                mask_dur = max(cat_dur, det["duration_hr_tls"])
             detections.append(det)
-            masked = mask_transits(masked, det["period"], det["epoch"], det.get("duration_hr"))
+            masked = mask_transits(masked, det["period"], det["epoch"], mask_dur)
 
         n_extra = cfg.max_planets - len(detections)
         if n_extra > 0:
@@ -134,6 +166,10 @@ class PeriodStage:
                 masked, method=cfg.search_method, period_min=cfg.period_min,
                 period_max=cfg.period_max, stellar=stellar, max_planets=n_extra,
                 sde_threshold=cfg.sde_threshold,
+                known=[{"period": d["period"], "epoch": d["epoch"], "duration_hr": d.get("duration_hr")}
+                       for d in detections]
+                + [{"period": e["period"], "epoch": shift_epoch_near(e["epoch"], e["period"], t_mid),
+                    "duration_hr": e.get("duration_hr")} for e in self.excluded_signals],
             ))
 
         self.results.metadata["detections"] = detections

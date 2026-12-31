@@ -56,6 +56,10 @@ def run_vetting(results: Any) -> dict[str, Any]:
     out: dict[str, Any] = {"binarity": binarity, "gaia_source_id": gaia.get("source_id"),
                            "stellar_quality": stellar.get("stellar_quality"), "planets": []}
     ephems = [{"period": p["period"], "epoch": p["t0"], "duration_hr": p.get("t14_hr")} for p in planets]
+    # unfitted catalogue signals (FP/FA): masked to ±T14 like the fit windows (the occultation
+    # test masks ±0.75 x the given duration, hence 4/3)
+    excluded = [{"period": e["period"], "epoch": e["epoch"], "duration_hr": 4.0 / 3.0 * (e.get("duration_hr") or 3.0)}
+                for e in (results.metadata.get("excluded_catalogue_signals") or []) if e.get("epoch") is not None]
 
     for i, pl in enumerate(planets):
         v: dict[str, Any] = {"planet": i + 1, "stellar_quality": stellar.get("stellar_quality")}
@@ -104,7 +108,8 @@ def run_vetting(results: Any) -> dict[str, Any]:
         if lc is not None:
             v["secondary"] = lightcurve_tests.secondary_eclipse_test(
                 lc.time.value, lc.flux.value, lc.flux_err.value if lc.flux_err is not None else None,
-                period=P, epoch=t0, t14=t14, mask_ephemerides=[e for j, e in enumerate(ephems) if j != i])
+                period=P, epoch=t0, t14=t14,
+                mask_ephemerides=[e for j, e in enumerate(ephems) if j != i] + excluded)
             v["secondary"]["input"] = "pdcsap_unflattened" if lc_raw is not None else "flattened"
             if lc_raw is None:
                 log.warning("Secondary-eclipse test on the flattened light curve: depth may be underestimated")

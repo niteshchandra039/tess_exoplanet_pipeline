@@ -1,5 +1,12 @@
-\section{The v1 pilot run}
+\section{The v1 pilot run: a post-mortem}
 \label{app:pilot}
+
+This appendix documents the failure modes of the first pipeline version. Its
+outputs are \emph{not} results of this paper. The parameters, classes and
+density offsets below are retained only to show how each failure mode
+manifests, and they are superseded by the analysis of
+Section~\ref{sec:method}. Section~\ref{sec:v1why} lists why none of them should
+be quoted as a measurement.
 
 The first pipeline version was run on the first 19 entries of the APC list
 (TOIs 121--1229) on a PBS cluster: four chains of 3000 draws after 3000
@@ -13,7 +20,9 @@ were filled by scaling relations;
 (iv) per-cadence model components were stored for every draw;
 (v) a failed TLS refinement fell back to the catalogue epoch without converting
 it from BJD to BTJD; and
-(vi) no vetting tests were applied.
+(vi) no vetting tests were applied;
+(vii) the prior on $k$ was truncated at 0.5; and
+(viii) all chains started from the same maximum a posteriori point.
 Each fit was given a morphological class: \textbf{N} not converged;
 \textbf{G} grazing ($b>1-k$ at the posterior median); \textbf{P} full,
 planet-like transit. The density offset $z_\rho$ was computed against the
@@ -21,6 +30,36 @@ catalogue prior without removing the prior's pull, so it is a lower bound on
 the tension.
 
 \input{tables/table_diagnostics}
+
+\subsection{Why the v1 parameters are not results}
+\label{sec:v1why}
+An audit of the v1 outputs against independent recomputations found the
+derived-parameter arithmetic correct (to $\le0.7$~per~cent), but the inputs and
+the sampling unreliable:
+\begin{itemize}
+\item \emph{Invented stellar parameters.} For four hosts the stellar mass came
+from empirical mass relations and/or the radius from a $T_{\rm eff}$
+scaling ($\dagger$ in Table~\ref{tab:params}): TOI-1039.01, 1085.01, 1114.01 and
+1149.01. Two of the six class-P candidates (TOI-1085.01 and 1114.01) are among
+them, and so is the largest implied radius in the sample (TOI-1039.01,
+$205\,\Rearth$ from $R_\star=8.6\,\Rsun$). Their radii,
+densities and $z_\rho$ values carry no information about the systems.
+\item \emph{A frozen chain.} The chains of TOI-1094.01 never moved from their
+initial values ($b=0.1$, $T_{14}=3$~h, zero posterior width;
+Section~\ref{sec:nonconv}).
+\item \emph{Divergent fits.} TOI-1124.01 (139 divergences), 1012.01 (13),
+1123.01 (13), 1060.01 (5) and 121.01 (1) pass the $\hat R$ and ESS criteria but
+have divergent transitions, so their posteriors may be biased; they are classed
+here only for completeness.
+\item \emph{Prior truncation.} For TOI-1012.01, 1123.01 and 1124.01,
+15--16~per~cent of the posterior lies at $k>0.45$, against the bound at 0.5.
+Their implied radii are lower limits set by the prior, not measurements.
+\item \emph{Identical chain starts.} With every chain started at one point,
+$\hat R$ cannot detect a second mode, such as a full-transit solution next
+to a grazing one.
+\item \emph{No vetting.} No odd/even, occultation or blend test was applied,
+so the class-P label means only that the transit is not grazing.
+\end{itemize}
 
 \subsection{Completion and convergence}
 Of the 19 pilot targets, 16 runs completed (Table~\ref{tab:diag}). One failed
@@ -52,26 +91,28 @@ with the number of divergent transitions.}
 \label{fig:runtime}
 \end{figure}
 
-\subsection{Full-transit candidates (class P)}
-Six candidates show full transits (Fig.~\ref{fig:phaseP};
-Table~\ref{tab:params}).
+\subsection{Full-transit fits (class P)}
+Six fits show full transits (Fig.~\ref{fig:phaseP}; Table~\ref{tab:params}).
+The descriptions below record what v1 produced, subject to
+Section~\ref{sec:v1why}.
 
 \textit{TOI-121.01} (TIC~207081058). $P=14.775$~d, $R_p = 14.7\pm0.6\,\Rearth$,
 $b=0.20^{+0.10}_{-0.13}$, $T_{\rm eq}\approx910$~K. The transit-derived density
 agrees with the catalogue ($z_\rho=+0.8$), and the radius agrees with the TOI
-value (15.4\,$\Rearth$). This is a well-characterised warm-Jupiter candidate.
+value (15.4\,$\Rearth$). Of the pilot fits, this is the most self-consistent, although even this fit
+has one divergent transition.
 
 \textit{TOI-1190.01} (TIC~287196418). Eight sectors; $R_p = 14.7\pm0.4\,\Rearth$,
 $b = 0.28\pm0.04$, $z_\rho = -1.3$. Another consistent hot-Jupiter-sized candidate.
 
 \textit{TOI-1085.01} (TIC~381979901). Thirteen sectors give the most precise
 fit in the sample ($k=0.1121\pm0.0005$, $R_p=15.6\pm0.1\,\Rearth$), but
-$\rhos^{\rm tr} = 0.21\pm0.01\,\gcc$ against a catalogue $0.75\,\gcc$
+$\rhos^{\rm tr} = 0.21\pm0.01\,\gcc$ against a catalogue-derived $0.75\,\gcc$
 ($z_\rho=-7.2$ under the default 10~per~cent prior width; $-2.4$ even for a
 30~per~cent width). The TIC gives no radius uncertainty and the mass comes
 from the fallback relation ($\dagger$), so the quoted $R_p$ error excludes
-$R_\star$ and the density tension needs to be confirmed with isochrone-based
-stellar parameters. The transit is too long for a circular orbit around the
+$R_\star$ and the density tension is an artefact of the invented mass until it
+is tested with isochrone-based stellar parameters. The transit is too long for a circular orbit around the
 catalogued star. The options are: a host larger than catalogued (which would raise $R_p$ to
 $\approx24\,\Rearth$), an eccentric orbit with $e\gtrsim0.4$ transiting near
 apastron, or a blend.
@@ -79,7 +120,8 @@ apastron, or a blend.
 \textit{TOI-1114.01} (TIC~409934330). A hot ($T_{\rm eff}\approx8050$~K,
 Gaia DR3) host whose radius ($1.9\pm0.6\,\Rsun$) comes from the fallback
 scaling ($\dagger$); $R_p = 12.5\pm3.7\,\Rearth$, with an uncertainty dominated by
-$R_\star$; $T_{\rm eq}\approx2700$~K. An ultra-hot-Jupiter-sized candidate.
+$R_\star$; $T_{\rm eq}\approx2700$~K. With an invented stellar radius, neither the
+planet radius nor its uncertainty is meaningful.
 
 \textit{TOI-1115.01} (TIC~379286801). $b = 0.90\pm0.01$ and
 $R_p = 12.7\pm0.6\,\Rearth$, 20~per~cent smaller than the TOI value. Our period
@@ -89,10 +131,12 @@ differs from the TOI period by $9.4\sigma$ of our posterior width
 \textit{TOI-1179.01} (TIC~148914726). A $5.1^{+0.4}_{-0.3}\,\Rearth$ candidate
 with $P = 1.2615$~d around a K dwarf ($T_{\rm eff}\approx4940$~K,
 $R_\star = 0.78\,\Rsun$), $T_{\rm eq}\approx1570$~K. Taken at face value it lies
-inside the hot-Neptune desert \citep[][Fig.~\ref{fig:rpP}]{mazeh2016}. Its high
-impact parameter ($b=0.89^{+0.02}_{-0.03}$) and the discrepancy with the TOI
-radius (8.7\,$\Rearth$) make it a priority target for v2 vetting and for
-high-resolution imaging.
+inside the hot-Neptune desert \citep[][Fig.~\ref{fig:rpP}]{mazeh2016}. The face
+value is not secure: the impact parameter is high ($b=0.89^{+0.02}_{-0.03}$), the
+transit-derived density ($1.43\,\gcc$) lies $2.4\sigma$ below the K-dwarf prior
+($2.45\pm0.43\,\gcc$), and the TOI radius is 8.7\,$\Rearth$. A high-$b$ solution
+of a flattened light curve can underestimate $k$, so the radius rests on the v2
+analysis and on high-resolution imaging.
 
 \begin{figure*}
 \centering
@@ -111,7 +155,9 @@ these the posterior median has $b = 0.97$--$1.26$ and $k = 0.04$--$0.36$. The
 light curve constrains only the depth and the ingress/egress-dominated shape,
 and the prior volume at large $k$ drives the sampler to grazing configurations
 \citep{gilbert2022}. The implied radii, 46--205\,$\Rearth$ for seven of the
-eight, are not planetary. They are also far above the TOI-catalogue radii
+eight, are not planetary. They are not measurements either: three of these
+posteriors press against the $k\le0.5$ bound, and the largest radius follows
+from an invented stellar radius (Section~\ref{sec:v1why}). They are also far above the TOI-catalogue radii
 (8--25\,$\Rearth$), which assume a full transit. The eighth, TOI-1060.01
 ($R_p = 4.8^{+5.7}_{-1.4}\,\Rearth$, $P=2.07$~d), is consistent with a small
 planet in a grazing orbit. The most extreme case, TOI-1039.01, has a Gaia DR3
@@ -121,13 +167,15 @@ appropriate to such a hot star gives the same conclusion: a 5.6-h,
 0.5-per-cent V-shaped eclipse on such a star is far more naturally explained
 by a stellar companion or a blend.
 
-A V-shape alone does not prove a false positive, but a 50~per~cent
-grazing fraction is far above the geometric expectation for transiting
+A V-shape alone does not prove a false positive. A 50~per~cent grazing
+fraction would be far above the geometric expectation for transiting
 planets. For uniformly distributed $\cos i$, the probability that a transiting
-planet is grazing is of order $2k/(1+k)$, about 10--20~per~cent for $k\sim0.1$. The excess is
-the expected signature of eclipsing-binary and blend contamination in an APC
-sample, and it identifies these systems as the first targets for the vetting
-tests of Paper~II.
+planet is grazing is of order $2k/(1+k)$, about 10--20~per~cent for $k\sim0.1$. Such an
+excess is the expected signature of eclipsing-binary and blend contamination
+in an APC sample. In v1, however, the truncated $k$ prior, the identical chain
+starts and the flattened likelihood all shape the grazing fraction, so
+8/16 is suggestive, not a measurement; the full-sample analysis
+(Section~\ref{sec:results}) measures it with these causes removed.
 
 \begin{figure*}
 \centering
@@ -139,9 +187,10 @@ posteriors (orange).}
 
 \subsection{Stellar-density consistency}
 Fig.~\ref{fig:rho} compares posterior and catalogue densities. Among class-P
-candidates, $|z_\rho| \le 2.4$ for five of six, and TOI-1085.01 is the clear
-outlier, although its prior relies on a fallback mass ($\dagger$). Among class-G fits, TOI-1039.01 ($z_\rho=+8.1$) and TOI-1124.01
-($-3.5$) are in tension. The density test works without extra data or
+fits, $|z_\rho| \le 2.4$ for five of six. The apparent outlier, TOI-1085.01, has
+an invented mass ($\dagger$), so its tension is not interpretable. Among class-G fits, TOI-1039.01 ($z_\rho=+8.1$; invented radius) and
+TOI-1124.01 ($-3.5$; 139 divergences) appear in tension, but neither value is
+reliable. The density test works without extra data or
 models, so it will be a standard output of the full-sample analysis.
 
 \begin{figure}

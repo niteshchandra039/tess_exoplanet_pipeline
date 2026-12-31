@@ -15,7 +15,8 @@ Order of precedence (first match wins):
 ``PLANET-LIKE``    none of the above
 
 Independent flags (do not change the class): ``host_binarity``,
-``density_tension`` (|z_ρ| > 3), ``stellar_params_provisional``.
+``density_tension`` (|z_ρ| > 3), ``stellar_params_provisional``, ``k_at_prior_bound``
+(> 5 per cent of the k posterior within 10 per cent of a prior edge: radius set by the prior).
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ ODD_EVEN_SIGMA = 3.0
 SECONDARY_SIGMA = 3.0
 GRAZING_PROB = 0.5
 Z_RHO = 3.0
+K_BOUND_FRAC = 0.05
 
 
 def classify(v: dict[str, Any], *, converged: bool | None) -> dict[str, Any]:
@@ -71,5 +73,7 @@ def classify(v: dict[str, Any], *, converged: bool | None) -> dict[str, Any]:
         flags.append("density_tension")
     if v.get("stellar_quality") not in ("isochrone", "catalog"):
         flags.append("stellar_params_provisional")
+    if (v.get("frac_k_near_bound") or 0.0) > K_BOUND_FRAC:
+        flags.append("k_at_prior_bound")
     return {"disposition": cls, "disposition_reasons": reasons, "flags": flags,
             "disposition_method": "rule-based v2 (provisional, uncalibrated)"}

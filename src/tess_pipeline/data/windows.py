@@ -118,8 +118,14 @@ def build_fit_data(
     window_min_days: float = 0.3,
     sigma_upper: float = 5.0,
     include_secondary: bool = False,
+    exclude_ephemerides: list[dict[str, Any]] | None = None,
+    exclude_scale: float = 2.0,
 ) -> FitData:
-    """Assemble windowed, per-sector-normalised PDCSAP data for the fit."""
+    """Assemble windowed, per-sector-normalised PDCSAP data for the fit.
+
+    Cadences within ±exclude_scale·T14/2 of a transit in ``exclude_ephemerides`` (signals that
+    are deliberately not modelled, e.g. TFOPWG false positives) are removed.
+    """
     if not ephemerides:
         raise ValueError("At least one ephemeris is required to build fit windows")
 
@@ -147,6 +153,8 @@ def build_fit_data(
 
         w = window_mask(t, ephemerides, window_t14=window_t14, window_min_days=window_min_days,
                         include_secondary=include_secondary)
+        if exclude_ephemerides:
+            w &= ~in_transit_mask(t, exclude_ephemerides, scale=exclude_scale)
         if not w.any():
             continue
         sec = _sector_of(lc, i)

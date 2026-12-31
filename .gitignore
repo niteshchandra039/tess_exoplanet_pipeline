@@ -105,3 +105,5 @@ tess_exoplanet_pipeline_1/*
 
 # Old untracked run outputs and logs (kept locally, never committed)
 archive/old_runs/
+
+publication_strategy/

@@ -16,7 +16,7 @@ Model
 * GP: SHO kernel (Q = 1/√2), σ_GP and ρ_GP free. ρ_GP is bounded below by
   1.5 × the longest T14 so the GP cannot absorb the transit itself.
 * Planet parameters: P, t0 (re-referenced to the middle of the data),
-  ln k ~ U(ln 0.005, ln 0.5), b = b_frac (1 + k) with b_frac ~ U(0, 1),
+  ln k ~ U(ln K_MIN, ln K_MAX) = U(ln 0.005, ln 1), b = b_frac (1 + k) with b_frac ~ U(0, 1),
   Kipping (2013) q1, q2.
 * One planet: T14 is sampled (log-uniform) and ρ★ follows from the
   duration, P, k and b; the stellar density enters as a (split-)normal
@@ -49,6 +49,11 @@ log = get_logger(__name__)
 G_CGS = 6.674e-8
 RHO_CONST = 3.0 * math.pi / (G_CGS * 86400.0**2)  # rho [g cm^-3] = RHO_CONST (a/R)^3 / P[d]^2
 RHO_SUN = 1.40984
+# Radius-ratio prior support (log-uniform). The upper bound was 0.5 in v1/v2.0, which truncated
+# grazing and EB-like posteriors (audit SCI-006); k = 1 admits any eclipse up to a companion as
+# large as the star. exoplanet's light curve matches batman to 0.01 ppm up to k = 1
+# (audit/scripts/07_sci006_large_k_lightcurve.py).
+K_MIN, K_MAX = 0.005, 1.0
 PHASE_GRID_HALF_T14 = 1.5     # model curves span ±1.5 T14 around mid-transit
 N_PHASE = 300
 
@@ -60,8 +65,8 @@ def _planet_inits(planets: list[dict[str, Any]], t_mid: float) -> dict[str, np.n
     t0 = np.array([shift_epoch_near(float(p["epoch"]), float(p["period"]), t_mid) for p in planets])
     t14 = np.array([(p.get("duration_hr") or 3.0) / 24.0 for p in planets])
     depth = np.array([p.get("depth") or 1e-3 for p in planets], dtype=float)
-    depth = np.clip(np.nan_to_num(depth, nan=1e-3), 1e-5, 0.2)
-    ror = np.clip(np.sqrt(depth), 0.01, 0.45)
+    depth = np.clip(np.nan_to_num(depth, nan=1e-3), 1e-5, 0.9)
+    ror = np.clip(np.sqrt(depth), 0.01, 0.95 * K_MAX)
     return {"period": P, "t0": t0, "t14": t14, "ror": ror}
 
 
@@ -109,6 +114,23 @@ def build_model(
     n_orb = np.maximum(baseline / init["period"], 1.0)
     t14max = float(init["t14"].max())
     rho_prior = _density_prior(stellar) if density_prior else None
+    # Record of every prior as actually set for this target (written to *_metadata.json).
+    priors: dict[str, Any] = {
+        "mean_flux_ppt": "Normal(0, 10) per sector",
+        "log_jitter": "Normal(ln(0.1 median σ), 2) per sector",
+        "period": {"dist": "Normal", "mu": init["period"].tolist(),
+                   "sigma": (0.25 * init["t14"] / n_orb).tolist()},
+        "t0": {"dist": "Normal", "mu": init["t0"].tolist(), "sigma": (0.25 * init["t14"]).tolist()},
+        "log_ror": {"dist": "Uniform", "lower": math.log(K_MIN), "upper": math.log(K_MAX),
+                    "k_min": K_MIN, "k_max": K_MAX},
+        "b": "b_frac (1 + k), b_frac ~ Uniform(0, 1)",
+        "limb_darkening": "Kipping (2013) q1, q2 ~ Uniform(0, 1)",
+        "eccentricity": "Kipping (2013b) Beta(0.867, 3.03), e < 0.95" if eccentric else "fixed 0",
+        "stellar_density": ({"dist": "split-normal", "mu": rho_prior[0], "sigma_minus": rho_prior[1],
+                             "sigma_plus": rho_prior[2]} if rho_prior is not None
+                            else "LogNormal(ln ρ☉, 2) (no stellar density available)" if npl == 1
+                            else "Normal(ln ρ☉, 3) on ln ρ★, no stellar density available"),
+    }
 
     with pm.Model() as model:
         # ── per-sector systematics ─────────────────────────────────────────
@@ -121,7 +143,7 @@ def build_model(
         t0 = pm.Normal("t0", mu=init["t0"], sigma=0.25 * init["t14"], shape=npl)
 
         # ── shape ──────────────────────────────────────────────────────────
-        log_ror = pm.Uniform("log_ror", lower=np.log(0.005), upper=np.log(0.5), shape=npl,
+        log_ror = pm.Uniform("log_ror", lower=np.log(K_MIN), upper=np.log(K_MAX), shape=npl,
                              initval=np.log(init["ror"]))
         ror = pm.Deterministic("rp_r_star", pt.exp(log_ror))
         b_frac = pm.Uniform("b_frac", lower=0.0, upper=1.0, shape=npl, initval=np.full(npl, 0.4))
@@ -145,6 +167,7 @@ def build_model(
         if npl == 1:
             lo = max(0.005, 0.25 * init["t14"][0])
             hi = min(0.45 * init["period"][0], 4.0 * init["t14"][0])
+            priors["log_t14"] = {"dist": "Uniform", "lower": math.log(lo), "upper": math.log(hi)}
             log_t14 = pm.Uniform("log_t14", lower=np.log(lo), upper=np.log(hi), shape=1,
                                  initval=np.log(np.clip(init["t14"], 1.01 * lo, 0.99 * hi)))
             t14 = pm.Deterministic("t14", pt.exp(log_t14))
@@ -198,11 +221,17 @@ def build_model(
             # curvature σ²/ρ² is measured). Bound ρ_GP accordingly.
             w = max(window_half or 0.0, 3.0 * t14max, 0.3)
             hi = max(5.0 * w, 2.0 * rho_gp_lo)
+            priors["log_rho_gp"] = {"dist": "TruncatedNormal", "mu": math.log(max(1.5 * w, 1.2 * rho_gp_lo)),
+                                    "sigma": 0.7, "lower": math.log(rho_gp_lo), "upper": math.log(hi)}
             log_rho_gp = pm.TruncatedNormal("log_rho_gp", mu=np.log(max(1.5 * w, 1.2 * rho_gp_lo)),
                                             sigma=0.7, lower=np.log(rho_gp_lo), upper=np.log(hi))
         else:  # "loose"
+            priors["log_rho_gp"] = {"dist": "TruncatedNormal", "mu": math.log(max(3.0 * rho_gp_lo, 1.0)),
+                                    "sigma": 1.5, "lower": math.log(rho_gp_lo), "upper": math.log(50.0)}
             log_rho_gp = pm.TruncatedNormal("log_rho_gp", mu=np.log(max(3.0 * rho_gp_lo, 1.0)), sigma=1.5,
                                             lower=np.log(rho_gp_lo), upper=np.log(50.0))
+        priors["log_sigma_gp"] = {"dist": "Normal", "mu": math.log(max(0.5 * y_std, 1e-3)), "sigma": 2.0}
+        priors["gp_kernel"] = "Matern32" if gp_kernel == "Matern32" else "SHO, Q = 1/sqrt(2)"
         sigma_gp = pm.Deterministic("sigma_gp", pt.exp(log_sigma_gp))
         rho_gp = pm.Deterministic("rho_gp", pt.exp(log_rho_gp))
         if gp_kernel == "Matern32":
@@ -224,7 +253,7 @@ def build_model(
             pm.Deterministic(f"lc_pred_p{i}", 1e3 * curve[:, 0])
 
     info = {"init": init, "t_mid": t_mid, "rho_prior": rho_prior, "npl": npl,
-            "y": y, "yerr": yerr, "phase_half_t14": PHASE_GRID_HALF_T14}
+            "y": y, "yerr": yerr, "phase_half_t14": PHASE_GRID_HALF_T14, "priors": priors}
     return model, info
 
 
@@ -352,6 +381,37 @@ def dispersed_inits(
     return inits
 
 
+class SamplerProgress:
+    """``pm.sample`` callback that logs per-chain draw counts with timestamps.
+
+    In batch jobs the progress bar is not visible in the log, so a healthy but slow run
+    looks stuck. This logs each chain every ``every`` (fraction of tune + draws) and when it
+    finishes, with the number of divergences after tuning so far.
+    """
+
+    def __init__(self, chains: int, tune: int, draws: int, every: float = 0.1):
+        import time
+
+        self._time = time.monotonic
+        self.total = tune + draws
+        self.step = max(1, int(round(every * self.total)))
+        self.counts = [0] * chains
+        self.divergences = [0] * chains
+        self.start = self._time()
+
+    def __call__(self, trace: Any = None, draw: Any = None) -> None:
+        c = int(draw.chain)
+        self.counts[c] += 1
+        stats = draw.stats[0] if isinstance(draw.stats, (list, tuple)) and draw.stats else draw.stats
+        if not draw.tuning and isinstance(stats, dict) and stats.get("diverging"):
+            self.divergences[c] += 1
+        n = self.counts[c]
+        if n % self.step == 0 or n == self.total:
+            elapsed = self._time() - self.start
+            log.info("NUTS chain %d: %d/%d (%s), %d divergences, %.0f s elapsed",
+                     c, n, self.total, "tune" if draw.tuning else "draw", self.divergences[c], elapsed)
+
+
 def run_transit_fit(
     data: FitData,
     planets: list[dict[str, Any]],
@@ -372,6 +432,7 @@ def run_transit_fit(
     gp_prior: str = "window",
     window_half: float | None = None,
     init_dispersion: float = 2.0,
+    progress_log_every: float = 0.1,
 ) -> tuple[Any, dict[str, Any]]:
     """Fit the v2 model. Returns (posterior DataTree/InferenceData, model_outputs).
 
@@ -407,10 +468,15 @@ def run_transit_fit(
             cores=min(chains, cores or os.cpu_count() or 1),
             target_accept=target_accept, init=nuts_init, initvals=initvals,
             var_names=keep, random_seed=random_seed, progressbar=progressbar,
+            callback=SamplerProgress(chains, tune, draws, progress_log_every) if progress_log_every else None,
             idata_kwargs={"log_likelihood": False},
         )
         outputs = posterior_curves(model, idata, data, info, ppc_draws=ppc_draws,
                                    random_seed=random_seed)
+    outputs["priors"] = info["priors"]
+    outputs["sampler"] = {"chains": chains, "draws": draws, "tune": tune, "target_accept": target_accept,
+                          "nuts_init": nuts_init, "random_seed": random_seed,
+                          "init_dispersion": init_dispersion}
     outputs["map"] = {k: np.asarray(v).tolist() for k, v in map_point.items() if not k.endswith("__")}
     return idata, outputs
 

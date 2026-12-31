@@ -98,3 +98,19 @@ def test_collect_v1_falls_back_to_period_and_flags_no_match(collect_mod, tmp_pat
     df = collect_mod.collect(tmp_path, tmp_path / "apc.csv", []).set_index("toi")
     assert (df.loc["1.01", "planet_index"], df.loc["1.01", "toi_match"]) == (1, "period")
     assert df.loc["2.01", "status"] == "apc_not_matched"
+
+
+def test_classify_marks_invented_and_divergent_fits_unusable(collect_mod):
+    """SCI-003 regression: fits with scaling-relation stellar inputs or divergences are never usable."""
+    base = dict(status="ok", rhat_max=1.001, ess_min=2000, b=0.3, rp_r_star=0.1, rp_earth=10.0,
+                rho_star=1.0, st_rho_star=1.0, st_rho_star_err=0.1, toi="1.01")
+    df = pd.DataFrame([
+        {**base, "divergences": 0, "st_r_star_source": "VizieR (TIC8.2)", "st_m_star_source": "VizieR (TIC8.2)"},
+        {**base, "divergences": 0, "st_r_star_source": "VizieR (TIC8.2)", "st_m_star_source": "Torres et al. 2010"},
+        {**base, "divergences": 0, "st_r_star_source": "Derived (Teff scaling)", "st_m_star_source": "Gaia FLAME"},
+        {**base, "divergences": 13, "st_r_star_source": "VizieR (TIC8.2)", "st_m_star_source": "VizieR (TIC8.2)"},
+    ])
+    out = collect_mod.classify(df)
+    assert list(out["class"]) == ["P"] * 4                     # morphology unchanged (v1 tables reproducible)
+    assert list(out["usable"]) == [True, False, False, False]
+    assert list(out["st_invented"]) == [False, True, True, False]

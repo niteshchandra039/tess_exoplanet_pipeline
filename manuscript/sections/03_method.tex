@@ -44,7 +44,11 @@ Each catalogue epoch (BJD$_{\rm TDB}$) is converted to BTJD
 ($=\mathrm{BJD_{TDB}}-2\,457\,000$) on ingestion. A Savitzky--Golay-flattened
 copy of the light curve, with every known transit masked over $\pm1.5\,T_{14}$
 and a filter window of at least $3\,T_{14}$, is used only for transit least
-squares \citep[TLS;][]{hipke2019} and for the secondary-eclipse test. TLS refines
+squares \citep[TLS;][]{hipke2019}; it is not used for vetting, because the filter
+absorbs most of an unmasked secondary eclipse. TFOPWG false positives and false
+alarms on the same host are not fitted: their transits are masked over
+$\pm T_{14}$ from the search, the fit windows and the occultation test, so that
+they can neither be re-detected nor constrain the shared stellar density. TLS refines
 the catalogue period within $\pm\max(0.002P,\,5\sigma_P)$; the SDE of such a
 narrow window is not a significance and is not used. The refined transits are
 then masked and the light curve, binned to 10~min, is searched over TLS's
@@ -80,7 +84,11 @@ is bounded below by $1.5$ times the longest $T_{14}$.
 
 \paragraph*{Parameters.} For each signal we sample $P$, a reference epoch $t_0$
 near the middle of the data, $\ln k$ with $k=R_p/R_\star$, and
-$b=b'(1+k)$ with $b'\sim\mathcal{U}(0,1)$. Limb darkening uses the $(q_1,q_2)$
+$b=b'(1+k)$ with $b'\sim\mathcal{U}(0,1)$. The prior on $k$ extends to 1, so that
+an eclipse by a companion as large as the star is admitted; with the pilot's limit
+of 0.5, grazing and eclipsing-binary-like posteriors piled up against the bound
+(Appendix~\ref{app:pilot}). The transit model agrees with \textsc{batman}
+\citep{kreidberg2015} to $10^{-8}$ in relative flux up to $k=1$. Limb darkening uses the $(q_1,q_2)$
 parameterisation of \citet{kipping2013}. For a single signal we sample the
 total duration $T_{14}$ and compute, for a circular orbit
 \citep{seager2003,kipping2010},
@@ -109,7 +117,7 @@ Parameter & Prior \\
 \hline
 $P$ (d) & $\mathcal{N}(P_{\rm TLS},\ 0.25\,\tau/n)$ \\
 $t_0$ (BTJD) & $\mathcal{N}(t_{0,\rm TLS},\ 0.25\,\tau)$ \\
-$\ln k$ & $\mathcal{U}(\ln 0.005,\ \ln 0.5)$ \\
+$\ln k$ & $\mathcal{U}(\ln 0.005,\ \ln 1)$ \\
 $b/(1+k)$ & $\mathcal{U}(0,1)$ \\
 $\ln T_{14}$ & $\mathcal{U}(\ln 0.25\tau,\ \ln\min(4\tau, 0.45P))$ \\
 $q_1,\ q_2$ & $\mathcal{U}(0,1)$ \\
@@ -125,7 +133,10 @@ $e$ (optional) & Beta(0.867, 3.03) \\
 
 \paragraph*{Sampling.} We find the maximum a posteriori solution in three
 stages (noise parameters; ephemeris and shape; all parameters) starting from
-the TLS solution. We then run four NUTS chains \citep{hoffman2014} in
+the TLS solution. One chain starts at that solution; the others start at
+points drawn around it in the unconstrained parameter space, with a width of
+twice the local conditional posterior width (from finite differences of the
+gradient), so that $\hat R$ can reveal poor mixing. We then run four NUTS chains \citep{hoffman2014} in
 \textsc{PyMC} \citep{abrilpla2023} with a dense mass matrix, 1500 tuning and
 1500 retained draws each, and target acceptance 0.95. A fit counts as
 converged when all sampled parameters have rank-normalised $\hat R\le1.01$ and
@@ -148,9 +159,15 @@ even-numbered transits of the detrended light curve, with the other signals
 removed. The statistic is the amplitude difference in units of its
 uncertainty.
 
-\paragraph*{Secondary eclipse.} A box of width $T_{14}$ is scanned in orbital
-phase over the flattened light curve, with all transits masked. We report the
-depth at phase 0.5 and the most significant dip between phases 0.2 and 0.8.
+\paragraph*{Secondary eclipse.} For each predicted occultation, a box of width
+$T_{14}$ and a local quadratic baseline are fitted together to the un-flattened,
+per-sector-normalised PDCSAP flux within $\pm2\,T_{14}$, with all transits
+masked. The event depths are combined by inverse variance, and the uncertainty
+is inflated by the event-to-event scatter. A Savitzky--Golay filter with only
+the transits masked removes 45--71~per~cent of a phase-0.5 eclipse in
+injection tests; the local fit recovers it to within 1~per~cent and gives no
+spurious detections under stellar variability. We report the depth at phase
+0.5 and the most significant dip between phases 0.2 and 0.8.
 The phase-0.5 depth is compared with the largest occultation a planet could
 produce: the thermal emission of a zero-albedo dayside without heat
 redistribution plus reflection with geometric albedo 0.5, evaluated at
@@ -194,7 +211,8 @@ $R_p>25\,R_\oplus$;
 \textbf{V-shaped} if $\Pr({\rm grazing})>0.5$;
 \textbf{blend-possible} if at least one Gaia neighbour is a plausible blend;
 \textbf{planet-like} otherwise.
-Host binarity, $|z_\rho|>3$ and provisional stellar parameters are recorded as
-separate flags. These rules are not calibrated. Section~\ref{sec:validation}
+Host binarity, $|z_\rho|>3$, provisional stellar parameters and posterior mass
+within 10~per~cent of an edge of the $k$ prior (more than 5~per~cent of samples)
+are recorded as separate flags. These rules are not calibrated. Section~\ref{sec:validation}
 describes how they will be calibrated against TFOPWG dispositions of
 confirmed planets and false positives.

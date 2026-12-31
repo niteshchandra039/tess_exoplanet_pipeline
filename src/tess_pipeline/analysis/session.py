@@ -29,6 +29,16 @@ import datetime
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
+
+def _provenance() -> dict[str, Any]:
+    """Provenance record; never lets a failure here stop an analysis."""
+    try:
+        from tess_pipeline.utils.provenance import provenance
+
+        return provenance()
+    except Exception as exc:  # noqa: BLE001
+        return {"error": f"{type(exc).__name__}: {exc}"}
+
 from tess_pipeline.analysis.stages import (
     InferenceStage,
     LightCurveStage,
@@ -99,6 +109,7 @@ class TESSAnalysis:
         cfg = self.config
         self.results.metadata = {
             "tess_pipeline_version": _PACKAGE_VERSION,
+            "provenance": _provenance(),
             "run_start": datetime.datetime.utcnow().isoformat(),
             "sectors_used": [],
             "config": {

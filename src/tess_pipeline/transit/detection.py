@@ -115,10 +115,17 @@ def search_multiple_planets(
     stellar: dict[str, Any] | None = None,
     max_planets: int = 1,
     sde_threshold: float = DEFAULT_SDE_THRESHOLD,
+    known: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Iteratively search, refine and mask signals in a flattened light curve."""
+    """Iteratively search, refine and mask signals in a flattened light curve.
+
+    A detection that duplicates a ``known`` signal or an earlier detection (same transits, or
+    a period alias with coinciding transits; see :func:`is_duplicate_signal`) is not accepted:
+    its transits are masked more widely and the search continues.
+    """
     current = lc.copy()
     detections: list[dict[str, Any]] = []
+    known = list(known or [])
 
     for i in range(max_planets):
         if len(current) < 100:
@@ -147,6 +154,13 @@ def search_multiple_planets(
 
         refined = _resolve_alias(current, broad, method=method, period_min=period_min,
                                  period_max=p_max, stellar=stellar)
+        dup = next((k for k in known + detections if is_duplicate_signal(refined, k)), None)
+        if dup is not None:
+            log.warning("Search %d: P=%.6f d duplicates the known signal at P=%.6f d; masking it, "
+                        "not accepting it", i + 1, refined["period"], dup["period"])
+            width_dur = max(refined.get("duration_hr") or 0.0, dup.get("duration_hr") or 0.0) or None
+            current = mask_transits(current, refined["period"], refined["epoch"], width_dur, width=3.0)
+            continue
         refined["sde"] = sde                       # significance from the broad search
         refined["fap"] = broad.get("fap")
         refined["search_window"] = "broad"
@@ -160,6 +174,23 @@ def search_multiple_planets(
         current = mask_transits(current, refined["period"], refined["epoch"], refined.get("duration_hr"))
 
     return detections
+
+
+def is_duplicate_signal(new: dict[str, Any], old: dict[str, Any], *, max_ratio: int = 5,
+                        period_tol: float = 2e-3) -> bool:
+    """True if *new* repeats transits of *old*: equal period, or P_new/P_old = n or 1/n
+    (n <= max_ratio) within ``period_tol`` (relative), with the transits of the longer-period
+    signal falling on transits of the shorter one (within the larger T14)."""
+    p1, p2 = float(new["period"]), float(old["period"])
+    t1, t2 = float(new["epoch"]), float(old["epoch"])
+    tol_t = max(new.get("duration_hr") or 0.0, old.get("duration_hr") or 0.0, 1.0) / 24.0
+    p_short, t_short, t_long = (p1, t1, t2) if p1 <= p2 else (p2, t2, t1)
+    ratio = max(p1, p2) / min(p1, p2)
+    n = round(ratio)
+    if n < 1 or n > max_ratio or abs(ratio / n - 1.0) > period_tol:
+        return False
+    k = round((t_long - t_short) / p_short)
+    return abs(t_long - t_short - k * p_short) < tol_t
 
 
 def _resolve_alias(lc: Any, broad: dict[str, Any], **kw: Any) -> dict[str, Any]:

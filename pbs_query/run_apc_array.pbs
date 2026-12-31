@@ -29,6 +29,9 @@ export ISOCLASSIFY="${ISOCLASSIFY:-$HOME/.isoclassify}"
 # Per-job compile cache avoids clashes between array elements
 export PYTENSOR_FLAGS="compiledir=${TMPDIR:-/tmp}/pytensor_${PBS_JOBID}"
 
+# The package must be installed in the env (once: pip install -e . --no-deps); fail fast if not.
+python -c "import tess_pipeline" || { echo "tess_pipeline not importable: run 'pip install -e . --no-deps' in exo_model"; exit 2; }
+
 echo "Job ${PBS_JOBID} index ${PBS_ARRAY_INDEX} on $(hostname) at $(date)"
 python -u run_apc.py --out output_v2 --mode science --index "${PBS_ARRAY_INDEX}"
 echo "Exit $? at $(date)"
