@@ -41,6 +41,19 @@ _PLOT_POSTERIOR_VARS = (
 )
 
 
+def _detection_stat(det: dict) -> float | None:
+    """TLS SDE, else BLS S/N, else None.
+
+    Catalogue-ephemeris detections (``source="toi-ephemeris"``) carry no
+    search statistic: both keys are present but None.
+    """
+    for key in ("sde", "snr"):
+        val = det.get(key)
+        if val is not None:
+            return float(val)
+    return None
+
+
 def save_results(results: "PipelineResults", output_dir: Path) -> None:
     """
     Write all pipeline outputs to *output_dir*.
@@ -197,7 +210,8 @@ def _save_data_for_plots(results: "PipelineResults", target_dir: Path) -> None:
             if val is not None:
                 pg_kwargs[f"{k}_p{idx}"] = np.asarray(val)
         pg_kwargs[f"period_p{idx}"] = det.get("period", 0.0)
-        pg_kwargs[f"sde_p{idx}"] = det.get("sde") or det.get("snr", 0.0)
+        stat = _detection_stat(det)
+        pg_kwargs[f"sde_p{idx}"] = np.nan if stat is None else stat
         pg_kwargs[f"epoch_p{idx}"] = det.get("epoch", 0.0)
         pg_kwargs[f"duration_hr_p{idx}"] = det.get("duration_hr", 3.0)
         pg_kwargs[f"depth_p{idx}"] = det.get("depth", 0.0)
@@ -1014,7 +1028,8 @@ def _save_html_report(results: "PipelineResults", target_dir: Path) -> None:
         rows = ""
         for idx, det in enumerate(detections):
             p_val = det.get("period", 0.0)
-            sde = det.get("sde") or det.get("snr", 0.0)
+            sde = _detection_stat(det)
+            sde_str = f"{sde:.2f}" if sde is not None else "N/A"
             fap = det.get("fap")
             fap_str = f"{fap*100.0:.4f}%" if fap is not None else "N/A"
             conf = det.get("confidence", "N/A")
@@ -1027,7 +1042,7 @@ def _save_html_report(results: "PipelineResults", target_dir: Path) -> None:
             <tr>
                 <td><strong>Planet {idx + 1}</strong></td>
                 <td>{p_val:.5f} d</td>
-                <td>{sde:.2f}</td>
+                <td>{sde_str}</td>
                 <td>{fap_str}</td>
                 <td><span class="badge badge-derived">{conf}</span></td>
                 <td><strong>{bayes_prob_str}</strong> ({bayes_conf})</td>
@@ -1394,7 +1409,11 @@ def _save_html_report(results: "PipelineResults", target_dir: Path) -> None:
 
     sde = data.get("detection", {}).get("sde")
     snr = data.get("detection", {}).get("snr")
-    tls_str = f"{sde:.2f} / {snr:.2f}" if sde is not None else "N/A"
+    tls_str = (
+        f"{sde:.2f} / {snr:.2f}" if sde is not None and snr is not None
+        else f"{sde:.2f} / N/A" if sde is not None
+        else "N/A"
+    )
 
     sectors_used = data.get("metadata", {}).get("sectors_used", [])
     sectors_used_str = ", ".join(map(str, sectors_used)) if sectors_used else "all"

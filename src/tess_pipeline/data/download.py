@@ -186,6 +186,66 @@ def _cache_key(tic_id: int, author: str, cadence: int, sectors: int | str) -> st
     return hashlib.sha1(raw.encode()).hexdigest()[:16]  # noqa: S324 (non-cryptographic cache key)
 
 
+DOWNLOAD_ATTEMPTS = 4
+DOWNLOAD_BACKOFF_S = 10
+
+
+def _download_rows(mast_search, rows, fits_dir: Path, tic_id: int, quality_bitmask: str) -> None:
+    """Download search-result rows one sector at a time into *fits_dir*.
+
+    Each call stages files in its own private directory, so concurrent
+    processes sharing *fits_dir* never touch each other's in-progress files
+    (a shared ``mastDownload/`` that one process deletes on completion broke
+    the other downloads in the Dec 2026 timing pilot). A finished sector is
+    moved into *fits_dir* at once, so a failure later on keeps the sectors
+    already fetched and a rerun resumes from there.
+    """
+    import shutil
+    import tempfile
+
+    if not rows:
+        return
+    staging = Path(tempfile.mkdtemp(prefix=f".staging-{tic_id}-", dir=fits_dir))
+    try:
+        for n, (sec, idx) in enumerate(rows, start=1):
+            last_exc = None
+            for attempt in range(DOWNLOAD_ATTEMPTS):
+                try:
+                    lc = mast_search[idx].download(
+                        flux_column="pdcsap_flux",
+                        download_dir=str(staging),
+                        quality_bitmask=quality_bitmask,
+                    )
+                    if lc is None:
+                        raise DataDownloadError(f"lightkurve returned no light curve for sector {sec}")
+                    files = list(staging.glob("**/*.fits*"))
+                    if not files:
+                        raise DataDownloadError(f"no FITS file written for sector {sec}")
+                    for f in files:
+                        os.replace(f, fits_dir / f.name)
+                    shutil.rmtree(staging / "mastDownload", ignore_errors=True)
+                    last_exc = None
+                    break
+                except Exception as exc:  # noqa: BLE001
+                    last_exc = exc
+                    # Drop any partial file so the next attempt starts clean.
+                    shutil.rmtree(staging / "mastDownload", ignore_errors=True)
+                    log.warning(
+                        "[download] sector %d attempt %d/%d failed (%s)",
+                        sec, attempt + 1, DOWNLOAD_ATTEMPTS, exc,
+                    )
+                    if attempt + 1 < DOWNLOAD_ATTEMPTS:
+                        time.sleep(DOWNLOAD_BACKOFF_S * (attempt + 1))
+            if last_exc is not None:
+                raise DataDownloadError(
+                    f"Download failed for TIC {tic_id}, sector {sec} "
+                    f"({n - 1}/{len(rows)} sector(s) fetched and kept): {last_exc}."
+                ) from last_exc
+            log.info("[download] sector %d done (%d/%d)", sec, n, len(rows))
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+
+
 def download_lightcurves(
     tic_id: int,
     *,
@@ -383,45 +443,19 @@ def download_lightcurves(
         )
 
     table = mast_search.table
-    selected_indices = []
+    # Only fetch sectors not already on disk, so a rerun resumes a partial download.
+    to_fetch = [s for s in selected_sectors if force_download or s not in local_file_sectors]
+    fetch_rows = []
     for idx in range(len(mast_search)):
         sec = int(table["sequence_number"][idx]) if "sequence_number" in table.colnames else (idx + 1)
-        if sec in selected_sectors:
-            selected_indices.append(idx)
+        if sec in to_fetch:
+            fetch_rows.append((sec, idx))
 
-    selected_search = mast_search[selected_indices]
-    log.info("[download] Downloading %d selected sector(s) from MAST", len(selected_search))
-
-    import shutil
-    try:
-        # MAST occasionally drops connections mid-transfer: retry with back-off.
-        lc_collection, last_exc = None, None
-        for attempt in range(4):
-            try:
-                lc_collection = selected_search.download_all(
-                    flux_column="pdcsap_flux",
-                    download_dir=str(fits_dir),
-                    quality_bitmask=quality_bitmask,
-                )
-                break
-            except Exception as exc:  # noqa: BLE001
-                last_exc = exc
-                log.warning("[download] attempt %d failed (%s); retrying", attempt + 1, exc)
-                time.sleep(10 * (attempt + 1))
-        if lc_collection is None:
-            raise last_exc
-        
-        # Flatten downloaded files to data/fits/
-        mast_dir = fits_dir / "mastDownload"
-        if mast_dir.exists():
-            for fits_file in mast_dir.glob("**/*.fits*"):
-                dest = fits_dir / fits_file.name
-                shutil.move(str(fits_file), str(dest))
-            shutil.rmtree(str(mast_dir))
-    except Exception as exc:
-        raise DataDownloadError(
-            f"Download failed for TIC {tic_id}: {exc}."
-        ) from exc
+    log.info(
+        "[download] Downloading %d of %d selected sector(s) from MAST (%d already local)",
+        len(fetch_rows), len(selected_sectors), len(selected_sectors) - len(to_fetch),
+    )
+    _download_rows(mast_search, fetch_rows, fits_dir, tic_id, quality_bitmask)
 
     # Re-scan local files after download to load the correct filtered set
     existing_files_after = list(fits_dir.glob(f"*-{tic_id}-*.fits*")) + list(fits_dir.glob(f"*-{tic_str}-*.fits*"))
